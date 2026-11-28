@@ -10,7 +10,7 @@
 | Vercel account / project | `maithaloun-sooq` (Hobby) / `sultan-records` (`prj_ZX0Ny5Bna9cRqhKPxWMCUyyD2kgy`) — new, dedicated; no other project touched |
 | Production deployment | `dpl_8ZL7e5AxVHKp9moBMN6ACDaiM8L7` from commit `ed66278` (branch `rebuild/nextjs`), CLI deploy |
 | Previous production deployments | `dpl_FZLTagWE5kYVep4fJUPPsMRgqCvF` (commit `df45817`), `sultan-records-fru1evgiz…` (commit `6c8cfda`) |
-| Settings | Root Directory `web`, Next.js, `npm ci`, Node 22.x, functions region `sin1` (next to Supabase ap-southeast-1), Vercel Authentication on Preview only (production is public) |
+| Settings | Root Directory `web`, Next.js, `npm ci`, Node 22.x, functions region `fra1`, pinned in `web/vercel.json` next to production Supabase `yoaezarzpcpygsacinkr` (eu-central-1). It was `sin1` for the previous ap-southeast-1 project until 2026-11-28, Vercel Authentication on Preview only (production is public) |
 | Runtime env (Production) | NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY (sensitive), IP_HASH_SECRET (sensitive), NEXT_PUBLIC_SITE_URL. **Not** uploaded: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, owner credentials (`.vercelignore` uploads only `web/` minus env files, .cache, local data) |
 | Supabase Auth | site_url = https://sultan-records.vercel.app; redirect allow-list has its /auth/callback and /auth/reset (localhost test entries kept) |
 | Plan note | Vercel Hobby is for non-commercial use; the owner chose Hobby knowingly. Upgrade to Pro if Vercel requires it. |
