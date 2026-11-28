@@ -35,8 +35,8 @@ const RULES = [
   [/\bgit\s+clean\b/, "git clean"],
   [/\bgit\s+checkout\s+--\s+\.(\s|$)/, "a broad restore"],
   [/\bgit\s+restore\s+\.(\s|$)/, "a broad restore"],
-  // Remote databases: production is what "staging" and the linked project mean here
-  [/dyuixzxmmeiypvawzmty|pooler\.supabase\.com|db\.[a-z0-9]+\.supabase\.co/, "a command naming the production database"],
+  // Remote databases: production (yoaezarzpcpygsacinkr), the previous project ("staging" in old scripts) and the linked project
+  [/dyuixzxmmeiypvawzmty|yoaezarzpcpygsacinkr|pooler\.supabase\.com|db\.[a-z0-9]+\.supabase\.co/, "a command naming the production database"],
   [/\bsupabase\b.*(--linked|--db-url)/, "a Supabase command against a remote database"],
   [/\bsupabase\s+db\s+(push|pull|dump|remote)\b/, "a Supabase command that defaults to or touches the linked project"],
   [/\bsupabase\s+(link|unlink|migration\s+(up|repair|squash)|secrets|projects\s+api-keys|functions\s+deploy|config\s+push|storage\s+(rm|mv|cp))\b/, "changing or reading the linked project"],

@@ -1,5 +1,7 @@
 # Vercel deployment
 
+> **Current state (2026-11-28):** production database is Supabase `yoaezarzpcpygsacinkr`. Deploy with `npx vercel deploy --prod` from the repository root of an up-to-date `master` checkout (the project's Root Directory is `web`). After a `vercel rollback`, new deploys are not aliased to the domain until one is promoted: `npx vercel promote <deployment-url>`.
+
 ## Live (2026-10-16, approved by the owner)
 
 | Item | Value |
@@ -51,7 +53,7 @@ Set in Vercel → Project → Settings → Environment Variables. Copy values fr
 
 | Name | Exposure | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | public | `https://dyuixzxmmeiypvawzmty.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_URL` | public | `https://yoaezarzpcpygsacinkr.supabase.co` (production since 2026-11-15; previously `dyuixzxmmeiypvawzmty`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | publishable key (safe in the browser; RLS protects data) |
 | `SUPABASE_SECRET_KEY` | **Sensitive**, server only | used only by audited server paths (signed URLs, admin storage cleanup) |
 | `NEXT_PUBLIC_SITE_URL` | public | the final `https://` origin (canonical URLs, sitemap). Use the Vercel preview URL until a domain is attached |

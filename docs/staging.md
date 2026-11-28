@@ -1,5 +1,7 @@
 # Staging runbook: Supabase project `dyuixzxmmeiypvawzmty`
 
+> **Historical.** Since 2026-11-15 the live site uses Supabase `yoaezarzpcpygsacinkr`; this runbook describes the previous project. See `CLAUDE.md` → Environments.
+
 ## Run log — 2026-10-16 (actual results)
 
 Site URL used for Auth: `http://localhost:3100` (local test origin only — **not** a deployment URL), passed as `STAGING_SITE_URL` in the shell; the operator's env file was not edited.
