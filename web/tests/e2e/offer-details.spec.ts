@@ -106,6 +106,22 @@ test("OD3 free text (paragraphs, bullets, long words, emoji) stays plain, comple
   await expect(page.getByRole("link", { name: /اسأل عن العرض على واتساب/ }).first()).toBeVisible();
 });
 
+test("OD6 owner design: one WhatsApp question (in the header, with the offer in its message), ivory details band, package link last", async ({ page }) => {
+  await open(page, SILVER.slug, 1440);
+  const wa = page.locator("main [data-whatsapp-cta]");
+  await expect(wa).toHaveCount(1); // the bottom button is gone
+  await expect(page.locator("main section[data-tone='ivory'] [data-whatsapp-cta]")).toHaveCount(0);
+  expect(decodeURIComponent((await wa.getAttribute("href"))!)).toContain(SILVER.title);
+  const heroBottom = await page.locator("h1").evaluate((e) => e.closest(".hero-flow")!.getBoundingClientRect().bottom);
+  expect((await wa.boundingBox())!.y).toBeLessThan(heroBottom);
+  await expect(page.locator("main section[data-tone='ivory'] [data-offer-description]")).toBeVisible();
+  for (const w of [390, 768]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    expect(await overflowPx(page), `@${w}`).toBeLessThanOrEqual(0);
+    await expect(wa).toHaveCount(1);
+  }
+});
+
 test("OD4 an offer published from the admin is on the public page at once — the save expires the offers cache", async ({ browser, request }) => {
   // warm the cached active-offers list first, so a stale entry would hide the new offer
   expect((await request.get("/offers")).ok()).toBe(true);

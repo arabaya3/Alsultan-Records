@@ -79,42 +79,35 @@ async function OfferView({ params }: { params: PageProps<"/offers/[slug]">["para
       <JsonLd data={breadcrumbJsonLd([{ name: "الرئيسية", path: "/" }, { name: "العروض", path: "/offers" }, { name: o.title, path: offerPath(o.slug) }])} />
       <PageHero
         align="start"
+        compact
         breadcrumb={[{ label: "العروض", href: "/offers" }, { label: o.title }]}
-        title={
-          <>
-            <bdi dir={bidiDir(o.title)} className="break-words">{o.title}</bdi>
-            <span className="text-gold">.</span>
-          </>
-        }
+        title={<bdi dir={bidiDir(o.title)} className="break-words">{o.title}</bdi>}
         lead={descInHero ? <span className="whitespace-pre-line">{o.description}</span> : undefined}
       >
-        <div className="flex w-full flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        {/* Owner design: price · period · dates in one row with gold dividers, the single WhatsApp question at the end. */}
+        <div className="flex w-full flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           {period || price || dates ? (
-            <dl data-offer-meta className="flex flex-wrap items-stretch gap-x-8 gap-y-4">
-              {price ? (
-                <div className="min-w-0">
-                  <dt className="text-sm text-ivory-muted">السعر</dt>
-                  <dd data-offer-price className="text-2xl font-bold text-gold">{price}</dd>
-                </div>
-              ) : null}
-              {period ? (
-                <div className="min-w-0">
-                  <dt className="text-sm text-ivory-muted">الفترة</dt>
-                  <dd data-offer-period className="text-lg font-medium text-gold">{period}</dd>
-                </div>
-              ) : null}
-              {dates ? (
-                <div className="min-w-0">
-                  <dt className="text-sm text-ivory-muted">مدة العرض</dt>
-                  <dd data-offer-dates className="text-ivory">{dates}</dd>
-                </div>
-              ) : null}
+            <dl data-offer-meta className="grid gap-4 sm:flex sm:flex-wrap sm:items-stretch">
+              {[
+                price ? { k: "price", label: "السعر", body: <dd data-offer-price className="text-2xl font-bold text-gold">{price}</dd> } : null,
+                period ? { k: "period", label: "الفترة", body: <dd data-offer-period className="text-xl font-bold text-gold">{period}</dd> } : null,
+                dates ? { k: "dates", label: "مدة العرض", body: <dd data-offer-dates className="text-ivory">{dates}</dd> } : null,
+              ]
+                .filter((x) => x !== null)
+                .map((x, i) => (
+                  <div key={x.k} className={`min-w-0 sm:pe-8 ${i ? "sm:border-s sm:border-gold/60 sm:ps-8" : ""}`}>
+                    <dt className="text-sm text-ivory-muted">{x.label}</dt>
+                    {x.body}
+                  </div>
+                ))}
             </dl>
           ) : null}
-          <WhatsAppCta text={offerWhatsappText(o)} label="اسأل عن العرض على واتساب" size="lg" className="w-full sm:w-auto" />
+          <WhatsAppCta text={offerWhatsappText(o)} label="اسأل عن العرض على واتساب" size="lg" className="w-full sm:w-auto lg:shrink-0" />
         </div>
       </PageHero>
-      <Section>
+      {/* No empty ivory band when everything the offer has already sits in the header. */}
+      {(o.description && !descInHero) || o.items.length || o.terms || pkg || o.image_photo_id ? (
+      <Section tone="ivory">
         <div className={o.image_photo_id ? "grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : ""}>
           <div className="min-w-0">
             {o.description && !descInHero ? (
@@ -141,33 +134,32 @@ async function OfferView({ params }: { params: PageProps<"/offers/[slug]">["para
               </>
             ) : null}
             {o.terms ? (
-              <div className="mt-10 rounded-lg border border-hairline bg-surface p-5">
-                <h2 className="text-xl font-semibold">الشروط</h2>
-                <p data-offer-terms className="mt-3 whitespace-pre-line break-words text-ivory-muted">
+              <div className="mt-10 rounded-2xl border border-gold/35 bg-[#fffdf8] p-5">
+                <h2 className="text-xl font-bold">الشروط</h2>
+                <p data-offer-terms className="mt-3 whitespace-pre-line break-words text-on-cream">
                   {o.terms}
                 </p>
               </div>
             ) : null}
             {pkg ? (
-              <p data-offer-package className="mt-8">
+              <p data-offer-package className="mt-6 text-lg">
                 العرض على بكج:{" "}
-                <Link href={packagePath(pkg.slug)} className="font-medium text-gold underline underline-offset-4">
+                <Link href={packagePath(pkg.slug)} className="inline-flex min-h-11 items-center font-semibold text-gold-text underline underline-offset-4 hover:decoration-2">
                   <bdi dir={bidiDir(pkg.title)}>{pkg.title}</bdi>
                 </Link>
               </p>
             ) : null}
-            <div className="mt-10">
-              <WhatsAppCta text={offerWhatsappText(o)} label="اسأل عن العرض على واتساب" size="lg" />
-            </div>
+            {/* No second WhatsApp button down here (owner request): the one in the header is the only one. */}
           </div>
           {o.image_photo_id ? (
-            <div className="self-start overflow-hidden rounded-lg lg:sticky lg:top-24 border border-hairline-gold bg-night-deep">
+            <div className="self-start overflow-hidden rounded-2xl border border-gold/35 bg-cream-2 lg:sticky lg:top-24">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photoUrl(o.image_photo_id, "display")} alt="" decoding="async" className="mx-auto max-h-[80vh] w-auto max-w-full object-contain" />
             </div>
           ) : null}
         </div>
       </Section>
+      ) : null}
     </article>
   );
 }
