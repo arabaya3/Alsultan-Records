@@ -32,7 +32,7 @@ const BLOCKED = [
   "cd web && npx supabase db push", "supabase db pull", "supabase db dump", "supabase db reset --linked", "supabase db reset --db-url postgres://x",
   "supabase test db --linked", "supabase migration list --linked", "supabase migration repair 1", "supabase link --project-ref x", "supabase unlink", "supabase secrets list",
   "supabase stop --no-backup", "npm run backup", "node scripts/import-content.mjs --target staging --apply", "node scripts/staging-apply.mjs",
-  "psql postgres://x@aws-0.pooler.supabase.com/postgres", "curl https://dyuixzxmmeiypvawzmty.supabase.co/rest/v1/",
+  "psql postgres://x@aws-0.pooler.supabase.com/postgres", "curl https://dyuixzxmmeiypvawzmty.supabase.co/rest/v1/", "curl https://yoaezarzpcpygsacinkr.supabase.co/rest/v1/",
   "docker volume rm supabase_db_x", "docker system prune -a", "docker stop supabase_db_alsultan-records",
   'docker exec supabase_db_alsultan-records psql -U postgres -c "delete from public.photo_albums"',
   "cat web/.env.local", "grep KEY .env.staging.app.local", "Get-Content web\\.env", "cp .env.local /tmp/x", "type .env.production", "node -e \"require('fs').readFileSync('.env.local')\"",

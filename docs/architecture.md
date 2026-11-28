@@ -46,7 +46,7 @@ Status: **contract v1** (owner: lead). Agents must not change this file's contra
 
 Supabase clients: `lib/supabase/server.ts` (cookies, per request), `lib/supabase/browser.ts` (publishable key only), `lib/supabase/admin.ts` (service role, `import 'server-only'`, used ONLY by audited server code paths that cannot be expressed with RLS — e.g. signed URL minting after an RLS-checked ownership query). Env parsed by `lib/env` with Zod; the app refuses to boot with a missing var.
 
-Environments: `local` (supabase start, Docker), `staging` = cloud project ref `dyuixzxmmeiypvawzmty` (region ap-southeast-1). The OLD project `peufggxvklpnaytyklgg` is never referenced.
+Environments: `local` (supabase start, Docker), **production** = cloud project ref `yoaezarzpcpygsacinkr` (eu-central-1, since 2026-11-15). The previous cloud project `dyuixzxmmeiypvawzmty` (ap-southeast-1, called "staging" in older scripts) is no longer used by the live site. The OLD project `peufggxvklpnaytyklgg` is never referenced.
 
 ## Roles
 

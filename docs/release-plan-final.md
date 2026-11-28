@@ -51,7 +51,7 @@ order by 1;
 |---|---|---|
 | نشر الإنتاج الحالي | `dpl_FFPEVg3tZomnfFu6nbrR7fVjp2Fq`، بتاريخ 2026-10-24 | Vercel API (قراءة فقط) |
 | SHA الإنتاج | `c015839` مع **`gitDirty=1`** | Vercel API |
-| قاعدة الإنتاج | المشروع المستهدف `dyuixzxmmeiypvawzmty`؛ سجل الترحيلات يحتاج تحققاً موثوقاً قبل التنفيذ | ردود عامة 400/404 قرائن فقط، وليست إثباتاً لغياب الترحيلات أو الأعمدة |
+| قاعدة الإنتاج | المشروع المستهدف `yoaezarzpcpygsacinkr`؛ سجل الترحيلات يحتاج تحققاً موثوقاً قبل التنفيذ | ردود عامة 400/404 قرائن فقط، وليست إثباتاً لغياب الترحيلات أو الأعمدة |
 | حساب Vercel | `heinsports45-1606/sultan-records` | Vercel CLI. `docs/deploy-vercel.md` يذكر حساباً أقدم |
 
 **تنبيهان:**
@@ -118,13 +118,13 @@ npx supabase --version
 npx supabase link --help
 npx supabase migration list --help
 npx supabase db push --help
-npx supabase link --project-ref dyuixzxmmeiypvawzmty
+npx supabase link --project-ref yoaezarzpcpygsacinkr
 ```
 لا تطبع كلمات المرور ولا تمررها حرفياً في سجل الأوامر. تأكد من دعم الأعلام في إصدار CLI المثبت قبل استعمالها.
 
 **حارس الهدف، قبل كل dry-run أو push ومن نفس مجلد web:**
 ```bash
-node --input-type=module -e 'import fs from "node:fs"; const expected = "dyuixzxmmeiypvawzmty"; const actual = fs.readFileSync("supabase/.temp/project-ref", "utf8").trim(); if (actual !== expected) { console.error("Wrong linked project; refusing release"); process.exit(1); } console.log("Project ref verified:", actual);'
+node --input-type=module -e 'import fs from "node:fs"; const expected = "yoaezarzpcpygsacinkr"; const actual = fs.readFileSync("supabase/.temp/project-ref", "utf8").trim(); if (actual !== expected) { console.error("Wrong linked project; refusing release"); process.exit(1); } console.log("Project ref verified:", actual);'
 ```
 يجب نجاح الحارس؛ لا تتابع عند غياب الملف أو اختلاف المرجع. مجلد `supabase/.temp` مستثنى من Git ولا ينتقل تلقائياً إلى worktree جديد. طابق أيضاً المشروع في لوحة Supabase واتصال قاعدة البيانات المستخدم لقراءة السجل. لا تغيّر ربط نسخة عمل أخرى.
 

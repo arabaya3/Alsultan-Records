@@ -15,7 +15,9 @@ Arabic-first (RTL) wedding, photography and video studio site. App: `web/` (Next
 
 ## Environments
 
-- The Supabase project called "staging" in scripts and docs (`dyuixzxmmeiypvawzmty`) **is the production database**. `npm run backup` and `db push --linked` act on production.
+- **Production is Supabase project `yoaezarzpcpygsacinkr`** ("sultan-records", eu-central-1). The live site has used it since 2026-11-15. Older scripts and docs call `dyuixzxmmeiypvawzmty` "staging" or production: that is the previous project and the live site no longer uses it. Treat both as production: never write to either without explicit approval.
+- Since 2026-11-28 production's migration history is complete (0001 onward; 0001–0036 were recorded with `migration repair`, 0037+ applied by `db push`). Before any push, check `migration list` and that the dry-run shows only the new files.
+- Script guards (`web/scripts/*`, `prod-write-guard.mjs`, `staging-lib.mjs`) still expect the old ref, so `npm run backup` refuses the real production project. Back up with `npx supabase db dump --linked` (schema, `--data-only`, `--role-only`) into the git-ignored `web/backups-local/` until they are updated.
 - Run database and browser tests only on an isolated stack. Before any database command, verify `project_id`, ports and running containers.
 - Never reset or seed the shared local stack `alsultan-records` (ports 5432x). Rebuilding it is a separate, owner-approved task.
 - The hardened `e2e:reset` guard exists only on `feature/album-publishing-reels` until PR #13 merges. Without `scripts/lib/reset-guard.mjs`, the script can reset the shared local stack: do not run it.
