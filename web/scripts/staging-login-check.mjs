@@ -3,11 +3,12 @@ import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { assertProdWriteAllowed } from "./prod-write-guard.mjs";
+import { PROD_REF, PROD_HOST, isProdUrl } from "./lib/prod-ref.mjs";
 await assertProdWriteAllowed("staging-login-check", { siteDefault: "http://localhost:3100" }); // writes [STAGING-TEST] data to the production project
 
 const parse = (p) => Object.fromEntries(readFileSync(p, "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 const app = parse(".env.staging.app.local");
-if (!app.NEXT_PUBLIC_SUPABASE_URL.includes("dyuixzxmmeiypvawzmty")) throw new Error("not staging");
+if (!isProdUrl(app.NEXT_PUBLIC_SUPABASE_URL)) throw new Error(`not the production project (${PROD_REF})`);
 const BASE = process.env.BASE_URL ?? "http://localhost:3100";
 const admin = createClient(app.NEXT_PUBLIC_SUPABASE_URL, app.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 const results = [];

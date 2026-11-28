@@ -12,11 +12,12 @@ import { chromium } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { assertProdWriteAllowed } from "./prod-write-guard.mjs";
+import { PROD_REF, PROD_HOST, isProdUrl } from "./lib/prod-ref.mjs";
 await assertProdWriteAllowed("live-admin-ux-check", { siteDefault: "https://sultan-records.vercel.app" }); // writes [STAGING-TEST] data to the production project
 
 const BASE = process.env.BASE_URL ?? "https://sultan-records.vercel.app";
 const env = Object.fromEntries(readFileSync(".env.staging.app.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
-if (!env.NEXT_PUBLIC_SUPABASE_URL.includes("dyuixzxmmeiypvawzmty")) throw new Error("not the approved project");
+if (!isProdUrl(env.NEXT_PUBLIC_SUPABASE_URL)) throw new Error(`not the approved project (${PROD_REF})`);
 const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];

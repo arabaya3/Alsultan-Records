@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { PROD_REF, PROD_HOST } from "./lib/prod-ref.mjs";
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -44,7 +45,7 @@ const parse = (p) => Object.fromEntries(fs.readFileSync(p, "utf8").split(/\r?\n/
 const env = parse(path.resolve(WEB, target === "local" ? ".env.local" : ".env.staging.app.local"));
 const host = new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname;
 if (target === "local" && !["127.0.0.1", "localhost"].includes(host)) throw new Error("local target must be the local stack");
-if (target === "staging" && host !== "dyuixzxmmeiypvawzmty.supabase.co") throw new Error("staging target must be dyuixzxmmeiypvawzmty");
+if (target === "staging" && host !== PROD_HOST) throw new Error(`staging target must be the production project ${PROD_REF}`);
 const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 const must = (r, what) => { if (r.error) throw new Error(`${what}: ${r.error.message}`); return r.data; };
 const sha = (b) => createHash("sha256").update(b).digest("hex");

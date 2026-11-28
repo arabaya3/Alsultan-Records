@@ -1,19 +1,19 @@
-// Guard for every script that WRITES test data to the hosted (production) project dyuixzxmmeiypvawzmty.
+// Guard for every script that WRITES test data to the hosted production project (PROD_REF in lib/prod-ref.mjs).
 // Such scripts create [STAGING-TEST] users/customers/rows; a run by mistake leaves records in the owner's admin lists.
 // A write run needs ALL of:
 //   1. the flag  --allow-prod-writes
-//   2. the env   CONFIRM_PROD_WRITES=dyuixzxmmeiypvawzmty   (typed on purpose, never stored in an env file)
+//   2. the env   CONFIRM_PROD_WRITES=<PROD_REF>   (typed on purpose, never stored in an env file)
 //   3. the service URL the script will use (NEXT_PUBLIC_SUPABASE_URL in its env file) = exactly that project
 //   4. when the script also drives a site (BASE_URL): that site must be wired to the SAME project — its CSP
-//      header must name https://dyuixzxmmeiypvawzmty.supabase.co — and must answer. Otherwise UI writes and
+//      header must name the production Supabase URL — and must answer. Otherwise UI writes and
 //      service-key writes would land in two different databases.
 // Anything missing or mismatched → the script stops (exit 3) BEFORE any write, account creation or upload.
 // Read-only scripts do not call this. `checkProdWrite` is the pure rule set (unit-tested without network).
 import fs from "node:fs";
 import path from "node:path";
 
-export const PROD_REF = "dyuixzxmmeiypvawzmty";
-export const PROD_SUPABASE_URL = `https://${PROD_REF}.supabase.co`;
+import { PROD_REF, PROD_SUPABASE_URL } from "./lib/prod-ref.mjs";
+export { PROD_REF, PROD_SUPABASE_URL };
 
 /** Pure decision: returns the list of unmet requirements (empty = allowed). */
 export function checkProdWrite({ argv, env, serviceUrl, site }) {

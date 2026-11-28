@@ -11,6 +11,7 @@ import { createClient } from "@supabase/supabase-js";
 import fs from "node:fs";
 import path from "node:path";
 import { BACKUP_TABLES, isLocalUrl, parseArgs, parseCopyDump, runPsql, sha256, stackStatus, WEB_ROOT } from "./backup-lib.mjs";
+import { PROD_REF, PREVIOUS_REFS } from "./lib/prod-ref.mjs";
 
 // REMOTE / --db-url mode (used by cloud-restore-rehearsal.mjs):
 //   node scripts/verify-restore.mjs --label L --db-url postgresql://USER@HOST:PORT/postgres --api-url https://REF.supabase.co \
@@ -32,8 +33,8 @@ const st = remoteMode
   : stackStatus(args.workdir);
 if (remoteMode) {
   if (!st.publishable || !st.secret) { console.error("set VERIFY_PUBLISHABLE_KEY and VERIFY_SECRET_KEY in the environment"); process.exit(2); }
-  const forbidden = ["dyuixzxmmeiypvawzmty", "peufggxvklpnaytyklgg"];
-  if (forbidden.some((r) => st.url.includes(r) || String(args["db-url"]).includes(r))) { console.error("refusing: staging / old production project"); process.exit(2); }
+  const forbidden = [PROD_REF, ...PREVIOUS_REFS];
+  if (forbidden.some((r) => st.url.includes(r) || String(args["db-url"]).includes(r))) { console.error("refusing: the production project or an earlier one"); process.exit(2); }
   if (!isLocalUrl(st.url) && args["i-understand-remote"] !== true) { console.error(`refusing non-local ${st.url} without --i-understand-remote`); process.exit(2); }
 } else if (!isLocalUrl(st.url)) { console.error(`refusing non-local ${st.url}`); process.exit(2); }
 const label = String(args.label ?? "restore");
