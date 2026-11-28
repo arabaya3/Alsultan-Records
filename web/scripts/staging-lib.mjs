@@ -7,8 +7,11 @@ import { execFileSync } from "node:child_process";
 import { resolve, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const EXPECTED_REF = "dyuixzxmmeiypvawzmty";
-export const FORBIDDEN_REFS = ["peufggxvklpnaytyklgg"]; // old production project: must never be targeted
+import { PROD_REF, PREVIOUS_REFS } from "./lib/prod-ref.mjs";
+
+// The hosted target of the "staging" scripts is the production project (see lib/prod-ref.mjs).
+export const EXPECTED_REF = PROD_REF;
+export const FORBIDDEN_REFS = PREVIOUS_REFS; // earlier projects: must never be targeted
 export const REQUIRED = ["SUPABASE_ACCESS_TOKEN", "SUPABASE_DB_PASSWORD", "SUPABASE_PROJECT_REF"];
 export const WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const MGMT = "https://api.supabase.com";

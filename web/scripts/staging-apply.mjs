@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Staging apply — prepares project dyuixzxmmeiypvawzmty from web/supabase/migrations.
+ * Staging apply — applies web/supabase/migrations to the production project (EXPECTED_REF = PROD_REF).
  *
  *   node scripts/staging-apply.mjs                      # DRY RUN (default): read-only checks + plan
  *   node scripts/staging-apply.mjs --apply              # perform writes

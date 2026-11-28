@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
+import { PROD_REF, PROD_HOST } from "./lib/prod-ref.mjs";
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -36,7 +37,7 @@ const parse = (p) => Object.fromEntries(readFileSync(p, "utf8").split(/\r?\n/).f
 const env = parse(resolve(WEB, target === "local" ? ".env.local" : ".env.staging.app.local"));
 const host = new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname;
 if (target === "local" && !["127.0.0.1", "localhost"].includes(host)) throw new Error("local target must be the local stack");
-if (target === "staging" && host !== "dyuixzxmmeiypvawzmty.supabase.co") throw new Error("staging target must be dyuixzxmmeiypvawzmty");
+if (target === "staging" && host !== PROD_HOST) throw new Error(`staging target must be the production project ${PROD_REF}`);
 const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 const BUCKET = "album-media";
 const sel = JSON.parse(readFileSync(resolve(WEB, "content/facebook-albums.json"), "utf8"));

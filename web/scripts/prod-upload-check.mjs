@@ -14,11 +14,12 @@ import * as tus from "tus-js-client";
 import sharp from "sharp";
 import { createClient } from "@supabase/supabase-js";
 import { assertProdWriteAllowed } from "./prod-write-guard.mjs";
+import { PROD_REF, isProdUrl } from "./lib/prod-ref.mjs";
 await assertProdWriteAllowed("prod-upload-check", {}); // writes [STAGING-TEST] data to the production project
 
 const env = Object.fromEntries(fs.readFileSync(".env.staging.app.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 const URL_ = env.NEXT_PUBLIC_SUPABASE_URL;
-if (!/dyuixzxmmeiypvawzmty\.supabase\.co/.test(URL_)) throw new Error("not the approved project");
+if (!isProdUrl(URL_)) throw new Error(`not the approved project (${PROD_REF})`);
 const KEY = env.SUPABASE_SECRET_KEY;
 const db = createClient(URL_, KEY, { auth: { persistSession: false } });
 const STORAGE = URL_.replace(".supabase.co", ".storage.supabase.co");

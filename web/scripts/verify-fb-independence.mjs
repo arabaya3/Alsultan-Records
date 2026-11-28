@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+import { PROD_REF, PROD_HOST } from "./lib/prod-ref.mjs";
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -27,7 +28,7 @@ const parse = (p) => Object.fromEntries(fs.readFileSync(p, "utf8").split(/\r?\n/
 const env = parse(path.resolve(WEB, target === "local" ? ".env.local" : ".env.staging.app.local"));
 const host = new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname;
 if (target === "local" && !["127.0.0.1", "localhost"].includes(host)) throw new Error("local target must be the local stack");
-if (target === "staging" && host !== "dyuixzxmmeiypvawzmty.supabase.co") throw new Error("staging target must be dyuixzxmmeiypvawzmty");
+if (target === "staging" && host !== PROD_HOST) throw new Error(`staging target must be the production project ${PROD_REF}`);
 const SITE = (opt("--site") ?? (target === "staging" ? "https://sultan-records.vercel.app" : "http://127.0.0.1:3600")).replace(/\/$/, "");
 const ALL = argv.includes("--all") || (target === "staging" && !opt("--sample"));
 const SAMPLE = Number(opt("--sample") ?? 12);

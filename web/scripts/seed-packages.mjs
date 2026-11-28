@@ -7,13 +7,14 @@
  */
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { PROD_REF, PROD_HOST, isProdUrl } from "./lib/prod-ref.mjs";
 
 const argv = process.argv.slice(2);
 const target = argv[argv.indexOf("--target") + 1];
 const APPLY = argv.includes("--apply");
 if (!["local", "staging"].includes(target)) { console.error("usage: seed-packages.mjs --target local|staging [--apply]"); process.exit(2); }
 const env = Object.fromEntries(readFileSync(target === "staging" ? ".env.staging.app.local" : ".env.local", "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
-if (target === "staging" && !env.NEXT_PUBLIC_SUPABASE_URL.includes("dyuixzxmmeiypvawzmty")) throw new Error("not the approved project");
+if (target === "staging" && !isProdUrl(env.NEXT_PUBLIC_SUPABASE_URL)) throw new Error(`not the approved project (${PROD_REF})`);
 const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 
 const { PACKAGES } = await import("./seed-packages-data.mjs");
