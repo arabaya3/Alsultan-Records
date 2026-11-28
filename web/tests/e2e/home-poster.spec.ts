@@ -167,8 +167,9 @@ test("HP1: the design's configuration gives the five sections, in order, with th
   await expect(h1.locator("span.block")).toHaveText(["وراء كل مناسبة حكاية", "تستحق أن تُروى"]);
   const hero = page.locator("[data-home-hero]");
   await expect(hero.locator("[data-hero-sub=default]")).toContainText("ستوديو وتسجيلات السلطان");
-  await expect(hero.locator("[data-hero-sub=default]")).toContainText("ميثلون — جنين");
-  await expect(hero.locator("img[alt='ستوديو وتسجيلات السلطان']")).toBeVisible(); // the studio's own logo
+  await expect(hero.locator("[data-hero-place]")).toContainText("ميثلون — جنين"); // the place line with the pin (owner design 2026-11-28)
+  await expect(hero.locator("img[alt='ستوديو وتسجيلات السلطان']")).toHaveCount(0); // the logo is in the header only
+  await expect(page.locator("header img[alt='ستوديو وتسجيلات السلطان']").first()).toBeVisible();
 
   await expect(page.locator("#about-title")).toHaveText("من نحن");
   const about = page.locator("[data-home-section=about]");

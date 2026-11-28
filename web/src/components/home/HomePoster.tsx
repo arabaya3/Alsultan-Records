@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Logo } from "@/components/brand/Logo";
 import { ButtonLink } from "@/components/ui/Button";
 import { PhoneIcon } from "@/components/ui/SocialIcons";
 import { WhatsAppLink } from "@/components/ui/WhatsAppCta";
@@ -138,10 +137,15 @@ function ContactCta({ href, label, className = "" }: { href: string | null; labe
 /** src = the sharp photo; placeholderSrc = its small variant, painted first while the sharp one is still on its way. */
 export type HeroPhoto = { src: string; placeholderSrc: string };
 
-/** Hero. title / sub / ctaLabel are the owner's saved texts (admin «الصفحة الرئيسية»); null = the poster's own text. */
+/**
+ * Hero (owner design 2026-11-28). The logo is in the header only. Text column on the right (RTL): the studio's place with
+ * a pin, the title (its last line in gold), the gold swash, the owner's line and the WhatsApp button. The photo panel on
+ * the left fades into the navy; on phones it sits above the text. Under both: the counters in one row between gold
+ * rules. title / sub / ctaLabel are the owner's saved texts (admin «الصفحة الرئيسية»); null = the poster's own text.
+ * Fixed panel sizes, so nothing moves while the photos change.
+ */
 export function PosterHero({
   photo,
-  logoSrc,
   whatsappHref,
   title,
   sub,
@@ -149,76 +153,24 @@ export function PosterHero({
   photoSlot,
   stats = [],
 }: {
-  /** Owner-typed counters (videos, photos, events); only the filled ones. Empty → no block. */
-  stats?: { value: number; label: string; key: string }[];
+  /** Counters, in reading order (photos, videos); only the ones the owner set. Empty → no row. */
+  stats?: { value: string; label: string; key: string }[];
   photo: HeroPhoto | null;
   /** Replaces the single photo (the home slideshow); `photo` is then only its fallback. */
   photoSlot?: React.ReactNode;
-  logoSrc: string | null;
   whatsappHref: string | null;
   title: string | null;
   sub: string | null;
   ctaLabel: string | null;
 }) {
+  // A saved title written on two lines keeps the poster's look (last line gold); one line stays ivory.
+  const lines = title ? title.split("\n").map((l) => l.trim()).filter(Boolean) : [...HOME_POSTER.titleLines];
   return (
     <section aria-labelledby="hero-title" data-home-hero className="relative isolate overflow-hidden bg-navy text-ivory">
-      <div className="flex flex-col lg:grid lg:min-h-[clamp(26.875rem,31vw,28.75rem)] lg:grid-cols-2">
-        {/* First in the DOM = right-hand column in RTL; on phones the photo is shown above it. */}
-        <div className="order-2 flex min-w-0 flex-col items-center justify-center gap-8 px-[var(--gutter)] pt-6 pb-10 text-center lg:order-1 lg:flex-row lg:gap-10 lg:py-7 xl:gap-14">
-        <div className="flex min-w-0 flex-col items-center">
-          <Logo height={132} asLink={false} priority src={logoSrc} className="!h-24 lg:!h-[5.5rem]" sizes="116px" />
-          <h1 id="hero-title" className="relative mt-5 max-w-full text-[clamp(1.875rem,1.2rem+3.4vw,3.5rem)] leading-[1.3] font-bold tracking-tight break-words lg:mt-4 lg:text-[clamp(2.25rem,2.9vw,3rem)] lg:leading-[1.25]">
-            <span aria-hidden="true" className="absolute -top-5 -right-6 font-display text-[1.4em] leading-none text-gold max-sm:-top-4 max-sm:-right-2">
-              ”
-            </span>
-            {title ? (
-              <span data-hero-title="saved" className="block max-w-[20ch]">
-                {title}
-              </span>
-            ) : (
-              <>
-                <span className="block sm:whitespace-nowrap">{HOME_POSTER.titleLines[0]}</span>{" "}
-                <span className="block sm:whitespace-nowrap">{HOME_POSTER.titleLines[1]}</span>
-              </>
-            )}
-          </h1>
-          <svg aria-hidden="true" viewBox="0 0 280 16" className="mt-1 h-3 w-56 text-gold sm:w-72" fill="none">
-            <path d="M2 12C70 4 170 1 278 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
-          {sub ? (
-            <p data-hero-sub="saved" className="mt-4 max-w-xl text-lg break-words whitespace-pre-line text-ivory/90 sm:text-xl">
-              {sub}
-            </p>
-          ) : (
-            <p data-hero-sub="default" className="mt-4 lg:mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-lg text-ivory/90 sm:text-xl">
-              <span>{SITE_NAME_AR}</span>
-              <span aria-hidden="true" className="h-5 w-px bg-gold max-sm:hidden" />
-              <span>{HOME_POSTER.location}</span>
-            </p>
-          )}
-          <ContactCta href={whatsappHref} label={ctaLabel ?? HOME_POSTER.cta} className="mt-6 min-w-64 sm:min-w-80 lg:mt-5" />
-        </div>
-        {stats.length ? (
-          // Beside the title on wide screens (the empty side of the panel), a row under the button on phones.
-          <ul data-hero-stats aria-label="أرقامنا" className="flex w-full max-w-md justify-center gap-6 sm:gap-10 lg:w-auto lg:shrink-0 lg:flex-col lg:gap-5">
-            {stats.map((s, i) => (
-              <li key={s.key} data-hero-stat={s.key} className="flex flex-col items-center">
-                {i > 0 ? <span aria-hidden="true" className="mb-5 hidden h-px w-12 bg-gold/60 lg:block" /> : null}
-                <span className="font-display text-[clamp(1.75rem,1.2rem+2.2vw,2.75rem)] leading-none font-bold tracking-tight text-gold" dir="ltr">
-                  {s.value.toLocaleString("en-US")}
-                </span>
-                <span className="mt-2 text-sm font-bold text-ivory sm:text-base">{s.label}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        </div>
-
-        <div data-home-hero-photo className="home-hero-photo relative order-1 aspect-[4/3] bg-navy-deep sm:aspect-[16/9] lg:order-2 lg:aspect-auto">
+      <div className="relative lg:min-h-[clamp(28rem,34vw,32rem)]">
+        <div data-home-hero-photo className="home-hero-photo relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-auto lg:w-[50%]">
           {photoSlot ?? (photo ? (
-            // Decorative studio photo (the owner's hero photo, through /p), cropped to the panel. Two layers of the same
-            // photo: the 15 KB variant paints within the first seconds on a slow phone, the sharp one covers it as soon
-            // as it arrives (measured: the sharp file is ~10× heavier and no stored variant sits between them).
+            // Decorative studio photo (through /p): the small variant paints first, the sharp one covers it.
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={photo.placeholderSrc} data-hero-photo="placeholder" alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_18%]" />
@@ -229,7 +181,55 @@ export function PosterHero({
             <div className="ink-texture absolute inset-0" />
           ))}
         </div>
+        <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] px-[var(--gutter)] max-lg:-mt-6 lg:min-h-[clamp(28rem,34vw,32rem)] lg:items-center">
+          <div data-hero-text className="flex w-full min-w-0 flex-col items-start py-6 lg:w-[54%] lg:py-12">
+            <p data-hero-place className="flex items-center gap-2 text-base text-ivory sm:text-lg">
+              <span className="shrink-0 text-gold"><PinIcon /></span>
+              <span>{HOME_POSTER.location}</span>
+            </p>
+            <span aria-hidden="true" className="mt-3 h-px w-28 bg-[linear-gradient(to_left,var(--color-gold),transparent)]" />
+            <h1 id="hero-title" className="mt-5 max-w-full text-[clamp(2rem,1.3rem+3.4vw,4rem)] leading-[1.25] lg:text-[clamp(2.75rem,3.5vw,4rem)] font-bold tracking-tight break-words">
+              <span data-hero-title={title ? "saved" : "default"} className="flex flex-col">
+                {lines.map((l, i) => (
+                  <span key={i} className={`block ${i === lines.length - 1 && lines.length > 1 ? "text-gold" : ""}`}>
+                    {l}
+                  </span>
+                ))}
+              </span>
+            </h1>
+            <svg aria-hidden="true" viewBox="0 0 280 16" className="mt-1 h-3 w-56 text-gold sm:w-72" fill="none">
+              <path d="M2 12C70 4 170 1 278 5" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+            </svg>
+            {sub ? (
+              <p data-hero-sub="saved" className="mt-4 max-w-xl text-lg break-words whitespace-pre-line text-ivory/90 sm:text-xl">
+                {sub}
+              </p>
+            ) : (
+              <p data-hero-sub="default" className="mt-4 text-lg text-ivory/90 sm:text-xl">
+                {SITE_NAME_AR}
+              </p>
+            )}
+            <ContactCta href={whatsappHref} label={ctaLabel ?? HOME_POSTER.cta} className="mt-7 min-w-64 sm:min-w-80" />
+          </div>
+        </div>
       </div>
+      {stats.length ? (
+        <ul data-hero-stats aria-label="أرقامنا" className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] items-center justify-center gap-4 px-[var(--gutter)] pt-2 pb-8 sm:gap-8 lg:pb-10">
+          <li aria-hidden="true" className="hidden h-px flex-1 bg-[linear-gradient(to_left,var(--color-gold),transparent)] opacity-70 sm:block" />
+          {stats.map((s, i) => (
+            <li key={s.key} data-hero-stat={s.key} className="flex items-center gap-4 sm:gap-8">
+              {i > 0 ? <span aria-hidden="true" className="h-14 w-px bg-gold/60" /> : null}
+              <span className="flex min-w-[8.5rem] flex-col items-center text-center sm:min-w-[11rem]">
+                <span data-hero-stat-value className="font-display text-[clamp(2rem,1.4rem+2.6vw,3.5rem)] leading-none font-bold tracking-tight text-gold" dir="ltr">
+                  {s.value}
+                </span>
+                <span className="mt-2 text-base font-semibold text-ivory sm:text-xl">{s.label}</span>
+              </span>
+            </li>
+          ))}
+          <li aria-hidden="true" className="hidden h-px flex-1 bg-[linear-gradient(to_right,var(--color-gold),transparent)] opacity-70 sm:block" />
+        </ul>
+      ) : null}
     </section>
   );
 }

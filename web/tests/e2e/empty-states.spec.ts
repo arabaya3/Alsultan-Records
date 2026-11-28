@@ -72,7 +72,7 @@ test.describe("empty production state (stub Supabase)", () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
     await essentials(page);
-    await expect(page.locator("[data-home-hero] img").first()).toBeVisible(); // the logo; no photo → the plain panel
+    await expect(page.locator("[data-home-hero] [data-hero-place]")).toBeVisible(); // the logo is in the header; no photo → the plain panel
     await expect(page.locator("[data-home-hero-photo] img")).toHaveCount(0);
     // «من أعمالنا» keeps its place with an honest line, never a made-up work.
     await expect(page.locator("[data-home-work]")).toHaveCount(0);

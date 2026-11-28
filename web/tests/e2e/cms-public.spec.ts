@@ -218,7 +218,7 @@ test("active logo: /a/<id> serves only the active logo; header switches; fallbac
     await page.goto("/");
     await expect(page.locator(`header img[src="/a/${id}"]`)).toBeVisible();
     await expect(page.locator(`footer img[src="/a/${id}"]`)).toBeVisible();
-    await expect(page.locator(`[data-home-hero] img[src="/a/${id}"]`)).toBeVisible();
+    // The home hero no longer repeats the logo (owner design 2026-11-28): header and footer carry it.
   } finally {
     await db.from("business_settings").update({ active_logo_id: before }).eq("id", 1);
   }

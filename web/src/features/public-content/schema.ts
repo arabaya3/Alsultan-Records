@@ -34,6 +34,9 @@ export const businessSettingsRow = z.object({
   hero_stat_videos: z.number().int().min(1).nullable().optional().catch(null).transform((v) => v ?? null),
   hero_stat_photos: z.number().int().min(1).nullable().optional().catch(null).transform((v) => v ?? null),
   hero_stat_events: z.number().int().min(1).nullable().optional().catch(null).transform((v) => v ?? null),
+  /** Migration 0042: public items when the starting number was set (the counters grow from there). */
+  hero_stat_photos_since: z.number().int().min(0).nullable().optional().catch(null).transform((v) => v ?? null),
+  hero_stat_videos_since: z.number().int().min(0).nullable().optional().catch(null).transform((v) => v ?? null),
   active_logo_id: nullableText,
 });
 export type BusinessSettings = z.infer<typeof businessSettingsRow>;

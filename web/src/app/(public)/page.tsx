@@ -1,4 +1,3 @@
-import { activeLogoSrc } from "@/components/brand/Logo";
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import { PosterAbout, PosterBand, PosterContactBar, PosterHero, PosterServices, PosterWorks, type HeroPhoto, type PosterWork } from "@/components/home/HomePoster";
 import { AlbumCard, coverColumn } from "@/components/media/gallery/AlbumCard";
@@ -16,7 +15,8 @@ import { homeAlbums, homeSelection, photoUrl, promoVideos, toCardVideo } from "@
 import { getPublishedAlbums, getSiteHeroPhotoIds, getVideoGallery } from "@/features/public-content/gallery-queries";
 import { HOME_POSTER } from "@/features/public-content/home-content";
 import { cleanVideoTitle, durationLabel } from "@/features/public-content/labels";
-import { getBusinessSettings } from "@/features/public-content/queries";
+import { getBusinessSettings, getHeroMediaCounts } from "@/features/public-content/queries";
+import { heroCounter, heroCounterLabel } from "@/features/public-content/hero-counters";
 import { localBusinessJsonLd, pageMetadata, websiteJsonLd } from "@/features/public-content/seo";
 import { SITE_TARGETS } from "@/lib/site-targets";
 import { youTubeThumbUrl } from "@/lib/youtube";
@@ -63,7 +63,7 @@ const IVORY = new Set<SectionConfig["key"]>(["about", "services", "works"]);
  *   contact   — WhatsApp, phone and logo from business_settings.
  */
 export default async function HomePage() {
-  const [settings, gallery, sections, offers, steps, albums, heroPhotos] = await Promise.all([
+  const [settings, gallery, sections, offers, steps, albums, heroPhotos, heroCounts] = await Promise.all([
     getBusinessSettings(),
     getVideoGallery(),
     getSiteSections(),
@@ -71,7 +71,9 @@ export default async function HomePage() {
     getProcessSteps(),
     getPublishedAlbums(),
     getSiteHeroPhotoIds(),
+    getHeroMediaCounts(),
   ]);
+  const counts = heroCounts.status === "ok" ? heroCounts.data : null;
 
   const s = settings.status === "ok" ? settings.data : null;
   const book = bookingHref(s);
@@ -300,16 +302,15 @@ export default async function HomePage() {
             />
           ) : undefined
         }
-        logoSrc={activeLogoSrc(s?.active_logo_id)} whatsappHref={book} title={s?.hero_title ?? null} sub={s?.hero_subtitle ?? null} ctaLabel={ctaLabel}
+        whatsappHref={book} title={s?.hero_title ?? null} sub={s?.hero_subtitle ?? null} ctaLabel={ctaLabel}
         stats={[
-          { key: "videos", value: s?.hero_stat_videos ?? null, label: "فيديو" },
-          { key: "photos", value: s?.hero_stat_photos ?? null, label: "صورة" },
-          { key: "events", value: s?.hero_stat_events ?? null, label: "مناسبة" },
-        ].filter((x): x is { key: string; value: number; label: string } => x.value != null)}
+          { key: "photos", value: heroCounter(s?.hero_stat_photos ?? null, s?.hero_stat_photos_since ?? null, counts?.photos ?? null), label: "صورة وثقناها" },
+          { key: "videos", value: heroCounter(s?.hero_stat_videos ?? null, s?.hero_stat_videos_since ?? null, counts?.videos ?? null), label: "فيديو من مناسباتكم" },
+        ].flatMap((x) => (x.value == null ? [] : [{ ...x, value: heroCounterLabel(x.value) }]))}
       />
       {carousel.length ? (
         // Active offers between the hero and the first section (owner design); the top offer bar is hidden on this page.
-        <div className="bg-navy px-[var(--gutter)] pt-5 pb-6 sm:pt-6 sm:pb-8">
+        <div className="bg-navy px-[var(--gutter)] pb-6 sm:pb-8">
           <div className="mx-auto w-full max-w-[var(--content-max)]">
             <OfferCarousel offers={carousel} />
           </div>
