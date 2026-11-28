@@ -10,7 +10,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { ErrorState } from "@/components/ui/States";
 import { WhatsAppCta } from "@/components/ui/WhatsAppCta";
 import { offerDatesLabel, offerPeriodLabel, offerPriceLabel, offerWhatsappText, type Offer } from "@/features/public-content/cms-model";
-import { getOfferBySlug, getPublishedPackages } from "@/features/public-content/cms-queries";
+import { getActiveOffers, getOfferBySlug, getPublishedPackages } from "@/features/public-content/cms-queries";
 import { photoUrl } from "@/features/public-content/gallery-model";
 import { breadcrumbJsonLd, metaDescription, pageMetadata } from "@/features/public-content/seo";
 import { SITE_NAME_AR, siteUrl } from "@/features/public-content/site";
@@ -163,6 +163,19 @@ async function OfferView({ params }: { params: PageProps<"/offers/[slug]">["para
     </article>
   );
 }
+
+/**
+ * Prerender the offers that are active at build time, so a visit gets the finished page from the cache instead of
+ * the shell plus a per-request render (≈1 s on Vercel). Offers published later still render on demand; expired ones
+ * are 404 in the proxy and revalidate with the date-bound cache life. Cache Components needs at least one entry,
+ * so with no active offers a placeholder that never matches OFFER_SLUG is returned (it renders the 404).
+ */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  const res = await getActiveOffers();
+  const slugs = res.status === "ok" ? res.data.map((o) => o.slug).filter((s) => OFFER_SLUG.test(s)) : [];
+  return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: NO_OFFER_PLACEHOLDER }];
+}
+const NO_OFFER_PLACEHOLDER = "_none";
 
 // Resolve before streaming so expired/unknown offers get a real 404 (the proxy guard also checks).
 export const instant = false;
