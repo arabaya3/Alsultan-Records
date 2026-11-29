@@ -1,6 +1,7 @@
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
-import { PosterAbout, PosterBand, PosterContactBar, PosterHero, PosterServices, PosterWorks, type HeroPhoto, type PosterWork } from "@/components/home/HomePoster";
-import { AlbumCard, coverColumn } from "@/components/media/gallery/AlbumCard";
+import Link from "next/link";
+import { HomeAlbumCard, PosterAbout, PosterBand, PosterContactBar, PosterHero, PosterServices, PosterWorks, type HeroPhoto, type PosterWork } from "@/components/home/HomePoster";
+import { coverColumn } from "@/components/media/gallery/AlbumCard";
 import { YouTubeCard } from "@/components/media/youtube/YouTubeCard";
 import { OfferCard } from "@/components/offers/OfferCard";
 import { OfferCarousel, type CarouselOffer } from "@/components/offers/OfferCarousel";
@@ -84,6 +85,10 @@ export default async function HomePage() {
   const hero: HeroPhoto | null = heroPhotos[0] ? { src: photoUrl(heroPhotos[0], "display"), placeholderSrc: photoUrl(heroPhotos[0], "thumb") } : null;
 
   const carouselShown = offers.status === "ok" && offers.data.length > 0;
+  const aboutShown = sections.some((x) => x.key === "about" && x.visible);
+  // «من نحن» photo: a published studio photo (the second hero photo when there is one, so it differs from the banner).
+  const aboutId = heroPhotos[1] ?? heroPhotos[0] ?? null;
+  const aboutPhoto: HeroPhoto | null = aboutId ? { src: photoUrl(aboutId, "display"), placeholderSrc: photoUrl(aboutId, "thumb") } : null;
 
   const worksFor = (c: SectionConfig): PosterWork[] => {
     const list: PosterWork[] = (g ? homeSelection(g, c.limit, c.featured) : []).map((v) => ({
@@ -117,8 +122,10 @@ export default async function HomePage() {
     const hid = HEADING_ID[c.key];
     switch (c.key) {
       case "about":
-        return <PosterAbout key={c.key} title={c.title} intro={c.intro} />;
+        return <PosterAbout key={c.key} title={c.title} intro={c.intro} photo={aboutPhoto} workHref={SITE_TARGETS.work.path} />;
       case "services":
+        // The two services are part of the editorial «من نحن» (owner design 2026-11-29): never shown twice.
+        if (aboutShown) return null;
         return <PosterServices key={c.key} title={c.title} intro={c.intro} />;
       case "works":
         return <PosterWorks key={c.key} title={c.title} intro={c.intro} works={worksFor(c)} />;
@@ -201,15 +208,15 @@ export default async function HomePage() {
             title={c.title}
             intro={c.intro}
             action={
-              <IconLink href={SITE_TARGETS.albums.path} label="كل الألبومات" text>
-                <GridIcon />
-              </IconLink>
+              <Link href={SITE_TARGETS.albums.path} data-home-all-albums className="inline-flex min-h-11 items-center border-b-2 border-gold px-1 text-lg font-semibold text-gold transition-colors hover:text-ivory">
+                كل الألبومات
+              </Link>
             }
           >
             <ul className={`grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 ${list.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
               {list.map((a) => (
                 <li key={a.id} className="h-full">
-                  <AlbumCard album={a} sizes={`(max-width: 1023px) 50vw, ${coverColumn(list.length === 4 ? 4 : 3)}`} />
+                  <HomeAlbumCard album={a} sizes={`(max-width: 1023px) 50vw, ${coverColumn(list.length === 4 ? 4 : 3)}`} />
                 </li>
               ))}
             </ul>

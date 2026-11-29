@@ -117,7 +117,7 @@ test("hidden home section is not rendered at all; visible ones keep their order"
   await page.goto("/");
   await expect(page.locator("#steps-title")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "كيف نشتغل" })).toHaveCount(0);
-  await expect(page.locator("#services-title")).toBeVisible();
+  await expect(page.locator("[data-about-services], #services-title").first()).toBeVisible(); // services: inside «من نحن» when it is shown, else their own section
   await expect(page.locator("main a[href^='/services']")).toHaveCount(0); // the services pages were removed
   // Never an empty box: every rendered section has a heading and content.
   for (const s of await page.locator("main section[aria-labelledby]").all()) {

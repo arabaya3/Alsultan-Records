@@ -16,6 +16,9 @@ test.describe.configure({ mode: "serial", timeout: 240_000 });
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const POSTER = ["about", "services", "works", "contact"];
+// What the page renders from that configuration: the two services are inside the editorial «من نحن» (owner design
+// 2026-11-29), so the services section is not shown on its own while «من نحن» is visible.
+const SHOWN = ["about", "works", "contact"];
 const SERVICES_TITLE = "كيف نوثّق مناسبتكم";
 const HERO_COLS = "hero_title, hero_subtitle, hero_primary_label, hero_secondary_label, hero_promo_source, hero_promo_video_id";
 const SECTION_COLS = "key, title, intro, is_visible, sort_order, item_limit, featured_ids, stat_value";
@@ -161,7 +164,7 @@ test("HP1: the design's configuration gives the five sections, in order, with th
   const errors = watchErrors(page);
   await open(page);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  expect(await homeOrder(page)).toEqual(["hero", ...POSTER]);
+  expect(await homeOrder(page)).toEqual(["hero", ...SHOWN]);
 
   const h1 = page.getByRole("heading", { level: 1 });
   await expect(h1.locator("span.block")).toHaveText(["وراء كل مناسبة حكاية", "تستحق أن تُروى"]);
@@ -177,13 +180,15 @@ test("HP1: the design's configuration gives the five sections, in order, with th
   await expect(about).toContainText("طاقم نسائي منفصل");
   await expect(about).toContainText("طاقم شباب مختص");
 
-  await expect(page.locator("#services-title")).toHaveText(SERVICES_TITLE);
-  await expect(page.locator("[data-home-section=services]").getByRole("heading", { level: 3 })).toHaveText(["تصوير فوتوغرافي", "تصوير فيديو"]);
+  await expect(about.getByRole("heading", { level: 2 })).toHaveText("نحفظ الحكاية،لا المشهد فقط.");
+  await expect(about.locator("[data-about-services] h3")).toHaveText(["تصوير فوتوغرافي", "تصوير فيديو"]);
+  await expect(about.locator("[data-about-work]")).toHaveAttribute("href", "/work");
+  await expect(page.locator("#services-title")).toHaveCount(0); // not repeated as its own section
   await expect(page.locator("#work-title")).toHaveText("من أعمالنا");
   await expect(page.locator("[data-home-work]")).toHaveCount(2);
   await expect(page.locator("[data-home-section=contact]")).toContainText("ميثلون — جنين");
   // Ivory sections between the navy hero and the navy bar, as in the design.
-  expect(await page.locator("main section[data-home-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-tone")))).toEqual(["ivory", "ivory", "ivory", "navy"]);
+  expect(await page.locator("main section[data-home-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-tone")))).toEqual(["ivory", "ivory", "navy"]);
   expect(errors.errors).toEqual([]);
 
   // The page as designed, for the before/after comparison in docs/screenshots/home-poster.
@@ -211,7 +216,7 @@ test("HP2: desktop layout — photo on the left with the text beside it, service
   expect(title.y).toBeGreaterThan(photo.y);
   expect(title.y + title.height).toBeLessThan(photo.y + photo.height);
 
-  const cols = await page.locator("[data-home-section=services] li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width })));
+  const cols = await page.locator("[data-about-services] li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width })));
   expect(cols).toHaveLength(2);
   expect(cols[0].y).toBe(cols[1].y);
   expect(Math.abs(cols[0].w - cols[1].w)).toBeLessThanOrEqual(1);
@@ -315,14 +320,14 @@ test("HP6: 390px — hero stacked (photo, then text), text legible, touch target
   expect(small).toEqual([]);
 
   const targets = await page.locator("main a").evaluateAll((els) => els.map((e) => ({ t: (e.textContent ?? "").trim().slice(0, 30), h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })));
-  expect(targets.length).toBe(5); // 2 WhatsApp, phone, 2 works (no album label on the hero photo)
+  expect(targets.length).toBe(6); // 2 WhatsApp, phone, 2 works, «شاهد أعمالنا» (no album label on the hero photo)
   for (const t of targets) {
     expect(t.h, t.t).toBeGreaterThanOrEqual(44);
     expect(t.w, t.t).toBeGreaterThanOrEqual(44);
   }
-  // Services stack on a phone.
-  const ys = await page.locator("[data-home-section=services] li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().y));
-  expect(ys[1]).toBeGreaterThan(ys[0]);
+  // The two services stay side by side under «من نحن» on a phone, as in the design.
+  const ys = await page.locator("[data-about-services] li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().y));
+  expect(ys[1]).toBe(ys[0]);
 });
 
 test("HP7: axe clean at 390 and 1440; one h1; headings in order", async ({ page }) => {
@@ -333,7 +338,7 @@ test("HP7: axe clean at 390 and 1440; one h1; headings in order", async ({ page 
   }
   await expect(page.locator("h1")).toHaveCount(1);
   const levels = await page.locator("main :is(h1,h2,h3)").evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
-  expect(levels).toEqual([1, 2, 2, 3, 3, 2, 2]);
+  expect(levels).toEqual([1, 2, 3, 3, 2, 2]); // «من نحن» (with its two services), works, contact
 });
 
 // Owner change (2026-11): the hero photo is now an album slideshow (soft cross-fade, no label on it); the rest
@@ -355,10 +360,12 @@ test("HP8: keyboard order follows the page; reduced motion and normal motion lea
     if (reducedMotion === "no-preference") {
       const main = page.locator("main");
       const order = await main.locator("a").evaluateAll((els) =>
-        els.map((e) => (e.closest("[data-hero-album]") ? "album" : e.getAttribute("data-home-work") ? "work" : e.hasAttribute("data-home-phone") ? "phone" : "wa")),
+        els.map((e) => (e.closest("[data-hero-album]") ? "album" : e.hasAttribute("data-about-work") ? "about" : e.getAttribute("data-home-work") ? "work" : e.hasAttribute("data-home-phone") ? "phone" : "wa")),
       );
-      expect(order).toEqual(["wa", "work", "work", "phone", "wa"]);
+      expect(order).toEqual(["wa", "about", "work", "work", "phone", "wa"]); // «شاهد أعمالنا» in «من نحن» (owner design 2026-11-29)
       await main.locator("a").first().focus();
+      await page.keyboard.press("Tab");
+      await expect(page.locator("[data-about-work]")).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(page.locator("[data-home-work]").first()).toBeFocused();
     }
@@ -465,11 +472,11 @@ test("HA2: a section's saved title, intro and number of works reach the home pag
       about: await p.locator("#about-title").innerText(),
       aboutIntro: await p.locator("[data-home-section=about] [data-section-intro]").innerText(),
       team: await p.locator("[data-home-section=about]").getByText("طاقم نسائي منفصل").count(), // the design's line stays
-      servicesIntro: await p.locator("[data-home-section=services] [data-section-intro]").innerText(),
+      services: await p.locator("[data-home-section=services]").count(), // inside «من نحن», never on its own
       works: await p.locator("#work-title").innerText(),
       n: await p.locator("[data-home-work]").count(),
     }),
-    { about: "تعرّف علينا", aboutIntro: "نبذة يكتبها صاحب الاستوديو.", team: 1, servicesIntro: "مقدمة قسم الخدمات.", works: "آخر ما صوّرنا", n: 3 },
+    { about: "تعرّف علينا", aboutIntro: "نبذة يكتبها صاحب الاستوديو.", team: 1, services: 0, works: "آخر ما صوّرنا", n: 3 },
   );
   // Back to the design.
   await saveSectionCard("about", async (f) => {
@@ -485,13 +492,14 @@ test("HA2: a section's saved title, intro and number of works reach the home pag
 });
 
 test("HA3: hiding, showing and reordering sections in the admin is exactly what the home page does", async ({ browser }) => {
-  await setVisible("services", false);
-  await homeShows(browser, homeOrder, ["hero", "about", "works", "contact"]);
-  await setVisible("services", true);
-  await homeShows(browser, homeOrder, ["hero", ...POSTER]);
+  // With «من نحن» hidden, the services section shows on its own in its saved place.
+  await setVisible("about", false);
+  await homeShows(browser, homeOrder, ["hero", "services", "works", "contact"]);
+  await setVisible("about", true);
+  await homeShows(browser, homeOrder, ["hero", ...SHOWN]);
 
   await setOrder(["works", "about", "services", "contact"]);
-  await homeShows(browser, homeOrder, ["hero", "works", "about", "services", "contact"]);
+  await homeShows(browser, homeOrder, ["hero", "works", "about", "contact"]);
 
   // A section outside the design's four shows up in its saved place, as a navy band with the same heading style;
   // the contact bar after a navy band is a plain bar (no ivory corners showing).
@@ -506,12 +514,12 @@ test("HA3: hiding, showing and reordering sections in the admin is exactly what 
       barRadius: await p.locator("[data-home-section=contact]").evaluate((e) => getComputedStyle(e).borderTopLeftRadius),
       overflow: await overflowPx(p),
     }),
-    { order: ["hero", "works", "about", "services", "process", "contact"], tones: ["ivory", "ivory", "ivory", "navy", "navy"], steps: true, barRadius: "0px", overflow: 0 },
+    { order: ["hero", "works", "about", "process", "contact"], tones: ["ivory", "ivory", "navy", "navy"], steps: true, barRadius: "0px", overflow: 0 },
   );
 
   await setVisible("process", false);
   await setOrder(POSTER);
-  await homeShows(browser, homeOrder, ["hero", ...POSTER]);
+  await homeShows(browser, homeOrder, ["hero", ...SHOWN]);
 });
 
 test("HA4: controls the design cannot use are disabled with a reason, and saving keeps their stored values", async () => {
@@ -575,9 +583,9 @@ test("HA4: controls the design cannot use are disabled with a reason, and saving
 
 test("HA5: a visitor never sees the disabled values, and the page is still the design after all the saves", async ({ page }) => {
   await open(page);
-  expect(await homeOrder(page)).toEqual(["hero", ...POSTER]);
+  expect(await homeOrder(page)).toEqual(["hero", ...SHOWN]);
   await expect(page.locator("main")).not.toContainText("عنوان محفوظ");
   await expect(page.locator("main")).not.toContainText("زر قديم محفوظ");
-  await expect(page.locator("[data-home-section=services] li")).toHaveCount(2);
+  await expect(page.locator("[data-about-services] li")).toHaveCount(2);
   await expect(page.locator("#contact-title")).toHaveText("تواصل معنا");
 });
