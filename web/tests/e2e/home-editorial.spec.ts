@@ -26,18 +26,15 @@ test.afterAll(async ({ browser }) => {
   await refreshPublicCache(browser);
 });
 
-test("ED1: «من نحن» — a published studio photo on the left, the owner's line, both services, the teams and a working «شاهد أعمالنا»", async ({ page }) => {
+test("ED1: «من نحن» — the studio brand photo on the left, the owner's line, both services, the teams and a working «شاهد أعمالنا»", async ({ page }) => {
   await skipSiteIntro(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/`);
   const about = page.locator("[data-home-section=about]");
   await expect(about.getByRole("heading", { level: 2 })).toHaveText("نحفظ الحكاية،لا المشهد فقط.");
   const img = about.locator("[data-about-photo] img");
-  await expect(img).toHaveAttribute("src", /^\/p\/[0-9a-f-]{36}\/display$/); // only through the gated route
-  const id = /\/p\/([0-9a-f-]{36})\//.exec((await img.getAttribute("src"))!)![1];
-  const row = (await db.from("album_photos").select("is_published, deleted_at").eq("id", id).single()).data!;
-  expect(row.is_published).toBe(true);
-  expect(row.deleted_at).toBeNull();
+  await expect(img).toHaveAttribute("src", "/brand/about-photographer.webp"); // the owner's brand image (static, not customer media)
+  await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   const photo = (await about.locator("[data-about-photo]").boundingBox())!;
   const head = (await about.getByRole("heading", { level: 2 }).boundingBox())!;
   expect(photo.x).toBe(0); // left

@@ -220,7 +220,7 @@ export function PosterAbout({ title, intro, photo, workHref }: { title: string; 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={photo.src}
-              srcSet={`${photo.placeholderSrc} 480w, ${photo.src} 1600w`}
+              srcSet={`${photo.placeholderSrc} 480w, ${photo.src} 1536w`}
               sizes="(max-width: 1023px) 100vw, 50vw"
               alt=""
               loading="lazy"

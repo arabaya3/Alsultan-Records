@@ -86,9 +86,8 @@ export default async function HomePage() {
 
   const carouselShown = offers.status === "ok" && offers.data.length > 0;
   const aboutShown = sections.some((x) => x.key === "about" && x.visible);
-  // «من نحن» photo: a published studio photo (the second hero photo when there is one, so it differs from the banner).
-  const aboutId = heroPhotos[1] ?? heroPhotos[0] ?? null;
-  const aboutPhoto: HeroPhoto | null = aboutId ? { src: photoUrl(aboutId, "display"), placeholderSrc: photoUrl(aboutId, "thumb") } : null;
+  // «من نحن» photo: the studio's own brand image (owner's choice, 2026-11-29), a static file, not customer media.
+  const aboutPhoto: HeroPhoto = { src: "/brand/about-photographer.webp", placeholderSrc: "/brand/about-photographer-480.webp" };
 
   const worksFor = (c: SectionConfig): PosterWork[] => {
     const list: PosterWork[] = (g ? homeSelection(g, c.limit, c.featured) : []).map((v) => ({
