@@ -79,9 +79,8 @@ test("ED1: one banner — title, counters, «من نحن» and the offer strip i
   const text = (await banner.locator("[data-hero-text]").boundingBox())!;
   expect(photo.x).toBe(0); // left
   expect(text.x).toBeGreaterThan(photo.x + photo.width * 0.85); // text on the right
-  // The studio's brand photo rises from the photo column's lower edge (static file, not customer media).
-  const brand = banner.locator("[data-about-photo] img");
-  await expect(brand).toHaveAttribute("src", "/brand/about-photographer.webp");
+  // Only the real slideshow photo (owner 2026-11-29: the AI image is removed), filling the whole photo column.
+  await expect(banner.locator("[data-about-photo]")).toHaveCount(0);
 
   await about.locator("[data-about-work]").click();
   await expect(page).toHaveURL(/\/work$/);

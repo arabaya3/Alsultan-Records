@@ -88,8 +88,6 @@ export default async function HomePage() {
   const aboutCfg = sections.find((x) => x.key === "about" && x.visible);
   const aboutShown = !!aboutCfg;
   const aboutInBanner = sections.find((x) => x.visible)?.key === "about";
-  // «من نحن» photo: the studio's own brand image (owner's choice, 2026-11-29), a static file, not customer media.
-  const aboutPhoto: HeroPhoto = { src: "/brand/about-photographer.webp", placeholderSrc: "/brand/about-photographer-480.webp" };
 
   const worksFor = (c: SectionConfig): PosterWork[] => {
     const list: PosterWork[] = (g ? homeSelection(g, c.limit, c.featured) : []).map((v) => ({
@@ -316,7 +314,6 @@ export default async function HomePage() {
           ) : undefined
         }
         about={aboutInBanner && aboutCfg ? { title: aboutCfg?.title ?? HOME_POSTER.about.title, intro: aboutCfg?.intro ?? null, workHref: SITE_TARGETS.work.path } : null}
-        brandPhoto={aboutPhoto}
         offerStrip={carousel.length ? <OfferCarousel offers={carousel} /> : null}
         whatsappHref={book} title={s?.hero_title ?? null} sub={s?.hero_subtitle ?? null} ctaLabel={ctaLabel}
         stats={[
