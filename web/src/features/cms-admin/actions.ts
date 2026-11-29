@@ -158,7 +158,20 @@ export async function saveHome(_p: ActionResult, fd: FormData): Promise<ActionRe
   const parsed = homeSchema.safeParse(Object.fromEntries(keys.map((k) => [k, str(fd, k)])));
   if (!parsed.success) return fail(firstIssue(parsed.error));
   const sb = await cms();
-  const { data, error } = await sb.from("business_settings").update(parsed.data).eq("id", 1).select("id");
+  // Hero counters (migration 0042): a changed starting number starts counting from what is public right now, so items
+  // already on the site are never added on top of it. An unchanged number keeps its baseline (the count keeps growing).
+  const patch: Record<string, unknown> = { ...parsed.data };
+  const prev = (await sb.from("business_settings").select("hero_stat_photos, hero_stat_videos").eq("id", 1).maybeSingle()).data;
+  const photosChanged = parsed.data.hero_stat_photos !== (prev?.hero_stat_photos ?? null);
+  const videosChanged = parsed.data.hero_stat_videos !== (prev?.hero_stat_videos ?? null);
+  if (photosChanged || videosChanged) {
+    const { data: counts, error: countErr } = await sb.rpc("hero_media_counts");
+    const now = Array.isArray(counts) ? counts[0] : null;
+    if (countErr || !now) return fail("تعذّر حساب أعداد الصور والفيديوهات الآن. حاول مرة أخرى.");
+    if (photosChanged) patch.hero_stat_photos_since = parsed.data.hero_stat_photos == null ? null : Number(now.photos);
+    if (videosChanged) patch.hero_stat_videos_since = parsed.data.hero_stat_videos == null ? null : Number(now.videos);
+  }
+  const { data, error } = await sb.from("business_settings").update(patch).eq("id", 1).select("id");
   if (error) return fail(dbMessage(error));
   if (!data?.length) return fail("تعذّر الحفظ.");
   publish(...T.home, TAGS.videos);

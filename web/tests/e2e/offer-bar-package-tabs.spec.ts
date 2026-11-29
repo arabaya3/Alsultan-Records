@@ -66,7 +66,7 @@ test("offer bar: under the header on the public pages (the home page shows the c
   await expect(page.getByRole("heading", { level: 1 })).toContainText(A.title);
 });
 
-test("home: active offers as a carousel under the hero (no top bar there): name, link, arrows and dots switch offers", async ({ page }) => {
+test("home: «عروض التصوير» strip under the hero (no top bar there): one offer at a time, the next every 3 s, the link follows it, back to the first", async ({ page }) => {
   await skipSiteIntro(page);
   await page.goto(`${BASE}/`);
   await expect(bar(page)).toHaveCount(0);
@@ -79,35 +79,47 @@ test("home: active offers as a carousel under the hero (no top bar there): name,
       return !!hero && (hero.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) > 0;
     }),
   ).toBe(true);
-  await expect(c).toContainText("عرض لفترة محدودة");
+  await expect(c).toContainText("عروض التصوير");
+  await expect(c.getByRole("button")).toHaveCount(0); // owner design: no arrows, no dots
+  await expect(c.locator("[data-offer-carousel-link]")).toHaveCount(1); // one offer on screen
   await expect(c.locator(`[data-offer-slide="${A.slug}"]`)).toContainText(A.title);
+  await expect(c.locator(`[data-offer-slide="${A.slug}"] [data-offer-badge]`)).toHaveText("لفترة محدودة");
   await expect(c.locator(`[data-offer-carousel-link="${A.slug}"]`)).toHaveAttribute("href", `/offers/${A.slug}`);
-  await expect(c.getByRole("button", { name: /^العرض [١٢]$/ })).toHaveCount(2);
-  await c.getByRole("button", { name: "العرض التالي" }).click();
-  await expect(c.locator(`[data-offer-slide="${B.slug}"]`)).toContainText(B.title);
-  await c.getByRole("button", { name: "العرض ١" }).click();
-  await expect(c.locator(`[data-offer-slide="${A.slug}"]`)).toBeVisible();
-  await c.locator(`[data-offer-carousel-link="${A.slug}"]`).click();
-  await expect(page).toHaveURL(new RegExp(`/offers/${A.slug}$`));
+  await expect(c.locator(`[data-offer-carousel-link="${A.slug}"]`)).toHaveText("تفاصيل العرض");
+  // Every 3 s through every active offer, then back to the first; the link always opens the offer on screen.
+  const n = ((await (await fetch(`${BASE}/offers`)).text()).match(/data-offer-card="/g) ?? []).length;
+  expect(n).toBeGreaterThanOrEqual(2);
+  const current = async () => (await c.locator("[data-offer-slide]").last().getAttribute("data-offer-slide"))!;
+  const t0 = Date.now();
+  let last = A.slug;
+  for (let k = 0; k < n; k++) {
+    await expect.poll(current, { timeout: 5_000 }).not.toBe(last);
+    last = await current();
+    await expect(c.locator(`[data-offer-carousel-link="${last}"]`)).toHaveAttribute("href", `/offers/${last}`);
+  }
+  expect(last).toBe(A.slug); // after the last one, the first again
+  const per = (Date.now() - t0) / n;
+  expect(per).toBeGreaterThan(2_400);
+  expect(per).toBeLessThan(4_200);
+  await c.hover(); // paused, so the click lands on the offer that is on screen
+  const cur = await current();
+  await c.locator(`[data-offer-carousel-link="${cur}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/offers/${cur}$`));
 });
 
-test("home carousel: an offer's own image is the 56 px icon from the small variant, still sharp on a 2× screen", async ({ browser }) => {
-  // A published album photo (the hero-slides API lists only published albums and photos).
+test("home strip: text only, as in the design (no offer image in the strip)", async ({ browser }) => {
   const albums = ((await (await fetch(`${BASE}/api/hero-slides`)).json()) as { albums: { slug: string }[] }).albums;
   const ids = ((await (await fetch(`${BASE}/api/hero-slides?album=${albums[0].slug}`)).json()) as { ids: string[] }).ids;
   expect(ids.length).toBeGreaterThan(0);
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   try {
     expect((await db.from("offers").update({ image_photo_id: ids[0] }).eq("slug", A.slug)).error).toBeNull();
     await refreshPublicCache(browser);
     const page = await ctx.newPage();
     await skipSiteIntro(page);
     await page.goto(`${BASE}/`);
-    const icon = page.locator(`[data-offer-carousel] [data-offer-slide="${A.slug}"] img`);
-    await expect(icon).toHaveAttribute("src", `/p/${ids[0]}/thumb`);
-    await expect.poll(() => icon.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { timeout: 15_000 }).toBe(true);
-    const { natural, shown } = await icon.evaluate((i: HTMLImageElement) => ({ natural: Math.min(i.naturalWidth, i.naturalHeight), shown: i.getBoundingClientRect().width * devicePixelRatio }));
-    expect(natural).toBeGreaterThanOrEqual(shown); // not upscaled: sharp
+    await expect(page.locator(`[data-offer-carousel] [data-offer-slide="${A.slug}"]`)).toBeVisible();
+    await expect(page.locator("[data-offer-carousel] img")).toHaveCount(0);
   } finally {
     await db.from("offers").update({ image_photo_id: null }).eq("slug", A.slug);
     await refreshPublicCache(browser);
@@ -188,7 +200,7 @@ test("@mobile offer bar and tabs fit from 360 px: no horizontal page scroll, tar
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const page = await ctx.newPage();
     await skipSiteIntro(page);
-    // Home: the carousel (no bar there); its link, arrows and dots are full-size touch targets.
+    // Home: the strip (no bar there); its link is a full-size touch target.
     await page.goto(`${BASE}/`);
     await expect(page.locator("[data-offer-carousel]")).toBeVisible();
     expect(await overflowPx(page), `/@${width}`).toBe(0);
@@ -207,7 +219,7 @@ test("@mobile offer bar and tabs fit from 360 px: no horizontal page scroll, tar
   }
 });
 
-test("home strip with one active offer: no arrows, dots, progress or motion; the offer stays put", async ({ page, browser }) => {
+test("home strip with one active offer: no buttons, progress or change; the offer stays put", async ({ page, browser }) => {
   expect((await db.from("offers").update({ ends_on: day(-1) }).eq("slug", B.slug)).error).toBeNull();
   try {
     await refreshPublicCache(browser);
@@ -225,31 +237,60 @@ test("home strip with one active offer: no arrows, dots, progress or motion; the
   }
 });
 
-test("home strip: a touch swipe changes the offer; hovering pauses the timer", async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  const page = await ctx.newPage();
+test("home strip pauses on hover, on keyboard focus and in a hidden tab, and resumes with a full 3 s; reduced motion never changes it", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await skipSiteIntro(page);
   await page.goto(`${BASE}/`);
   const c = page.locator("[data-offer-carousel]");
+  const current = async () => c.locator("[data-offer-slide]").last().getAttribute("data-offer-slide");
   await expect(c.locator(`[data-offer-slide="${A.slug}"]`)).toBeVisible();
-  const box = (await c.boundingBox())!;
-  const y = box.y + box.height / 2;
-  // Swipe to the right (RTL: next).
-  await c.dispatchEvent("pointerdown", { pointerType: "touch", clientX: box.x + 60, clientY: y, isPrimary: true });
-  await c.dispatchEvent("pointerup", { pointerType: "touch", clientX: box.x + 200, clientY: y, isPrimary: true });
-  await expect(c.locator(`[data-offer-slide="${B.slug}"]`)).toBeVisible();
-  await ctx.close();
 
-  const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await skipSiteIntro(desk);
-  await desk.goto(`${BASE}/`);
-  const d = desk.locator("[data-offer-carousel]");
-  await d.hover();
-  await desk.waitForTimeout(7_500);
-  await expect(d.locator(`[data-offer-slide="${A.slug}"]`)).toBeVisible(); // paused: still the first offer
-  await desk.mouse.move(5, 5);
-  await expect(d.locator(`[data-offer-slide="${B.slug}"]`)).toBeVisible({ timeout: 9_000 }); // resumes
-  await desk.close();
+  await c.hover();
+  await expect(c).toHaveAttribute("data-paused", "1");
+  const held = await current();
+  await page.waitForTimeout(4_500);
+  expect(await current()).toBe(held);
+  await page.mouse.move(5, 5);
+  await expect(c).toHaveAttribute("data-paused", "0");
+  await page.waitForTimeout(1_500);
+  expect(await current(), "no jump on resume: the current offer gets a full interval").toBe(held);
+  await expect.poll(current, { timeout: 4_000 }).not.toBe(held);
+
+  // Keyboard focus inside the strip.
+  await c.locator("[data-offer-carousel-link]").last().focus();
+  await expect(c).toHaveAttribute("data-paused", "1");
+  const focused = await current();
+  await page.waitForTimeout(4_500);
+  expect(await current()).toBe(focused);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await expect(c).toHaveAttribute("data-paused", "0");
+
+  // A hidden tab.
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(c).toHaveAttribute("data-paused", "1");
+  const away = await current();
+  await page.waitForTimeout(4_500);
+  expect(await current()).toBe(away);
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(c).toHaveAttribute("data-paused", "0");
+  await page.close();
+
+  const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+  const still = await ctx.newPage();
+  await skipSiteIntro(still);
+  await still.goto(`${BASE}/`);
+  const s2 = still.locator("[data-offer-carousel]");
+  await expect(s2.locator(`[data-offer-slide="${A.slug}"]`)).toBeVisible();
+  await expect(s2).toHaveAttribute("data-paused", "1");
+  await still.waitForTimeout(7_000);
+  await expect(s2.locator(`[data-offer-slide="${A.slug}"]`)).toBeVisible();
+  await ctx.close();
 });
 
 test("when the offers end, the bar, the card's offer line and the header «العروض» link leave the site", async ({ page, browser }) => {

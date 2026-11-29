@@ -7,8 +7,8 @@ type Album = { slug: string; title: string };
 /** album/n/total are kept for the slide order; nothing about the album is shown on the photo (owner request). */
 type Slide = { id: string; album: Album | null; n: number | null; total: number | null };
 
-/** Time each photo stays on screen. Longer than the offer strip's 6 s, so the two never change at the same moment. */
-const HOLD = 7000;
+/** Time each photo stays on screen (owner request: 3 s). The next photo is fetched and decoded during this time. */
+const HOLD = 3000;
 const src = (id: string, v: "display" | "thumb") => `/p/${encodeURIComponent(id)}/${v}`;
 
 async function getJson<T>(url: string): Promise<T | null> {
@@ -90,14 +90,18 @@ export function HeroSlideshow({ albums: initialAlbums, first, fallback }: { albu
       return null;
     };
 
+    // The next photo is prepared (ids fetched, image loaded) while the current one is on screen, so the change comes
+    // every HOLD ms and never waits on the network at that moment.
+    let ready = nextSlide();
     const step = async () => {
-      const next = await nextSlide();
+      const next = await ready;
       if (cancelled) return;
       if (next) {
         shown.current = next.id;
         setLayers((l) => (l.on === "a" ? { ...l, b: next, on: "b" } : { ...l, a: next, on: "a" }));
         stepped();
       }
+      ready = nextSlide();
       timer = window.setTimeout(step, HOLD);
     };
     timer = window.setTimeout(step, HOLD);

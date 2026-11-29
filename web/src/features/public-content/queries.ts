@@ -233,3 +233,27 @@ export async function getShowcaseVideos(): Promise<Loaded<ShowcaseVideo[]>> {
     })(),
   );
 }
+
+/**
+ * Public photo and video counts for the hero counters (rpc hero_media_counts, migration 0042: what a visitor can see,
+ * one photo per original). Cached for days and tagged with both lists, so it is computed again only after an album,
+ * photo or video change (those admin saves expire the tags) — never once per visitor.
+ */
+export async function getHeroMediaCounts(): Promise<Loaded<{ photos: number; videos: number }>> {
+  "use cache";
+  cacheTag(TAGS.albums, TAGS.videos);
+  return publicLife(
+    await (async (): Promise<Loaded<{ photos: number; videos: number }>> => {
+      const sb = getPublicClient();
+      if (!sb) return { status: "unavailable" };
+      try {
+        const { data, error } = await sb.rpc("hero_media_counts");
+        const row = Array.isArray(data) ? data[0] : null;
+        if (error || !row) return { status: "unavailable" };
+        return { status: "ok", data: { photos: Number(row.photos), videos: Number(row.videos) } };
+      } catch {
+        return { status: "unavailable" };
+      }
+    })(),
+  );
+}

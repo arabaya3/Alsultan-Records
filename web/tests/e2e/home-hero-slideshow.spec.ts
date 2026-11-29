@@ -74,13 +74,13 @@ test("HS4: reduced motion: the photo never changes on its own", async ({ browser
   await ctx.close();
 });
 
-test("HS5: shortened hero: 430–460 px on a 1440 desktop; at 390 nothing is cut and nothing scrolls sideways", async ({ page }) => {
+test("HS5: hero (owner design 2026-11-28, with the counters row): 590–690 px on a 1440 desktop; at 390 nothing is cut and nothing scrolls sideways", async ({ page }) => {
   await skipSiteIntro(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/`);
   const h = (await page.locator("[data-home-hero]").boundingBox())!.height;
-  expect(h).toBeGreaterThanOrEqual(430);
-  expect(h).toBeLessThanOrEqual(460);
+  expect(h).toBeGreaterThanOrEqual(590);
+  expect(h).toBeLessThanOrEqual(690);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/`);
   expect(await overflowPx(page)).toBe(0);

@@ -286,11 +286,11 @@ html[data-site-intro="on"] .site-intro {
    Hero photo: a gold edge shows where the photo's own clip stops 4-5px short of the panel's clip.
    Phones: the photo sits above the text and its lower edge is cut on a slant; lg+: the photo is the left half and
    its inner edge leans (the page is always RTL, so the photo side is physical left). */
-.home-hero-photo { background: var(--color-gold); clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
-.home-hero-photo > * { clip-path: polygon(0 0, 100% 0, 100% calc(86% - 4px), 0 calc(100% - 4px)); }
+/* Home hero photo (owner design 2026-11-28): no slant, the photo melts into the navy towards the text and the counters. */
+.home-hero-photo { background: var(--color-navy-deep); }
+.home-hero-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, transparent 50%, var(--color-navy) 100%); }
 @media (min-width: 1024px) {
-  .home-hero-photo { clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%); }
-  .home-hero-photo > * { clip-path: polygon(0 0, calc(100% - 5px) 0, calc(76% - 5px) 100%, 0 100%); }
+  .home-hero-photo::after { background: linear-gradient(to right, transparent 35%, var(--color-navy) 100%), linear-gradient(to bottom, transparent 62%, var(--color-navy) 100%); }
 }
 /* Gold pill CTA of the poster (the shared button stays square everywhere else). */
 .home-pill { border-radius: 9999px; background-image: linear-gradient(to bottom, #f0c865, var(--color-gold) 45%, var(--color-gold-press)); }
@@ -320,10 +320,16 @@ html[data-site-intro="on"] .site-intro {
 .offer-rise-2 { animation: offer-rise 450ms ease-out 220ms both; }
 .offer-fade-in { animation: offer-fade 250ms ease-out both; }
 .offer-fade-out { animation: offer-fade 250ms ease-in reverse both; }
+/* Home offer strip (owner design 2026-11-28): the next offer rises in softly while the old one fades. */
+@keyframes offer-swap-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes offer-swap-out { from { opacity: 1; } to { transform: translateY(-8px); opacity: 0; } }
+.offer-swap-in { animation: offer-swap-in 450ms cubic-bezier(.22,.8,.3,1) both; }
+.offer-swap-out { animation: offer-swap-out 300ms ease-in both; }
+.offer-strip-shine { background: radial-gradient(60% 120% at 50% 100%, rgb(232 185 79 / 0.22), transparent 70%), linear-gradient(to right, transparent, rgb(232 185 79 / 0.55) 50%, transparent) bottom / 70% 1px no-repeat; }
 
 /* Home hero slideshow (HeroSlideshow): cross-fade with a very slight zoom. */
-.hero-slide { opacity: 0; transition: opacity 1200ms ease-in-out; }
+.hero-slide { opacity: 0; transition: opacity 800ms ease-in-out; }
 .hero-slide[data-on="1"] { opacity: 1; }
-.hero-slide img { transform: scale(1); transition: transform 7000ms linear; }
+.hero-slide img { transform: scale(1); transition: transform 3800ms linear; }
 .hero-slide[data-on="1"] img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .hero-slide, .hero-slide img { transition: none; transform: none !important; } }

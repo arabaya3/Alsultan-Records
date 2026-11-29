@@ -405,16 +405,19 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
               </fieldset>
               <fieldset className="sm:col-span-2" data-testid="hero-stats">
                 <legend className="mb-1 text-sm font-medium">أرقام الواجهة</legend>
-                <p className="mb-3 text-xs text-on-cream-muted">تظهر بجانب العنوان. اكتب أرقامكم الحقيقية؛ الخانة الفارغة لا تظهر، وإذا كانت الثلاث فارغة لا يظهر شيء.</p>
+                <p className="mb-3 text-xs text-on-cream-muted" data-testid="hero-stats-note">تظهر تحت العنوان. اكتب رقم البداية: كل صورة أو فيديو يُنشر على الموقع بعد الحفظ يُضاف إليه تلقائيًا، ويُطرح إذا أخفيته أو حذفته. الخانة الفارغة لا تظهر.</p>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label="عدد الفيديوهات">
+                  <Field label="الفيديوهات: رقم البداية">
                     <input name="hero_stat_videos" type="number" inputMode="numeric" min={1} max={10000000} step={1} defaultValue={h.hero_stat_videos ?? ""} className={inputCls} data-testid="hero-stat-videos" />
                   </Field>
-                  <Field label="عدد الصور">
+                  <Field label="الصور: رقم البداية">
                     <input name="hero_stat_photos" type="number" inputMode="numeric" min={1} max={10000000} step={1} defaultValue={h.hero_stat_photos ?? ""} className={inputCls} data-testid="hero-stat-photos" />
                   </Field>
+                  {/* Not in the current hero design (photos and videos only): kept as saved, shown disabled with the reason. */}
                   <Field label="عدد المناسبات">
-                    <input name="hero_stat_events" type="number" inputMode="numeric" min={1} max={10000000} step={1} defaultValue={h.hero_stat_events ?? ""} className={inputCls} data-testid="hero-stat-events" />
+                    <input type="hidden" name="hero_stat_events" value={h.hero_stat_events ?? ""} />
+                    <input type="number" disabled defaultValue={h.hero_stat_events ?? ""} aria-describedby="hero-stat-events-why" className={`${inputCls} opacity-60`} data-testid="hero-stat-events" />
+                    <span id="hero-stat-events-why" className="mt-1 block text-xs text-on-cream-muted">لا يظهر في تصميم الواجهة الحالي (صور وفيديو فقط).</span>
                   </Field>
                 </div>
               </fieldset>
