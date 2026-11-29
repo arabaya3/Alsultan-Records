@@ -46,6 +46,6 @@ export const SECTION_FIELDS: Record<SectionKey, { title: boolean; intro: boolean
   process: { title: true, intro: true, limit: true, featured: false },
   stats: { title: true, intro: true, limit: false, featured: false },
   about: { title: true, intro: true, limit: false, featured: false, why: "قسم «من نحن» نص واحد: لا يوجد عدد عناصر." },
-  services: { title: true, intro: true, limit: false, featured: false, why: "تصميم الرئيسية يعرض عمودين ثابتين (تصوير فوتوغرافي وتصوير فيديو)، فلا ينطبق عدد العناصر ولا العناصر المميزة هنا." },
+  services: { title: true, intro: true, limit: false, featured: false, why: "تصميم الرئيسية يعرض عمودين ثابتين (تصوير فوتوغرافي وتصوير فيديو)، فلا ينطبق عدد العناصر ولا العناصر المميزة هنا. وما دام قسم «من نحن» ظاهرًا، الخدمتان تظهران داخله ولا يظهر هذا القسم وحده (حتى لا تتكرر)." },
   contact: { title: false, intro: false, limit: false, featured: false, why: "شريط التواصل يعرض الموقع والهاتف وزر واتساب من إعدادات الهوية بدون عنوان أو نص. يمكنك إظهاره أو إخفاؤه وترتيبه فقط." },
 };

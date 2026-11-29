@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { photoCountLabel } from "@/components/media/gallery/AlbumCard";
+import { photoUrl, type PhotoAlbum } from "@/features/public-content/gallery-model";
+import { bidiDir } from "@/lib/bidi";
 import { ButtonLink } from "@/components/ui/Button";
 import { PhoneIcon } from "@/components/ui/SocialIcons";
 import { WhatsAppLink } from "@/components/ui/WhatsAppCta";
@@ -41,22 +44,6 @@ function PinIcon() {
   );
 }
 
-/** Decorative olive sprig behind «من نحن» (drawn here, not a photo). */
-function OliveSprig({ className = "" }: { className?: string }) {
-  const leaves: [number, number, number][] = [
-    [34, 150, -62], [52, 128, 18], [58, 112, -58], [78, 92, 22], [84, 76, -52], [104, 60, 26], [110, 44, -46], [130, 32, 30], [140, 16, -30],
-  ];
-  return (
-    <svg aria-hidden="true" viewBox="0 0 170 190" className={className} fill="none">
-      <path d="M8 186C40 150 90 78 158 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      {leaves.map(([x, y, r], i) => (
-        <ellipse key={i} cx={x} cy={y} rx="21" ry="6.5" transform={`rotate(${r} ${x} ${y})`} fill="currentColor" opacity={i % 2 ? 0.55 : 0.8} />
-      ))}
-      <ellipse cx="70" cy="118" rx="6" ry="7.5" fill="currentColor" opacity="0.9" />
-    </svg>
-  );
-}
-
 /** Centred section title between two gold rules; `pill` sets it on a soft beige pill (ivory sections). */
 export function PosterHeading({ id, title, wide = false, pill = false }: { id: string; title: string; wide?: boolean; pill?: boolean }) {
   const rule = `h-px min-w-6 flex-1 bg-gold-press ${wide ? "sm:max-w-56" : "sm:max-w-40"} ${pill ? "max-sm:min-w-3" : ""}`;
@@ -79,26 +66,6 @@ export function PosterHeading({ id, title, wide = false, pill = false }: { id: s
 
 /** Soft card on the ivory bands (about, services). */
 const card = "rounded-3xl bg-white/75 shadow-[0_14px_34px_-18px_rgb(60_45_20/0.35)] ring-1 ring-cream-line";
-
-function WomanIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 32 32" width={30} height={30} {...stroke} strokeWidth={1.8}>
-      <path d="M8.5 15.5C8.5 9.5 11.5 5 16 5s7.5 4.5 7.5 10.5c0 3-.8 5-2 6.5" />
-      <path d="M10.5 22c-1.2-1.5-2-3.5-2-6.5" />
-      <circle cx="16" cy="14" r="4.2" />
-      <path d="M7 28c1.2-4 4.8-6.5 9-6.5s7.8 2.5 9 6.5" />
-    </svg>
-  );
-}
-
-function ManIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 32 32" width={30} height={30} {...stroke} strokeWidth={1.8}>
-      <circle cx="16" cy="11" r="5" />
-      <path d="M7 28c1.2-5 4.8-8 9-8s7.8 3 9 8" />
-    </svg>
-  );
-}
 
 function PlayBadge() {
   return (
@@ -237,47 +204,73 @@ export function PosterHero({
 const ivory = "tone-ivory bg-ivory-band text-on-cream";
 const pad = "py-7 sm:py-8";
 
-/** The two teams as one drawing: a woman (head covered) and a man side by side, in the poster's gold line. */
-function TeamIcon({ className = "" }: { className?: string }) {
+/**
+ * «من نحن» (owner design 2026-11-29): an editorial band instead of the icon cards. A real published studio photo on the
+ * left (through /p; decorative, it melts into the warm light), and on the right the section label (the admin title),
+ * the owner's line «نحفظ الحكاية، لا المشهد فقط.», the saved intro (or the site's confirmed text), the two services
+ * in two short columns, the two teams and a working «شاهد أعمالنا». The band is warm in the middle and fades from and
+ * back to the navy at its edges (CSS .about-warm), so the page never reads as separate coloured boxes.
+ */
+export function PosterAbout({ title, intro, photo, workHref }: { title: string; intro: string | null; photo: HeroPhoto | null; workHref: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 120 90" className={className} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-      {/* woman */}
-      <path d="M22 44c0-14 7-24 18-24s18 10 18 24c0 6-2 10-5 13" />
-      <path d="M27 57c-3-3-5-7-5-13" />
-      <circle cx="40" cy="38" r="8.5" />
-      <path d="M14 84c2-12 12-20 26-20s24 8 26 20" />
-      {/* man */}
-      <circle cx="82" cy="34" r="10" />
-      <path d="M58 84c2-14 11-23 24-23s22 9 24 23" />
-      <path d="M78 61l4 7 4-7" />
-    </svg>
-  );
-}
-
-export function PosterAbout({ title, intro }: { title: string; intro: string | null }) {
-  const team = [
-    { label: HOME_POSTER.about.team[0], icon: <WomanIcon /> },
-    { label: HOME_POSTER.about.team[1], icon: <ManIcon /> },
-  ];
-  return (
-    <section aria-labelledby="about-title" data-home-section="about" data-tone="ivory" className={`relative ${ivory} ${pad}`}>
-      <OliveSprig className="pointer-events-none absolute end-0 top-2 w-44 text-cream-line max-sm:hidden" />
-      <div className={`${column} relative`}>
-        <PosterHeading id="about-title" title={title} />
-        <p data-section-intro className="mx-auto mt-5 max-w-3xl text-center text-lg break-words whitespace-pre-line text-on-cream-muted sm:text-xl">
-          {intro ?? HOME_POSTER.about.body}
-        </p>
-        <div data-about-card className={`mx-auto mt-8 grid max-w-[46rem] overflow-hidden ${card} grid-cols-[1.6fr_1fr] sm:grid-cols-[1.25fr_1fr]`}>
-          <ul className="flex flex-col justify-center gap-4 p-4 sm:gap-6 sm:p-8">
-            {team.map((t) => (
-              <li key={t.label} className="flex items-center gap-2.5 sm:gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-cream-2 text-gold-press sm:size-14">{t.icon}</span>
-                <span className="text-base font-bold sm:text-xl">{t.label}</span>
-              </li>
-            ))}
-          </ul>
-          <div data-about-team-icon className="grid min-h-40 place-items-center border-s border-cream-line bg-cream-2/60 p-4">
-            <TeamIcon className="h-24 w-32 text-gold-press sm:h-28 sm:w-40" />
+    <section aria-labelledby="about-title" data-home-section="about" data-tone="ivory" className="about-warm relative isolate overflow-hidden text-on-cream">
+      <div className="relative lg:min-h-[36rem]">
+        {photo ? (
+          <div data-about-photo className="about-photo relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-auto lg:w-[50%]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo.src}
+              srcSet={`${photo.placeholderSrc} 480w, ${photo.src} 1600w`}
+              sizes="(max-width: 1023px) 100vw, 50vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 size-full object-cover object-[50%_30%]"
+            />
+          </div>
+        ) : null}
+        <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] px-[var(--gutter)] py-12 sm:py-16 lg:min-h-[36rem] lg:items-center lg:py-20">
+          <div className="w-full min-w-0 lg:w-[48%]">
+            <p className="flex items-center gap-3 text-base font-semibold text-on-cream sm:text-lg">
+              <span id="about-title">{title}</span>
+              <span aria-hidden="true" className="h-0.5 w-12 bg-gold" />
+            </p>
+            <h2 className="mt-4 text-[clamp(2rem,1.3rem+3vw,3.5rem)] leading-[1.25] font-bold tracking-tight">
+              {/* Two lines as in the design: the break follows the owner's comma. */}
+              {HOME_POSTER.about.headline.split("، ").map((part, i, all) => (
+                <span key={i} className="block">
+                  {part}
+                  {i < all.length - 1 ? "،" : ""}
+                </span>
+              ))}
+            </h2>
+            <p data-section-intro className="mt-5 max-w-xl text-lg break-words whitespace-pre-line text-on-cream-muted sm:text-xl">
+              {intro ?? HOME_POSTER.about.body}
+            </p>
+            <span aria-hidden="true" className="mt-7 block h-px w-full max-w-md bg-[linear-gradient(to_left,var(--color-gold),transparent)]" />
+            <ul data-about-services className="mt-6 grid max-w-xl grid-cols-2 gap-6">
+              {HOME_POSTER.services.items.map((x) => (
+                <li key={x.title} className="min-w-0">
+                  <h3 className="text-lg font-bold sm:text-xl">{x.title}</h3>
+                  <p className="mt-1 text-base text-on-cream-muted">{x.body}</p>
+                </li>
+              ))}
+            </ul>
+            <ul data-about-team aria-label="فريقنا" className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-on-cream">
+              {HOME_POSTER.about.team.map((t, i) => (
+                <li key={t} className="flex items-center gap-3">
+                  {i > 0 ? <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" /> : null}
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href={workHref}
+              data-about-work
+              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-sm bg-navy px-10 text-base font-semibold text-ivory transition-colors hover:bg-night-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              شاهد أعمالنا
+            </Link>
           </div>
         </div>
       </div>
@@ -448,5 +441,40 @@ export function PosterBand({
         {action ? <div className="mt-8 flex justify-center">{action}</div> : null}
       </div>
     </section>
+  );
+}
+
+/**
+ * Home album card (owner design 2026-11-29): the album's real cover (through /p) fills a portrait frame with a soft navy
+ * shade at the bottom, the album's own title and its real photo count on it, a gold hairline frame. The album page
+ * itself still shows every photo whole; this is only the cover tile.
+ */
+export function HomeAlbumCard({ album, sizes }: { album: PhotoAlbum; sizes: string }) {
+  return (
+    <Link
+      href={`/work/albums/${album.slug}`}
+      data-album-card={album.slug}
+      className="group relative block aspect-[4/5] overflow-hidden rounded-2xl border border-gold/50 bg-night-deep transition-[border-color,box-shadow] duration-300 hover:border-gold hover:shadow-[0_12px_32px_-16px_rgb(233_185_73/0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+    >
+      {album.coverId ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={photoUrl(album.coverId, "display")}
+          srcSet={`${photoUrl(album.coverId, "thumb")} 320w, ${photoUrl(album.coverId, "display")} 1066w`}
+          sizes={sizes}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover object-[50%_25%]"
+        />
+      ) : null}
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgb(9_13_24/0.92),transparent)]" />
+      <span className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+        <span className="line-clamp-2 font-display text-base leading-snug font-bold break-words text-ivory sm:text-lg lg:text-xl">
+          <bdi dir={bidiDir(album.title)}>{album.title}</bdi>
+        </span>
+        <span data-album-count className="mt-1 block text-sm text-ivory/85">{photoCountLabel(album.photoCount)}</span>
+      </span>
+    </Link>
   );
 }
