@@ -104,11 +104,17 @@ function ContactCta({ href, label, className = "" }: { href: string | null; labe
 /** src = the sharp photo; placeholderSrc = its small variant, painted first while the sharp one is still on its way. */
 export type HeroPhoto = { src: string; placeholderSrc: string };
 
+/** «من نحن» inside the banner: the admin title, intro and the «شاهد أعمالنا» target. */
+export type BannerAbout = { title: string; intro: string | null; workHref: string };
+
 /**
- * Hero (owner design 2026-11-28). The logo is in the header only. Text column on the right (RTL): the studio's place with
- * a pin, the title (its last line in gold), the gold swash, the owner's line and the WhatsApp button. The photo panel on
- * the left fades into the navy; on phones it sits above the text. Under both: the counters in one row between gold
- * rules. title / sub / ctaLabel are the owner's saved texts (admin «الصفحة الرئيسية»); null = the poster's own text.
+ * Home banner (owner design 2026-11-29): the hero, the counters, «من نحن» and the offer strip are one cinematic navy
+ * banner. The logo is in the header only. The photo column on the left (RTL: end side) runs the full height of the
+ * banner and melts into the navy; on lg the studio's brand photo rises from its lower edge. The text column on the
+ * right reads top to bottom: the place, the title (last line gold), the owner's line, the WhatsApp button, the two
+ * counters, then «من نحن» (the owner's line, intro, both services, «شاهد أعمالنا»). The offer strip sits on the
+ * banner's lower edge. Without `about` (hidden in the admin) the banner is the hero and the counters only.
+ * title / sub / ctaLabel are the owner's saved texts (admin «الصفحة الرئيسية»); null = the poster's own text.
  * Fixed panel sizes, so nothing moves while the photos change.
  */
 export function PosterHero({
@@ -119,6 +125,9 @@ export function PosterHero({
   ctaLabel,
   photoSlot,
   stats = [],
+  about = null,
+  brandPhoto = null,
+  offerStrip = null,
 }: {
   /** Counters, in reading order (photos, videos); only the ones the owner set. Empty → no row. */
   stats?: { value: string; label: string; key: string }[];
@@ -129,27 +138,52 @@ export function PosterHero({
   title: string | null;
   sub: string | null;
   ctaLabel: string | null;
+  about?: BannerAbout | null;
+  /** The studio's own brand photo (static file), shown under the slideshow on lg when «من نحن» is in the banner. */
+  brandPhoto?: HeroPhoto | null;
+  /** The offer strip on the banner's lower edge (nothing when no offer is active). */
+  offerStrip?: React.ReactNode;
 }) {
   // A saved title written on two lines keeps the poster's look (last line gold); one line stays ivory.
   const lines = title ? title.split("\n").map((l) => l.trim()).filter(Boolean) : [...HOME_POSTER.titleLines];
+  const merged = !!about;
   return (
-    <section aria-labelledby="hero-title" data-home-hero className="relative isolate overflow-hidden bg-navy text-ivory">
-      <div className="relative lg:min-h-[clamp(28rem,34vw,32rem)]">
-        <div data-home-hero-photo className="home-hero-photo relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-auto lg:w-[50%]">
-          {photoSlot ?? (photo ? (
-            // Decorative studio photo (through /p): the small variant paints first, the sharp one covers it.
-            <>
+    <section aria-labelledby="hero-title" data-home-hero data-banner={merged ? "merged" : "hero"} className={`relative isolate overflow-hidden bg-navy text-ivory ${merged ? "home-banner" : ""}`}>
+      <div className="relative">
+        <div
+          data-home-hero-photo
+          className={`home-hero-photo relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-auto lg:w-[50%] ${merged ? "lg:w-[52%]" : ""}`}
+        >
+          <div className="absolute inset-0">
+            {photoSlot ?? (photo ? (
+              // Decorative studio photo (through /p): the small variant paints first, the sharp one covers it.
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.placeholderSrc} data-hero-photo="placeholder" alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_18%]" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.src} data-hero-photo="sharp" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_18%]" />
+              </>
+            ) : (
+              <div className="ink-texture absolute inset-0" />
+            ))}
+          </div>
+          {merged && brandPhoto ? (
+            <div data-about-photo className="banner-brand-photo absolute inset-x-0 bottom-0 z-[2] hidden h-[58%] lg:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.placeholderSrc} data-hero-photo="placeholder" alt="" aria-hidden="true" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_18%]" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.src} data-hero-photo="sharp" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_18%]" />
-            </>
-          ) : (
-            <div className="ink-texture absolute inset-0" />
-          ))}
+              <img
+                src={brandPhoto.src}
+                srcSet={`${brandPhoto.placeholderSrc} 480w, ${brandPhoto.src} 1536w`}
+                sizes="52vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 size-full object-cover object-[50%_35%]"
+              />
+            </div>
+          ) : null}
         </div>
-        <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] px-[var(--gutter)] max-lg:-mt-6 lg:min-h-[clamp(28rem,34vw,32rem)] lg:items-center">
-          <div data-hero-text className="flex w-full min-w-0 flex-col items-start py-6 lg:w-[54%] lg:py-12">
+        <div className={`relative z-10 mx-auto flex w-full max-w-[var(--content-max)] px-[var(--gutter)] max-lg:-mt-6 lg:items-center ${merged ? "" : "lg:min-h-[clamp(28rem,34vw,32rem)]"}`}>
+          <div data-hero-text className={`flex w-full min-w-0 flex-col items-start py-6 ${merged ? "lg:w-[46%] lg:pt-10 lg:pb-10" : "lg:w-[54%] lg:py-12"}`}>
             <p data-hero-place className="flex items-center gap-2 text-base text-ivory sm:text-lg">
               <span className="shrink-0 text-gold"><PinIcon /></span>
               <span>{HOME_POSTER.location}</span>
@@ -177,10 +211,12 @@ export function PosterHero({
               </p>
             )}
             <ContactCta href={whatsappHref} label={ctaLabel ?? HOME_POSTER.cta} className="mt-7 min-w-64 sm:min-w-80" />
+            {merged && stats.length ? <BannerStats stats={stats} /> : null}
+            {about ? <BannerAbout {...about} /> : null}
           </div>
         </div>
       </div>
-      {stats.length ? (
+      {!merged && stats.length ? (
         <ul data-hero-stats aria-label="أرقامنا" className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] items-center justify-center gap-4 px-[var(--gutter)] pt-2 pb-8 sm:gap-8 lg:pb-10">
           <li aria-hidden="true" className="hidden h-px flex-1 bg-[linear-gradient(to_left,var(--color-gold),transparent)] opacity-70 sm:block" />
           {stats.map((s, i) => (
@@ -197,86 +233,91 @@ export function PosterHero({
           <li aria-hidden="true" className="hidden h-px flex-1 bg-[linear-gradient(to_right,var(--color-gold),transparent)] opacity-70 sm:block" />
         </ul>
       ) : null}
+      {offerStrip ? <div className="relative z-10 bg-[linear-gradient(to_bottom,transparent,rgb(9_13_24/0.55))] px-[var(--gutter)]">{offerStrip}</div> : null}
+    </section>
+  );
+}
+
+/** The two counters inside the banner text column (photos first), with a gold divider. */
+function BannerStats({ stats }: { stats: { value: string; label: string; key: string }[] }) {
+  return (
+    <ul data-hero-stats aria-label="أرقامنا" className="mt-8 flex flex-wrap items-center gap-6 sm:gap-10">
+      {stats.map((s, i) => (
+        <li key={s.key} data-hero-stat={s.key} className="flex items-center gap-6 sm:gap-10">
+          {i > 0 ? <span aria-hidden="true" className="h-14 w-px bg-gold/60" /> : null}
+          <span className="flex min-w-[7.5rem] flex-col items-center text-center sm:min-w-[9rem]">
+            <span data-hero-stat-value className="font-display text-[clamp(2rem,1.5rem+2vw,3rem)] leading-none font-bold tracking-tight text-gold" dir="ltr">
+              {s.value}
+            </span>
+            <span className="mt-2 flex items-center gap-2 text-base font-semibold text-ivory sm:text-lg">
+              <span className="text-gold [&_svg]:h-5 [&_svg]:w-6">{s.key === "photos" ? <CameraIcon /> : <VideoIcon />}</span>
+              {s.label}
+            </span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** «من نحن» moved below other sections in the admin: the same content as its own navy band in that place. */
+export function PosterAboutBand({ about }: { about: BannerAbout }) {
+  return (
+    <div data-tone="navy" className="tone-dark bg-navy pb-10 text-ivory sm:pb-12">
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)] [&>section]:mt-0">
+        <BannerAbout {...about} />
+      </div>
+    </div>
+  );
+}
+
+/** «من نحن» inside the banner: the owner's line, the intro, both services and «شاهد أعمالنا». */
+function BannerAbout({ title, intro, workHref }: BannerAbout) {
+  return (
+    <section aria-labelledby="about-title" data-home-section="about" data-tone="navy" className="mt-8 w-full border-t border-gold/40 pt-7">
+      {/* The admin title stays visible (small gold label), so the setting keeps working. */}
+      <p className="flex items-center gap-3 text-base font-semibold text-gold">
+        <span id="about-title">{title}</span>
+        <span aria-hidden="true" className="h-0.5 w-10 bg-gold" />
+      </p>
+      <h2 className="mt-2 text-[clamp(1.5rem,1.15rem+1.4vw,2.25rem)] leading-snug font-bold tracking-tight text-ivory">
+        {HOME_POSTER.about.headline}
+      </h2>
+      <p data-section-intro className="mt-3 max-w-xl text-base break-words whitespace-pre-line text-ivory/85 sm:text-lg">
+        {intro ?? HOME_POSTER.about.body}
+      </p>
+      <ul data-about-services className="mt-6 grid max-w-xl grid-cols-2">
+        {HOME_POSTER.services.items.map((x, i) => (
+          <li key={x.title} className={`min-w-0 ${i ? "border-s border-gold/40 ps-4 sm:ps-6" : "pe-4 sm:pe-6"}`}>
+            <h3 className="flex items-center gap-2 text-lg font-bold text-ivory">
+              <span aria-hidden="true" className="text-gold [&_svg]:h-5 [&_svg]:w-6">{i ? <VideoIcon /> : <CameraIcon />}</span>
+              {x.title}
+            </h3>
+            <p className="mt-1 text-base text-ivory/80">{x.body}</p>
+          </li>
+        ))}
+      </ul>
+      <ul data-about-team aria-label="فريقنا" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-ivory/85">
+        {HOME_POSTER.about.team.map((t, i) => (
+          <li key={t} className="flex items-center gap-3">
+            {i > 0 ? <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" /> : null}
+            {t}
+          </li>
+        ))}
+      </ul>
+      <Link
+        href={workHref}
+        data-about-work
+        className="mt-6 inline-flex min-h-11 items-center border-b-2 border-gold px-1 text-lg font-semibold text-gold transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+      >
+        شاهد أعمالنا
+      </Link>
     </section>
   );
 }
 
 const ivory = "tone-ivory bg-ivory-band text-on-cream";
 const pad = "py-7 sm:py-8";
-
-/**
- * «من نحن» (owner design 2026-11-29): an editorial band instead of the icon cards. A real published studio photo on the
- * left (through /p; decorative, it melts into the warm light), and on the right the section label (the admin title),
- * the owner's line «نحفظ الحكاية، لا المشهد فقط.», the saved intro (or the site's confirmed text), the two services
- * in two short columns, the two teams and a working «شاهد أعمالنا». The band is warm in the middle and fades from and
- * back to the navy at its edges (CSS .about-warm), so the page never reads as separate coloured boxes.
- */
-export function PosterAbout({ title, intro, photo, workHref }: { title: string; intro: string | null; photo: HeroPhoto | null; workHref: string }) {
-  return (
-    <section aria-labelledby="about-title" data-home-section="about" data-tone="ivory" className="about-warm relative isolate overflow-hidden text-on-cream">
-      <div className="relative lg:min-h-[36rem]">
-        {photo ? (
-          <div data-about-photo className="about-photo relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-auto lg:w-[50%]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photo.src}
-              srcSet={`${photo.placeholderSrc} 480w, ${photo.src} 1536w`}
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 size-full object-cover object-[50%_30%]"
-            />
-          </div>
-        ) : null}
-        <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] px-[var(--gutter)] py-12 sm:py-16 lg:min-h-[36rem] lg:items-center lg:py-20">
-          <div className="w-full min-w-0 lg:w-[48%]">
-            <p className="flex items-center gap-3 text-base font-semibold text-on-cream sm:text-lg">
-              <span id="about-title">{title}</span>
-              <span aria-hidden="true" className="h-0.5 w-12 bg-gold" />
-            </p>
-            <h2 className="mt-4 text-[clamp(2rem,1.3rem+3vw,3.5rem)] leading-[1.25] font-bold tracking-tight">
-              {/* Two lines as in the design: the break follows the owner's comma. */}
-              {HOME_POSTER.about.headline.split("، ").map((part, i, all) => (
-                <span key={i} className="block">
-                  {part}
-                  {i < all.length - 1 ? "،" : ""}
-                </span>
-              ))}
-            </h2>
-            <p data-section-intro className="mt-5 max-w-xl text-lg break-words whitespace-pre-line text-on-cream-muted sm:text-xl">
-              {intro ?? HOME_POSTER.about.body}
-            </p>
-            <span aria-hidden="true" className="mt-7 block h-px w-full max-w-md bg-[linear-gradient(to_left,var(--color-gold),transparent)]" />
-            <ul data-about-services className="mt-6 grid max-w-xl grid-cols-2 gap-6">
-              {HOME_POSTER.services.items.map((x) => (
-                <li key={x.title} className="min-w-0">
-                  <h3 className="text-lg font-bold sm:text-xl">{x.title}</h3>
-                  <p className="mt-1 text-base text-on-cream-muted">{x.body}</p>
-                </li>
-              ))}
-            </ul>
-            <ul data-about-team aria-label="فريقنا" className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-on-cream">
-              {HOME_POSTER.about.team.map((t, i) => (
-                <li key={t} className="flex items-center gap-3">
-                  {i > 0 ? <span aria-hidden="true" className="size-1.5 rounded-full bg-gold" /> : null}
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={workHref}
-              data-about-work
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-sm bg-navy px-10 text-base font-semibold text-ivory transition-colors hover:bg-night-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-            >
-              شاهد أعمالنا
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function PosterServices({ title, intro }: { title: string; intro: string | null }) {
   const icons = [<CameraIcon key="photo" />, <VideoIcon key="video" />];
@@ -424,6 +465,7 @@ export function PosterBand({
   intro,
   action,
   children,
+  tone = "navy",
 }: {
   id: string;
   name: string;
@@ -431,9 +473,11 @@ export function PosterBand({
   intro: string | null;
   action?: React.ReactNode;
   children: React.ReactNode;
+  /** "ivory": the light band right under the merged banner (it opens from the banner's navy). */
+  tone?: "navy" | "ivory";
 }) {
   return (
-    <section aria-labelledby={id} data-home-section={name} data-tone="navy" className="tone-dark bg-navy py-10 text-ivory sm:py-12">
+    <section aria-labelledby={id} data-home-section={name} data-tone={tone} className={tone === "ivory" ? "tone-ivory home-after-banner pt-14 pb-12 text-on-cream sm:pt-16 sm:pb-14" : "tone-dark bg-navy py-10 text-ivory sm:py-12"}>
       <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--gutter)]">
         <PosterHeading id={id} title={title} />
         <Lead text={intro} />
