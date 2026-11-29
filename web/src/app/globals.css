@@ -291,6 +291,8 @@ html[data-site-intro="on"] .site-intro {
 .home-hero-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, transparent 50%, var(--color-navy) 100%); }
 @media (min-width: 1024px) {
   /* Solid navy over the last tenth (and one pixel past the edge): a light edge in a photo never shows as a line. */
+  /* The panel itself fades out at its inner edge (mask), so no sub-pixel column of the photo can ever show as a line. */
+  .home-hero-photo { -webkit-mask-image: linear-gradient(to left, transparent 0%, transparent 1.5%, #000 40%); mask-image: linear-gradient(to left, transparent 0%, transparent 1.5%, #000 40%); }
   .home-hero-photo::after { right: -1px; background: linear-gradient(to right, transparent 35%, var(--color-navy) 90%), linear-gradient(to bottom, transparent 62%, var(--color-navy) 100%); }
 }
 /* Gold pill CTA of the poster (the shared button stays square everywhere else). */
@@ -342,11 +344,18 @@ html[data-site-intro="on"] .site-intro {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(70% 40% at 50% 100%, rgb(232 185 79 / 0.2), transparent 70%), radial-gradient(45% 55% at 82% 72%, rgb(232 185 79 / 0.06), transparent 70%);
 }
-/* The brand photo rises from the banner's lower edge: its top, inner side and bottom melt away (mask, no seam). */
+/* Two photos stacked, never on top of each other: the slideshow fades out downwards and the brand photo fades in
+   from below, and they meet in plain navy. Their inner side melts away too (mask, no seam). */
+@media (min-width: 1024px) {
+  .banner-top-photo {
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  }
+}
 .banner-brand-photo img {
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 30%, #000 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 28%, #000 82%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 30%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 28%, #000 82%, transparent 100%);
   mask-composite: intersect;
 }
 /* Albums right under the banner: the banner's navy and gold glow open into the ivory band, no hard edge. */

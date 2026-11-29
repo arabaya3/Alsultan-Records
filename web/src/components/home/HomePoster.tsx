@@ -154,7 +154,7 @@ export function PosterHero({
           data-home-hero-photo
           className={`home-hero-photo relative aspect-[4/3] overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:end-0 lg:aspect-auto lg:w-[50%] ${merged ? "lg:w-[52%]" : ""}`}
         >
-          <div className="absolute inset-0">
+          <div data-banner-top={merged && brandPhoto ? "" : undefined} className={`absolute inset-0 ${merged && brandPhoto ? "banner-top-photo lg:bottom-[50%]" : ""}`}>
             {photoSlot ?? (photo ? (
               // Decorative studio photo (through /p): the small variant paints first, the sharp one covers it.
               <>
@@ -168,7 +168,7 @@ export function PosterHero({
             ))}
           </div>
           {merged && brandPhoto ? (
-            <div data-about-photo className="banner-brand-photo absolute inset-x-0 bottom-0 z-[2] hidden h-[58%] lg:block">
+            <div data-about-photo className="banner-brand-photo absolute inset-x-0 bottom-0 z-[2] hidden h-[50%] lg:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={brandPhoto.src}
