@@ -348,14 +348,14 @@ html[data-site-intro="on"] .site-intro {
    from below, and they meet in plain navy. Their inner side melts away too (mask, no seam). */
 @media (min-width: 1024px) {
   .banner-top-photo {
-    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.55) 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 45%, rgb(0 0 0 / 0.55) 72%, transparent 100%);
   }
 }
 .banner-brand-photo img {
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 28%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.45) 22%, #000 48%, #000 84%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 28%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.45) 22%, #000 48%, #000 84%, transparent 100%);
   mask-composite: intersect;
 }
 /* Albums right under the banner: the banner's navy and gold glow open into the ivory band, no hard edge. */
