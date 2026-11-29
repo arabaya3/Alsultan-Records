@@ -12,7 +12,7 @@ select is(
     where n.nspname = 'public'
       and has_function_privilege('anon', p.oid, 'execute')
       and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')),
-  array['active_logo_path', 'album_photo_object_path', 'album_photo_object_ref', 'reel_file_ref', 'reel_files']::text[],
+  array['active_logo_path', 'album_photo_object_path', 'album_photo_object_ref', 'hero_media_counts', 'reel_file_ref', 'reel_files']::text[],
   'anon may execute exactly the public read helpers'
 );
 
