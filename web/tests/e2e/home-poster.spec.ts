@@ -180,7 +180,7 @@ test("HP1: the design's configuration gives the five sections, in order, with th
   await expect(about).toContainText("طاقم نسائي منفصل");
   await expect(about).toContainText("طاقم شباب مختص");
 
-  await expect(about.getByRole("heading", { level: 2 })).toHaveText("نحفظ الحكاية،لا المشهد فقط.");
+  await expect(about.getByRole("heading", { level: 2 })).toHaveText("نحفظ الحكاية، لا المشهد فقط.");
   await expect(about.locator("[data-about-services] h3")).toHaveText(["تصوير فوتوغرافي", "تصوير فيديو"]);
   await expect(about.locator("[data-about-work]")).toHaveAttribute("href", "/work");
   await expect(page.locator("#services-title")).toHaveCount(0); // not repeated as its own section
@@ -188,7 +188,7 @@ test("HP1: the design's configuration gives the five sections, in order, with th
   await expect(page.locator("[data-home-work]")).toHaveCount(2);
   await expect(page.locator("[data-home-section=contact]")).toContainText("ميثلون — جنين");
   // Ivory sections between the navy hero and the navy bar, as in the design.
-  expect(await page.locator("main section[data-home-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-tone")))).toEqual(["ivory", "ivory", "navy"]);
+  expect(await page.locator("main section[data-home-section]").evaluateAll((els) => els.map((e) => e.getAttribute("data-tone")))).toEqual(["navy", "ivory", "navy"]); // «من نحن» inside the navy banner, then the ivory works, then the navy bar
   expect(errors.errors).toEqual([]);
 
   // The page as designed, for the before/after comparison in docs/screenshots/home-poster.
@@ -514,7 +514,7 @@ test("HA3: hiding, showing and reordering sections in the admin is exactly what 
       barRadius: await p.locator("[data-home-section=contact]").evaluate((e) => getComputedStyle(e).borderTopLeftRadius),
       overflow: await overflowPx(p),
     }),
-    { order: ["hero", "works", "about", "process", "contact"], tones: ["ivory", "ivory", "navy", "navy"], steps: true, barRadius: "0px", overflow: 0 },
+    { order: ["hero", "works", "about", "process", "contact"], tones: ["ivory", "navy", "navy", "navy"], steps: true, barRadius: "0px", overflow: 0 },
   );
 
   await setVisible("process", false);

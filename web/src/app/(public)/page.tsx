@@ -1,6 +1,6 @@
 import { HeroSlideshow } from "@/components/home/HeroSlideshow";
 import Link from "next/link";
-import { HomeAlbumCard, PosterAbout, PosterBand, PosterContactBar, PosterHero, PosterServices, PosterWorks, type HeroPhoto, type PosterWork } from "@/components/home/HomePoster";
+import { HomeAlbumCard, PosterAboutBand, PosterBand, PosterContactBar, PosterHero, PosterServices, PosterWorks, type HeroPhoto, type PosterWork } from "@/components/home/HomePoster";
 import { coverColumn } from "@/components/media/gallery/AlbumCard";
 import { YouTubeCard } from "@/components/media/youtube/YouTubeCard";
 import { OfferCard } from "@/components/offers/OfferCard";
@@ -51,7 +51,7 @@ const HEADING_ID: Record<SectionConfig["key"], string> = {
 };
 
 /** Sections drawn in the poster's own ivory style; the others get a navy band with the site's cards. */
-const IVORY = new Set<SectionConfig["key"]>(["about", "services", "works"]);
+const IVORY = new Set<SectionConfig["key"]>(["services", "works"]);
 
 /**
  * Homepage in the owner's poster design. What the admin saves decides what is here:
@@ -85,7 +85,9 @@ export default async function HomePage() {
   const hero: HeroPhoto | null = heroPhotos[0] ? { src: photoUrl(heroPhotos[0], "display"), placeholderSrc: photoUrl(heroPhotos[0], "thumb") } : null;
 
   const carouselShown = offers.status === "ok" && offers.data.length > 0;
-  const aboutShown = sections.some((x) => x.key === "about" && x.visible);
+  const aboutCfg = sections.find((x) => x.key === "about" && x.visible);
+  const aboutShown = !!aboutCfg;
+  const aboutInBanner = sections.find((x) => x.visible)?.key === "about";
   // «من نحن» photo: the studio's own brand image (owner's choice, 2026-11-29), a static file, not customer media.
   const aboutPhoto: HeroPhoto = { src: "/brand/about-photographer.webp", placeholderSrc: "/brand/about-photographer-480.webp" };
 
@@ -117,11 +119,14 @@ export default async function HomePage() {
     return list;
   };
 
-  const renderSection = (c: SectionConfig, over: "ivory" | "navy") => {
+  const renderSection = (c: SectionConfig, over: "ivory" | "navy", first: boolean) => {
     const hid = HEADING_ID[c.key];
     switch (c.key) {
       case "about":
-        return <PosterAbout key={c.key} title={c.title} intro={c.intro} photo={aboutPhoto} workHref={SITE_TARGETS.work.path} />;
+        // First in the saved order: part of the home banner (owner design 2026-11-29). Moved further down in the admin:
+        // its own navy band in that place, so the admin order keeps working.
+        if (aboutInBanner) return null;
+        return <PosterAboutBand key={c.key} about={{ title: c.title, intro: c.intro, workHref: SITE_TARGETS.work.path }} />;
       case "services":
         // The two services are part of the editorial «من نحن» (owner design 2026-11-29): never shown twice.
         if (aboutShown) return null;
@@ -204,10 +209,12 @@ export default async function HomePage() {
             key={c.key}
             id={hid}
             name="albums"
+            // Right under the banner the albums open on the light band (owner design); further down they stay navy.
+            tone={first ? "ivory" : "navy"}
             title={c.title}
             intro={c.intro}
             action={
-              <Link href={SITE_TARGETS.albums.path} data-home-all-albums className="inline-flex min-h-11 items-center border-b-2 border-gold px-1 text-lg font-semibold text-gold transition-colors hover:text-ivory">
+              <Link href={SITE_TARGETS.albums.path} data-home-all-albums className={`inline-flex min-h-11 items-center border-b-2 border-gold px-1 text-lg font-semibold transition-colors ${first ? "text-gold-text hover:text-on-cream" : "text-gold hover:text-ivory"}`}>
                 كل الألبومات
               </Link>
             }
@@ -267,7 +274,7 @@ export default async function HomePage() {
   const rendered: React.ReactNode[] = [];
   let over: "ivory" | "navy" = "navy"; // the hero
   for (const c of sections.filter((x) => x.visible)) {
-    const node = renderSection(c, over);
+    const node = renderSection(c, over, rendered.length === 0);
     if (!node) continue;
     rendered.push(node);
     over = IVORY.has(c.key) ? "ivory" : "navy";
@@ -308,20 +315,15 @@ export default async function HomePage() {
             />
           ) : undefined
         }
+        about={aboutInBanner && aboutCfg ? { title: aboutCfg?.title ?? HOME_POSTER.about.title, intro: aboutCfg?.intro ?? null, workHref: SITE_TARGETS.work.path } : null}
+        brandPhoto={aboutPhoto}
+        offerStrip={carousel.length ? <OfferCarousel offers={carousel} /> : null}
         whatsappHref={book} title={s?.hero_title ?? null} sub={s?.hero_subtitle ?? null} ctaLabel={ctaLabel}
         stats={[
           { key: "photos", value: heroCounter(s?.hero_stat_photos ?? null, s?.hero_stat_photos_since ?? null, counts?.photos ?? null), label: "صورة وثقناها" },
           { key: "videos", value: heroCounter(s?.hero_stat_videos ?? null, s?.hero_stat_videos_since ?? null, counts?.videos ?? null), label: "فيديو من مناسباتكم" },
         ].flatMap((x) => (x.value == null ? [] : [{ ...x, value: heroCounterLabel(x.value) }]))}
       />
-      {carousel.length ? (
-        // Active offers between the hero and the first section (owner design); the top offer bar is hidden on this page.
-        <div className="bg-navy px-[var(--gutter)] pb-6 sm:pb-8">
-          <div className="mx-auto w-full max-w-[var(--content-max)]">
-            <OfferCarousel offers={carousel} />
-          </div>
-        </div>
-      ) : null}
       {rendered}
     </>
   );

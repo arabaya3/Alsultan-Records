@@ -335,32 +335,21 @@ html[data-site-intro="on"] .site-intro {
 .hero-slide[data-on="1"] img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .hero-slide, .hero-slide img { transition: none; transform: none !important; } }
 
-/* «من نحن» editorial band (owner design 2026-11-29): navy fades into a warm light and back to navy before the albums.
-   Gradients only (no image layers); the text sits in the light middle, so on-cream contrast holds. */
-.about-warm {
-  /* Phones: the text runs long, so the warm light holds until just above the albums. */
-  background:
-    linear-gradient(to bottom, var(--color-navy) 0%, rgb(14 19 34 / 0) 6%, rgb(14 19 34 / 0) 95%, var(--color-navy) 100%),
-    linear-gradient(to bottom, #7a6646 0%, #ece0c7 4%, var(--color-ivory-band) 40%, #ece0c7 93%, #7a6646 100%);
+/* Home banner (owner design 2026-11-29): hero, counters, «من نحن» and the offer strip in one navy banner. A warm light
+   glows low behind the text and towards the offer strip, so the eye runs title → counters → «من نحن» → offer. */
+/* The glow is a layer over the photo and the navy alike (under the text), so the photo column never shows an edge. */
+.home-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(70% 40% at 50% 100%, rgb(232 185 79 / 0.2), transparent 70%), radial-gradient(45% 55% at 82% 72%, rgb(232 185 79 / 0.06), transparent 70%);
 }
-@media (min-width: 1024px) {
-  .about-warm {
-    background:
-      linear-gradient(to bottom, var(--color-navy) 0%, rgb(14 19 34 / 0) 13%, rgb(14 19 34 / 0) 87%, var(--color-navy) 100%),
-      radial-gradient(60% 55% at 72% 48%, rgb(255 250 238 / 0.9) 0%, transparent 70%),
-      linear-gradient(to bottom, #7a6646 0%, #e8d9bd 16%, var(--color-ivory-band) 50%, #e8d9bd 84%, #7a6646 100%);
-  }
+/* The brand photo rises from the banner's lower edge: its top, inner side and bottom melt away (mask, no seam). */
+.banner-brand-photo img {
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 30%, #000 80%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, transparent 0%, #000 45%), linear-gradient(to bottom, transparent 0%, #000 30%, #000 80%, transparent 100%);
+  mask-composite: intersect;
 }
-/* The photo itself fades out (mask, no colour overlay), so it melts into whatever light is behind it: no seam. */
-.about-photo img {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 70%, transparent 100%);
-}
-@media (min-width: 1024px) {
-  .about-photo img {
-    -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 50%), linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, transparent 0%, #000 50%), linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
-    mask-composite: intersect;
-  }
+/* Albums right under the banner: the banner's navy and gold glow open into the ivory band, no hard edge. */
+.home-after-banner {
+  background: linear-gradient(to bottom, #1b2133 0%, #a08a62 1.25rem, #e9dcc2 2.5rem, var(--color-ivory-band) 4rem);
 }

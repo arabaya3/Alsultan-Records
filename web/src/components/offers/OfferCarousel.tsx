@@ -19,7 +19,7 @@ const OUT_MS = 300;
 
 /**
  * «عروض التصوير» strip under the home hero (owner design 2026-11-28): one active offer at a time — its title, a
- * «لفترة محدودة» badge and «تفاصيل العرض», which always opens the offer that is on screen. Several offers: the next one
+ * «لفترة محدودة» badge and «عرض التفاصيل», which always opens the offer that is on screen. Several offers: the next one
  * every 3 s with a soft rise, back to the first after the last; no arrows or dots. The timer pauses while the pointer is
  * over the strip, while keyboard focus is inside it, while the tab is hidden, and never runs under reduced motion; when
  * it resumes the current offer gets a full 3 s again (no jump). One offer: no change. None: nothing (no empty band).
@@ -96,7 +96,7 @@ export function OfferCarousel({ offers }: { offers: CarouselOffer[] }) {
           data-offer-carousel-link={current ? o.slug : undefined}
           className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/80 px-7 text-base font-semibold text-ivory transition-colors hover:bg-gold hover:text-ink"
         >
-          تفاصيل العرض
+          عرض التفاصيل
         </Link>
       </div>
     );

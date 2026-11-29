@@ -85,7 +85,7 @@ test("home: «عروض التصوير» strip under the hero (no top bar there):
   await expect(c.locator(`[data-offer-slide="${A.slug}"]`)).toContainText(A.title);
   await expect(c.locator(`[data-offer-slide="${A.slug}"] [data-offer-badge]`)).toHaveText("لفترة محدودة");
   await expect(c.locator(`[data-offer-carousel-link="${A.slug}"]`)).toHaveAttribute("href", `/offers/${A.slug}`);
-  await expect(c.locator(`[data-offer-carousel-link="${A.slug}"]`)).toHaveText("تفاصيل العرض");
+  await expect(c.locator(`[data-offer-carousel-link="${A.slug}"]`)).toHaveText("عرض التفاصيل");
   // Every 3 s through every active offer, then back to the first; the link always opens the offer on screen.
   const n = ((await (await fetch(`${BASE}/offers`)).text()).match(/data-offer-card="/g) ?? []).length;
   expect(n).toBeGreaterThanOrEqual(2);
