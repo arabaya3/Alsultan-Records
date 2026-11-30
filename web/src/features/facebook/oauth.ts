@@ -8,9 +8,19 @@ export const PERMISSIONS = ["pages_show_list", "pages_read_engagement", "pages_m
 
 export type MetaEnv = { appId: string; appSecret: string; pageId: string | null };
 
+/** Values pasted into Vercel often carry a stray space, newline or quotes; Meta then refuses the secret. */
+const clean = (v: string | undefined) => (v ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
+
 export function metaEnv(env: Record<string, string | undefined> = process.env): MetaEnv | null {
-  if (!env.META_APP_ID || !env.META_APP_SECRET) return null;
-  return { appId: env.META_APP_ID, appSecret: env.META_APP_SECRET, pageId: env.META_PAGE_ID || null };
+  const appId = clean(env.META_APP_ID);
+  const appSecret = clean(env.META_APP_SECRET);
+  if (!appId || !appSecret) return null;
+  return { appId, appSecret, pageId: clean(env.META_PAGE_ID) || null };
+}
+
+/** The app keys' shape only, never the secret's value: a Meta app secret is 32 hex characters. */
+export function keyShape(m: MetaEnv): string {
+  return `app_id=${m.appId} secret_length=${m.appSecret.length} secret_hex32=${/^[0-9a-f]{32}$/i.test(m.appSecret)}`;
 }
 
 export function authorizeUrl(m: MetaEnv, redirectUri: string, state: string): string {
@@ -44,7 +54,10 @@ async function json(f: Fetch, url: string, step: string): Promise<Record<string,
 /** Code → long-lived user token → the Page's token. A Page is used only if this person may post on it. */
 export async function pageFromCode(f: Fetch, m: MetaEnv, redirectUri: string, code: string): Promise<PageChoice> {
   const short = await json(f, graph("oauth/access_token", { client_id: m.appId, client_secret: m.appSecret, redirect_uri: redirectUri, code }), "code_exchange");
-  if (typeof short?.access_token !== "string") return { ok: false, reason: "meta_error" };
+  if (typeof short?.access_token !== "string") {
+    console.error(`[facebook-connect] keys: ${keyShape(m)}`);
+    return { ok: false, reason: "meta_error" };
+  }
   const long = await json(f, graph("oauth/access_token", { grant_type: "fb_exchange_token", client_id: m.appId, client_secret: m.appSecret, fb_exchange_token: short.access_token }), "long_lived_token");
   if (typeof long?.access_token !== "string") return { ok: false, reason: "meta_error" };
   const accounts = await json(f, graph("me/accounts", { fields: "id,name,access_token,tasks", limit: "100", access_token: long.access_token }), "page_list");
