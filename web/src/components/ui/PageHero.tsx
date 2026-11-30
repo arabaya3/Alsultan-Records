@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { PageHeroBackdrop } from "./PageHeroBackdrop";
-import { RotatingBackdrop } from "./RotatingBackdrop";
 import type { ReactNode } from "react";
 import { photoUrl } from "@/features/public-content/gallery-model";
 import { getSiteHeroPhotoIds } from "@/features/public-content/gallery-queries";
@@ -15,7 +14,8 @@ export type Crumb = { label: string; href?: string };
  *   breadcrumb? — [{label, href?}] ; last item = current page (no href)
  *   photoId? — a REAL album photo id chosen in the CMS (e.g. business_settings.hero_cover_photo_id). Shown as a
  *              decorative backdrop (object-cover is allowed ONLY here) under a dark gradient for legibility.
- *              Omitted (undefined) → the site hero photo, then the other album covers in turn (getSiteHeroPhotoIds); pass
+ *              Omitted (undefined) → the first of getSiteHeroPhotoIds (the site hero photo, else the first album cover): the same fixed photo on every page (owner
+ *              request, 2026-11-30: no rotation of album covers on inner pages); pass
  *              null to force no photo (e.g. an album page, so another event's photo never sits behind its title).
  *              Without a photo the CSS ink texture is used. Never pass stock/generated images.
  *   align?   — "center" (default, as in the references) | "start"
@@ -45,19 +45,14 @@ export async function PageHero({
   align?: "center" | "start";
   children?: ReactNode;
 }) {
-  let rotation: string[] = [];
-  if (photoId === undefined) {
-    const ids = await getSiteHeroPhotoIds(); // cached + tagged reads
-    photoId = ids[0] ?? null;
-    rotation = ids.map((id) => photoUrl(id, "display"));
-  }
+  // Only the first: the site hero photo, else the first published album cover (cached + tagged reads).
+  if (photoId === undefined) photoId = (await getSiteHeroPhotoIds())[0] ?? null;
   const center = align === "center";
   return (
     <div className={`relative isolate overflow-hidden hero-flow text-ivory ${photoId ? "bg-night-deep" : "ink-texture"}`}>
       {photoId ? (
         <>
           <PageHeroBackdrop src={photoUrl(photoId, "display")} />
-          <RotatingBackdrop srcs={rotation} className="absolute inset-0 -z-20 size-full object-cover opacity-60" />
           <div
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,var(--color-night)_0%,rgb(14_19_34/0.84)_45%,rgb(14_19_34/0.58)_100%)]"

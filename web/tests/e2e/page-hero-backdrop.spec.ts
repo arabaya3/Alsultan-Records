@@ -2,34 +2,40 @@ import { expect, test } from "@playwright/test";
 import { BASE, skipSiteIntro } from "./qa-helpers";
 
 /**
- * Inner-page hero backdrop (PageHero → RotatingBackdrop): the published covers fade in turn only while the hero is on
- * screen; scrolled away, no further cover is loaded. Read-only; relies on the seeded published albums (two covers or
- * more). Run: BASE_URL=http://localhost:3400 npx playwright test page-hero-backdrop
+ * Inner-page hero backdrop (PageHero): one fixed photo (the site hero photo, else the first album cover) on every inner page (owner request,
+ * 2026-11-30). It no longer rotates through the album covers. Album pages keep no backdrop. Read-only; relies on
+ * a seeded published album. Run: BASE_URL=http://localhost:3401 npx playwright test page-hero-backdrop
  */
-const area = "[data-rotating-backdrop-area]";
-const rotated = "img[data-rotating-backdrop]";
+const DISPLAY = /\/p\/[0-9a-f-]{36}\/display$/;
 
-test("BD1: off screen the backdrop loads no other cover; back on screen it fades to the next one", async ({ page }) => {
+async function heroPhotos(page: import("@playwright/test").Page, path: string): Promise<string[]> {
+  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLImageElement>("main img, body > div img")]
+      .filter((i) => /\/p\/[0-9a-f-]{36}\/display/.test(i.currentSrc || i.src) && i.closest(".hero-flow"))
+      .map((i) => new URL(i.currentSrc || i.src).pathname),
+  );
+}
+
+test("BD1: every inner page shows the same single hero photo; no album covers rotate in", async ({ page }) => {
   test.setTimeout(90_000);
   await skipSiteIntro(page);
-  await page.setViewportSize({ width: 1280, height: 480 });
-  await page.goto(`${BASE}/privacy`);
-  await expect(page.locator(area), "this page rotates the published covers").toHaveCount(1);
-  await expect(page.locator(area)).toHaveAttribute("data-rotating-backdrop-area", "1");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const seen = new Set<string>();
+  for (const path of ["/privacy", "/offers", "/packages", "/about", "/work"]) {
+    const photos = await heroPhotos(page, path);
+    expect(photos, `${path}: one hero photo`).toHaveLength(1);
+    seen.add(photos[0]);
+    await expect(page.locator("[data-rotating-backdrop-area]"), `${path}: no rotation`).toHaveCount(0);
+  }
+  expect([...seen], "the same photo on every page").toHaveLength(1);
 
-  const covers: string[] = [];
+  // Wait past the old rotation interval (8 s): no other cover is requested.
+  await page.goto(`${BASE}/privacy`, { waitUntil: "networkidle" });
+  const later: string[] = [];
   page.on("request", (r) => {
-    if (/\/p\/[0-9a-f-]{36}\/display$/.test(r.url())) covers.push(r.url());
+    if (DISPLAY.test(r.url())) later.push(new URL(r.url()).pathname);
   });
-  // Scrolled away before the first turn (8 s).
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect(page.locator(area)).toHaveAttribute("data-rotating-backdrop-area", "0");
-  await page.waitForTimeout(18_000); // two turns
-  await expect(page.locator(rotated)).toHaveCount(0);
-  expect(covers, "no cover requested while the hero is off screen").toEqual([]);
-
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(page.locator(area)).toHaveAttribute("data-rotating-backdrop-area", "1");
-  await expect(page.locator(rotated)).toHaveCount(1, { timeout: 15_000 });
-  expect(covers.length).toBeGreaterThan(0);
+  await page.waitForTimeout(18_000);
+  expect(later.filter((p) => !seen.has(p)), "no other cover loaded").toEqual([]);
 });
