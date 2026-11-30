@@ -16,9 +16,9 @@ for (const [label, viewport] of [["desktop", { width: 1440, height: 900 }], ["ph
     await page.goto(`${BASE}${ALBUM}`);
     const actions = page.locator("[data-album-actions]");
     await expect(actions).toHaveCount(1); // rendered once, in the hero (not duplicated above the grid)
-    expect(await actions.evaluate((el) => !!el.closest(".hero-flow"))).toBe(true);
-    // Back link keeps its accessible name even when it is icon-only on phones.
-    await expect(actions.getByRole("link", { name: "العودة للألبومات" })).toBeVisible();
+    expect(await actions.evaluate((el) => !!el.closest("[data-page-head]"))).toBe(true); // in the page head (v2)
+    // v2: the back link «→ ألبومات الصور» sits above the title.
+    await expect(page.locator("[data-page-head]").getByRole("link", { name: /ألبومات الصور/ })).toBeVisible();
     await expect(actions.getByRole("button", { name: /مشاركة/ })).toBeVisible();
 
     const open = actions.getByRole("button", { name: "عرض الشرائح" });

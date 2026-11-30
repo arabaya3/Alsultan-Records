@@ -14,6 +14,8 @@ export type DialogVideo = {
   categories?: { slug: string; title: string }[];
   /** Video page (/work/v/<id>). */
   href?: string | null;
+  /** e.g. "9 د" (shown under the title). */
+  duration?: string | null;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
@@ -114,32 +116,30 @@ export function YouTubeDialog({
   if (!open || !video) return null;
   return createPortal(
     <div className="fixed inset-0 z-[60] grid place-items-center p-3 sm:p-6">
-      <div ref={backdropRef} className="absolute inset-0 bg-black/85" onClick={requestClose} aria-hidden="true" />
+      <div ref={backdropRef} className="absolute inset-0 bg-[rgb(5_8_15/0.94)]" onClick={requestClose} aria-hidden="true" />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         data-youtube-dialog
-        className="relative w-full max-w-5xl rounded-md bg-night-deep p-3 text-ivory shadow-2xl sm:p-4"
+        data-reveal="pop"
+        className="relative w-[min(1040px,92vw)] text-ivory lg:w-[min(1040px,86vw)]"
       >
-        <div className="mb-2 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="min-w-0 pt-2 text-base font-semibold break-words sm:text-lg">
-            <bdi dir={bidiDir(video.title)}>{video.title}</bdi>
-          </h2>
+        <div className="mb-2 flex justify-end">
           <button
             ref={closeRef}
             type="button"
             onClick={requestClose}
             aria-label="إغلاق الفيديو"
-            className="grid size-11 shrink-0 place-items-center rounded-sm text-ivory hover:text-gold"
+            className="grid size-11 shrink-0 place-items-center rounded-full border border-[rgb(236_226_208/0.3)] text-ivory hover:border-gold hover:text-gold"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </div>
-        <div className="relative aspect-video max-h-[75vh] w-full overflow-hidden rounded-sm bg-black">
+        <div className="relative aspect-video max-h-[75vh] w-full overflow-hidden bg-black">
           <iframe
             src={youTubeEmbedUrl(video.youtubeId)}
             title={video.title}
@@ -149,36 +149,38 @@ export function YouTubeDialog({
             className="absolute inset-0 size-full border-0"
           />
         </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ivory-muted">
-          {video.categories?.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/work?cat=${c.slug}`}
-              onClick={onClose}
-              data-dialog-category={c.slug}
-              className="inline-flex min-h-11 items-center text-ivory underline decoration-1 underline-offset-4 hover:decoration-gold"
-            >
-              {c.title}
-            </Link>
-          ))}
+        <div className="mt-[18px] flex justify-between gap-8">
+          <div className="min-w-0">
+            <h2 id={titleId} className="m-0 font-sans text-lg leading-normal font-medium break-words sm:text-[21px]">
+              <bdi dir={bidiDir(video.title)}>{video.title}</bdi>
+            </h2>
+            <p className="m-0 text-sm text-ivory-muted">
+              {video.categories?.map((c, i) => (
+                <span key={c.slug}>
+                  {i ? " · " : ""}
+                  <Link href={`/work?cat=${c.slug}`} onClick={onClose} data-dialog-category={c.slug} className="text-ivory-muted no-underline hover:text-gold">
+                    {c.title}
+                  </Link>
+                </span>
+              ))}
+              {video.duration ? `${video.categories?.length ? " · " : ""}${video.duration}` : null}
+            </p>
+          </div>
+          <span className="hidden text-sm whitespace-nowrap text-ivory-muted sm:inline">Esc للإغلاق</span>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 text-sm text-ivory-muted">
           {video.href ? (
-            <Link
-              href={video.href}
-              onClick={onClose}
-              data-dialog-details
-              className="inline-flex min-h-11 items-center text-ivory underline decoration-1 underline-offset-4 hover:decoration-gold"
-            >
-              صفحة الفيديو
+            <Link href={video.href} onClick={onClose} data-dialog-details className="inline-flex min-h-11 items-center text-ivory-muted no-underline hover:text-gold">
+              صفحة الفيديو ←
             </Link>
           ) : null}
-          <span className="ms-auto">الفيديو لا يعمل هنا؟</span>
           <a
             href={youTubeWatchUrl(video.youtubeId)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center text-ivory underline decoration-1 underline-offset-4 hover:decoration-gold"
+            className="inline-flex min-h-11 items-center text-ivory-muted no-underline hover:text-gold"
           >
-            شاهد على YouTube
+            شاهد على YouTube ←
           </a>
         </div>
       </div>

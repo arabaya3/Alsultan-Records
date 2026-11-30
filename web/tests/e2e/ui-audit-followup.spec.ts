@@ -112,7 +112,7 @@ test("UA1 offers: list-shaped description keeps its structure — card preview +
   const card = page.locator(`[data-offer-card='${OFFER.slug}']`);
   await expect(card.locator("[data-offer-preview] li")).toHaveCount(4);
   await expect(card.locator("[data-offer-preview] li").first()).toHaveText("تصوير سهرة العريس");
-  await expect(card.locator("[data-offer-more]")).toContainText("٢");
+  await expect(card.locator("[data-offer-more]")).toContainText("2"); // Latin digits (v2)
   // prices untouched by this change: hidden price → no price; shown price → the same «1,500 شيكل» format as before
   await expect(card.locator("[data-offer-price]")).toHaveCount(0);
   await expect(page.locator(`[data-offer-card='${PRICED.slug}'] [data-offer-price]`)).toHaveText("1,500 شيكل");
@@ -161,16 +161,15 @@ test("UA2 nav: /work?tab=photos marks «ألبومات الصور» only; back/f
   await m.close();
 });
 
-test("UA3 /work: one h1 in the HTML; the lead fits the tab (category guidance only on videos)", async ({ page, request }) => {
+test("UA3 /work: one h1 in the HTML; the v2 lead (one line for every tab)", async ({ page, request }) => {
   for (const q of ["", "?tab=photos", "?tab=promos"]) {
     const html = await (await request.get(`/work${q}`)).text();
     expect((html.match(/<h1[\s>]/g) ?? []).length, `h1 count /work${q}`).toBe(1);
   }
-  await page.goto("/work");
-  await expect(page.locator("main")).toContainText("اختر تصنيفاً");
-  await page.goto("/work?tab=photos");
-  await expect(page.locator("main")).toContainText("افتح أي ألبوم");
-  await expect(page.locator("main")).not.toContainText("اختر تصنيفاً");
+  for (const q of ["", "?tab=photos"]) {
+    await page.goto(`/work${q}`);
+    await expect(page.locator("[data-page-head]")).toContainText("فيديوهات وصور من أعراس ومناسبات وثّقناها.");
+  }
 });
 
 test("UA4 viewer: visible loading, error + retry recovers, fast arrows show the right photo, only neighbours preloaded, focus fallback", async ({ browser }) => {
