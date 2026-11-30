@@ -8,8 +8,7 @@ import { fail, FORBIDDEN, isUuid, ok, uuid, type ActionResult } from "@/features
 import { createAdminClient } from "@/lib/supabase/admin";
 import { albumStore } from "@/lib/album-storage";
 import { albumGraph } from "./album-graph";
-import { publicEnv } from "@/lib/env/public";
-import { MAX_PHOTOS, postMessage, runAlbumPost, type AlbumPatch, type AlbumPost } from "./album-core";
+import { MAX_PHOTOS, postMessage, runAlbumPost, startedMode, type AlbumPatch, type AlbumPost, type PostMode } from "./album-core";
 
 /** One run at a time per album; longer than one run (≤ 60 s) so a crashed run frees itself. */
 const LEASE_SECONDS = 90;
@@ -47,13 +46,15 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
   }
   if (row && (row as { page_id: string }).page_id !== page.page_id) return fail("الصفحة المربوطة تغيّرت منذ بدء النشر. لن نكمل على صفحة أخرى.");
 
-  if (!row || (!(row as { fb_album_id: string | null }).fb_album_id && !Object.keys((row as { done: object }).done ?? {}).length)) {
+  // Once something is on Facebook the run keeps its shape; before that the owner's choice applies.
+  const mode: PostMode = (row && startedMode(row as AlbumPost)) || (fd.get("mode") === "album" ? "album" : "post");
+  if (!row || !startedMode(row as AlbumPost)) {
     // Nothing on Facebook yet: (re)take the current selection, validated against this album's ready photos.
     if (!chosen.length) return fail("اختر صورة واحدة على الأقل.");
-    if (chosen.length > MAX_PHOTOS) return fail(`الحد ${MAX_PHOTOS} صورة في المرة الواحدة.`);
+    if (chosen.length > MAX_PHOTOS[mode]) return fail(`الحد ${MAX_PHOTOS[mode]} صورة في المرة الواحدة.`);
     const { data: ok_ } = await sb.from("album_photos").select("id").eq("album_id", albumId).eq("upload_status", "ready").is("deleted_at", null).in("id", chosen);
     if ((ok_ ?? []).length !== chosen.length) return fail("بعض الصور المختارة غير جاهزة أو لا تتبع هذا الألبوم.");
-    const fields = { page_id: page.page_id, page_name: page.page_name, title: a.title, photo_ids: chosen, status: "creating", attempts: 0 };
+    const fields = { page_id: page.page_id, page_name: page.page_name, title: a.title, photo_ids: chosen, status: "creating" };
     if (!row) {
       const ins = await sb.from("facebook_album_posts").insert({ album_id: albumId, ...fields, created_by: me.userId }).select("*").maybeSingle();
       if (ins.error?.code === "23505") return fail("بدأ نشر هذا الألبوم من مكان آخر للتو. حدّث الصفحة.");
@@ -76,7 +77,8 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
     .select("id");
   if (!claim.data?.length) return fail("عملية نشر لهذا الألبوم جارية الآن. انتظر قليلاً ثم حدّث الصفحة.");
 
-  const post = { ...(row as AlbumPost), message: postMessage(a, publicEnv.NEXT_PUBLIC_SITE_URL) };
+  // An album keeps its own description as its text; a post carries the title and the description.
+  const post = { ...(row as AlbumPost), message: mode === "album" ? a.description?.trim() || null : postMessage(a) };
   try {
     const r = await runAlbumPost(post, {
       graph: albumGraph((u, i) => fetch(u, { ...i, cache: "no-store" }), token),
@@ -92,10 +94,11 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
         const { error } = await sb.from("facebook_album_posts").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
         if (error) throw new Error("save failed");
       },
-    });
+    }, mode);
     refresh();
-    if (r.status === "published") return ok("نُشر الألبوم على فيسبوك كمنشور صور.", { url: r.url });
-    if (r.status !== "failed") return ok(`رُفعت ${r.sent} صورة، وبقي ${r.remaining}. اضغط «متابعة النشر» لإكمالها، ثم يُنشر المنشور مرة واحدة.`);
+    const shape = mode === "album" ? "كألبوم" : "كمنشور صور";
+    if (r.status === "published") return ok(`نُشر الألبوم على فيسبوك ${shape}.`, { url: r.url });
+    if (r.status !== "failed") return ok(`رُفعت ${r.sent} صورة، وبقي ${r.remaining}. اضغط «متابعة النشر» لإكمالها.`);
     return fail(r.error ?? "تعذّر النشر.");
   } finally {
     await sb.from("facebook_album_posts").update({ lease_until: null }).eq("id", id);
