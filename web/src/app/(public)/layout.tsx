@@ -1,25 +1,28 @@
 import { Announcements } from "@/components/layout/Announcements";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { SiteIntro } from "@/components/layout/SiteIntro";
-import { HideOnHome } from "@/components/offers/HideOnHome";
-import { OfferBar } from "@/components/offers/OfferBar";
+import { PageCut } from "@/components/motion/PageCut";
+import { RevealObserver } from "@/components/motion/RevealObserver";
 
-/** Public theme scope: `.site-public` = night background, ivory text, dark tone helpers (see globals.css). */
+/**
+ * Public theme scope (redesign v2 «الكادر»): `.site-public` = night background, warm ivory text, the v2 tokens
+ * (globals.css). The fixed, transparent header overlays the first scene, so the page itself starts under it.
+ * The top «عرض لفترة محدودة» strip and the opening animation are gone (handoff README); the current offer is in the
+ * phone menu and in the home offer section. Owner announcements stay (admin «الإعلانات»).
+ */
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="site-public flex flex-1 flex-col bg-night text-ivory">
-      <SiteIntro />
-      <Announcements />
+    <div className="site-public flex flex-1 flex-col bg-night font-sans text-ivory">
       <Header />
-      {/* On the home page the offers show as a carousel under the hero instead. */}
-      <HideOnHome>
-        <OfferBar />
-      </HideOnHome>
+      <div className="pt-[var(--header-h)]">
+        <Announcements />
+      </div>
       <main id="main" tabIndex={-1} className="flex-1">
         {children}
       </main>
       <Footer />
+      <RevealObserver />
+      <PageCut />
     </div>
   );
 }

@@ -219,7 +219,7 @@ test("active logo: /a/<id> serves only the active logo; header switches; fallbac
     await refreshPublicCache(browser);
     await until("/", (h) => h.includes(`/a/${id}`));
     await page.goto("/");
-    await expect(page.locator(`header img[src="/a/${id}"]`)).toBeVisible();
+    await expect(page.locator(`header img[src="/a/${id}"]`).first()).toBeVisible(); // the phone menu repeats it
     await expect(page.locator(`footer img[src="/a/${id}"]`)).toBeVisible();
     // The home hero no longer repeats the logo (owner design 2026-11-28): header and footer carry it.
   } finally {

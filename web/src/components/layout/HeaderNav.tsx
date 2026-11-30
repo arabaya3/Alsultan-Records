@@ -23,7 +23,7 @@ export function usePathActiveHref(links: NavLink[]): string | null {
 
 function NavList({ links, active }: { links: NavLink[]; active: string | null }) {
   return (
-    <ul className="flex items-center gap-8 xl:gap-11">
+    <ul className="flex items-center gap-8">
       {links.map((l) => {
         const on = active === l.href;
         return (
@@ -31,9 +31,7 @@ function NavList({ links, active }: { links: NavLink[]; active: string | null })
             <Link
               href={l.href}
               aria-current={on ? "page" : undefined}
-              className={`relative inline-flex min-h-11 items-center text-[1.0625rem] transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:origin-center after:rounded-full after:bg-gold after:transition-transform after:duration-200 ${
-                on ? "text-gold after:scale-x-100" : "text-ivory after:scale-x-0 hover:text-gold hover:after:scale-x-50"
-              }`}
+              className={`relative inline-flex min-h-11 items-center text-base no-underline hover:text-gold ${on ? "text-gold" : "text-ivory"}`}
             >
               {l.label}
             </Link>
@@ -50,7 +48,7 @@ function PathNavList({ links }: { links: NavLink[] }) {
   return <NavList links={links} active={usePathActiveHref(links)} />;
 }
 
-/** Desktop main nav (labels/order from the CMS). Active link: gold text + gold underline, aria-current="page". */
+/** Desktop main nav (labels/order from the CMS). Active link: gold text, aria-current="page" (redesign v2). */
 export function HeaderNav({ links }: { links: NavLink[] }) {
   return (
     <nav aria-label="القائمة الرئيسية" className="hidden lg:block">
