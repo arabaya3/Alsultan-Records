@@ -8,17 +8,17 @@ import { fail, FORBIDDEN, isUuid, ok, uuid, type ActionResult } from "@/features
 import { createAdminClient } from "@/lib/supabase/admin";
 import { albumStore } from "@/lib/album-storage";
 import { albumGraph } from "./album-graph";
-import { runAlbumPost, type AlbumPatch, type AlbumPost } from "./album-core";
+import { publicEnv } from "@/lib/env/public";
+import { MAX_PHOTOS, postMessage, runAlbumPost, type AlbumPatch, type AlbumPost } from "./album-core";
 
 /** One run at a time per album; longer than one run (≤ 60 s) so a crashed run frees itself. */
 const LEASE_SECONDS = 90;
-const MAX_PHOTOS = 100;
-
 /**
- * «نشر على فيسبوك»: creates a real album on the connected Page and adds the chosen photos (album-core.ts). Separate
- * from «نشر الألبوم» on the site: neither one changes the other. Owner only, like the reel posts (0027,
- * app.is_owner()): a public post on the studio's Page is the owner's decision. The Page token is read on the
- * server from Vault and never reaches the browser. One Facebook album per site album (unique row, migration 0035).
+ * «نشر على فيسبوك»: posts the chosen photos as ONE multi-photo post on the connected Page (album-core.ts; Meta no
+ * longer lets apps create Page albums, owner decision 2026-11-30). Separate from «نشر الألبوم» on the site: neither
+ * one changes the other. Owner only, like the reel posts (0027, app.is_owner()): a public post on the studio's Page is
+ * the owner's decision. The Page token is read on the server from Vault and never reaches the browser. One Facebook
+ * post per site album (unique row, migration 0035).
  */
 export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   const me = await guard(OWNER_ONLY);
@@ -36,8 +36,8 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
   const page = conn as { page_id: string; page_name: string; status: string } | null;
   if (page?.status !== "connected" || typeof token !== "string" || !token) return fail("صفحة فيسبوك غير مربوطة. اربطها من الإعدادات › صفحة فيسبوك.");
 
-  const { data: album } = await sb.from("photo_albums").select("id, title, description, archived_at, deleted_at").eq("id", albumId).maybeSingle();
-  const a = album as { id: string; title: string; description: string | null; archived_at: string | null; deleted_at: string | null } | null;
+  const { data: album } = await sb.from("photo_albums").select("id, title, description, slug, is_published, archived_at, deleted_at").eq("id", albumId).maybeSingle();
+  const a = album as { id: string; title: string; description: string | null; slug: string | null; is_published: boolean; archived_at: string | null; deleted_at: string | null } | null;
   if (!a) return fail("الألبوم غير موجود.");
   if (a.archived_at || a.deleted_at) return fail("استرجع الألبوم من الأرشيف أو سلة المحذوفات أولاً.");
 
@@ -53,7 +53,7 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
     if (chosen.length > MAX_PHOTOS) return fail(`الحد ${MAX_PHOTOS} صورة في المرة الواحدة.`);
     const { data: ok_ } = await sb.from("album_photos").select("id").eq("album_id", albumId).eq("upload_status", "ready").is("deleted_at", null).in("id", chosen);
     if ((ok_ ?? []).length !== chosen.length) return fail("بعض الصور المختارة غير جاهزة أو لا تتبع هذا الألبوم.");
-    const fields = { page_id: page.page_id, page_name: page.page_name, title: a.title, photo_ids: chosen };
+    const fields = { page_id: page.page_id, page_name: page.page_name, title: a.title, photo_ids: chosen, status: "creating", attempts: 0 };
     if (!row) {
       const ins = await sb.from("facebook_album_posts").insert({ album_id: albumId, ...fields, created_by: me.userId }).select("*").maybeSingle();
       if (ins.error?.code === "23505") return fail("بدأ نشر هذا الألبوم من مكان آخر للتو. حدّث الصفحة.");
@@ -76,7 +76,7 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
     .select("id");
   if (!claim.data?.length) return fail("عملية نشر لهذا الألبوم جارية الآن. انتظر قليلاً ثم حدّث الصفحة.");
 
-  const post = { ...(row as AlbumPost), message: a.description?.trim() || null };
+  const post = { ...(row as AlbumPost), message: postMessage(a, publicEnv.NEXT_PUBLIC_SITE_URL) };
   try {
     const r = await runAlbumPost(post, {
       graph: albumGraph((u, i) => fetch(u, { ...i, cache: "no-store" }), token),
@@ -94,8 +94,8 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
       },
     });
     refresh();
-    if (r.status === "published") return ok("نُشر الألبوم على فيسبوك.", { url: r.url });
-    if (r.status === "uploading") return ok(`أُرسلت ${r.sent} صورة، وبقي ${r.remaining}. اضغط «متابعة النشر» لإكمالها في نفس الألبوم.`);
+    if (r.status === "published") return ok("نُشر الألبوم على فيسبوك كمنشور صور.", { url: r.url });
+    if (r.status !== "failed") return ok(`رُفعت ${r.sent} صورة، وبقي ${r.remaining}. اضغط «متابعة النشر» لإكمالها، ثم يُنشر المنشور مرة واحدة.`);
     return fail(r.error ?? "تعذّر النشر.");
   } finally {
     await sb.from("facebook_album_posts").update({ lease_until: null }).eq("id", id);
