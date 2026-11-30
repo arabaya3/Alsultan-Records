@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeUrl, metaEnv, pageFromCode, PERMISSIONS, type MetaEnv } from "./oauth";
+import { authorizeUrl, metaEnv, metaFailure, pageFromCode, PERMISSIONS, type MetaEnv } from "./oauth";
 
 const M: MetaEnv = { appId: "app", appSecret: "secret", pageId: null };
 const ok = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
@@ -36,5 +36,10 @@ describe("Facebook connect", () => {
     expect(await pageFromCode(meta([page("1", ["ANALYZE"])]), M, "r", "c")).toEqual({ ok: false, reason: "no_permission" });
     expect(await pageFromCode(meta([]), M, "r", "c")).toEqual({ ok: false, reason: "no_page" });
     expect(await pageFromCode(meta([], "token"), M, "r", "c")).toEqual({ ok: false, reason: "meta_error" });
+  });
+  it("a Meta refusal is logged without the secret, the code or a token", () => {
+    const line = metaFailure("code_exchange", 400, { error: { message: "Error validating client secret.", type: "OAuthException", code: 1, error_subcode: 2 } });
+    expect(line).toBe("[facebook-connect] code_exchange failed: http=400 type=OAuthException code=1 subcode=2 message=Error validating client secret.");
+    expect(metaFailure("page_list", 500, null)).toContain("type=- code=- subcode=- message=-");
   });
 });

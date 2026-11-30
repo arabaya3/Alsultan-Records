@@ -24,10 +24,12 @@ export async function GET(req: Request): Promise<Response> {
   let page;
   try {
     page = await pageFromCode((u, i) => fetch(u, i), m, `${url.origin}/api/facebook/callback`, code);
-  } catch {
+  } catch (e) {
+    console.error(`[facebook-connect] request threw: ${e instanceof Error ? e.name : "unknown"}`);
     return done("meta_error");
   }
   if (!page.ok) return done(page.reason);
   const { error } = await (createAdminClient() as unknown as SupabaseClient).rpc("meta_connect", { p_page_id: page.id, p_page_name: page.name, p_token: page.token });
+  if (error) console.error(`[facebook-connect] save failed: code=${error.code ?? "-"}`);
   return done(error ? "save" : "connected");
 }

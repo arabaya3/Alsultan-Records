@@ -24,22 +24,37 @@ type Account = { id: string; name: string; access_token?: string; tasks?: string
 
 const graph = (path: string, q: Record<string, string>) => `https://graph.facebook.com/${GRAPH_VERSION}/${path}?${new URLSearchParams(q)}`;
 
-async function json(f: Fetch, url: string): Promise<Record<string, unknown> | null> {
+/**
+ * Meta's refusal, reduced to fields that carry no secret: never the URL (it holds the code and the app secret) and
+ * never a token. Logged so a failed link can be traced in the Vercel logs.
+ */
+export function metaFailure(step: string, status: number, body: unknown): string {
+  const e = (body as { error?: Record<string, unknown> } | null)?.error ?? {};
+  const pick = (k: string) => (typeof e[k] === "string" || typeof e[k] === "number" ? String(e[k]).slice(0, 300) : "-");
+  return `[facebook-connect] ${step} failed: http=${status} type=${pick("type")} code=${pick("code")} subcode=${pick("error_subcode")} message=${pick("message")}`;
+}
+
+async function json(f: Fetch, url: string, step: string): Promise<Record<string, unknown> | null> {
   const r = await f(url, { method: "GET", cache: "no-store" });
-  return r.ok ? ((await r.json()) as Record<string, unknown>) : null;
+  if (r.ok) return (await r.json()) as Record<string, unknown>;
+  console.error(metaFailure(step, r.status, await r.json().catch(() => null)));
+  return null;
 }
 
 /** Code → long-lived user token → the Page's token. A Page is used only if this person may post on it. */
 export async function pageFromCode(f: Fetch, m: MetaEnv, redirectUri: string, code: string): Promise<PageChoice> {
-  const short = await json(f, graph("oauth/access_token", { client_id: m.appId, client_secret: m.appSecret, redirect_uri: redirectUri, code }));
+  const short = await json(f, graph("oauth/access_token", { client_id: m.appId, client_secret: m.appSecret, redirect_uri: redirectUri, code }), "code_exchange");
   if (typeof short?.access_token !== "string") return { ok: false, reason: "meta_error" };
-  const long = await json(f, graph("oauth/access_token", { grant_type: "fb_exchange_token", client_id: m.appId, client_secret: m.appSecret, fb_exchange_token: short.access_token }));
+  const long = await json(f, graph("oauth/access_token", { grant_type: "fb_exchange_token", client_id: m.appId, client_secret: m.appSecret, fb_exchange_token: short.access_token }), "long_lived_token");
   if (typeof long?.access_token !== "string") return { ok: false, reason: "meta_error" };
-  const accounts = await json(f, graph("me/accounts", { fields: "id,name,access_token,tasks", limit: "100", access_token: long.access_token }));
+  const accounts = await json(f, graph("me/accounts", { fields: "id,name,access_token,tasks", limit: "100", access_token: long.access_token }), "page_list");
   if (!Array.isArray(accounts?.data)) return { ok: false, reason: "meta_error" };
   const pages = accounts.data as Account[];
   const page = m.pageId ? pages.find((p) => p.id === m.pageId) : pages.length === 1 ? pages[0] : undefined;
-  if (!page) return { ok: false, reason: pages.length && !m.pageId ? "many_pages" : "no_page" };
+  if (!page) {
+    console.error(`[facebook-connect] page_pick failed: pages=${pages.length} page_id_set=${!!m.pageId}`);
+    return { ok: false, reason: pages.length && !m.pageId ? "many_pages" : "no_page" };
+  }
   if (!page.access_token || !page.tasks?.includes("CREATE_CONTENT")) return { ok: false, reason: "no_permission" };
   return { ok: true, id: page.id, name: page.name, token: page.access_token };
 }
