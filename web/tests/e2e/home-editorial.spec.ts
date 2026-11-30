@@ -49,9 +49,10 @@ test("ED1: one banner — title, counters, «من نحن» and the offer strip i
   await expect(banner).toHaveAttribute("data-banner", "merged");
   const about = banner.locator("[data-home-section=about]"); // inside the banner, not a second band
   await expect(page.locator("[data-home-section=about]")).toHaveCount(1);
-  await expect(about.getByRole("heading", { level: 2 })).toHaveText("نحفظ الحكاية، لا المشهد فقط.");
-  await expect(page.locator("#about-title")).toHaveText("من نحن"); // the admin title stays visible
-  await expect(about.locator("[data-about-services] h3")).toHaveText(["تصوير فوتوغرافي", "تصوير فيديو"]);
+  await expect(about.getByRole("heading", { level: 2 })).toHaveText("من نحن"); // the admin title is the heading
+  // Removed at the owner's request (2026-11-30): the line «نحفظ الحكاية، لا المشهد فقط.» and the two services.
+  await expect(about).not.toContainText("نحفظ الحكاية");
+  await expect(page.locator("[data-about-services], #services-title")).toHaveCount(0);
   await expect(about).toContainText("طاقم نسائي منفصل");
 
   const y = async (sel: string) => (await page.locator(sel).first().boundingBox())!.y;
