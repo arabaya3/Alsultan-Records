@@ -362,7 +362,7 @@ async function Projects() {
   );
 }
 
-/** Hero with the fixed site hero photo (first of getSiteHeroPhotoIds), else the ink texture. */
+/** Hero with the fixed site hero photo (getPageHeroPhotoId), else the ink texture. */
 async function WorkHero({ searchParams }: { searchParams: PageProps<"/work">["searchParams"] }) {
   const sp = await searchParams;
   return <PageHero title="أعمالنا" lead={LEAD[parseWorkQuery(sp).tab]} />;
