@@ -8,7 +8,8 @@ Arabic-first (RTL) wedding, photography and video studio site. App: `web/` (Next
 
 - Customer media is sensitive. Never download it needlessly, copy production media into fixtures, or print storage URLs or credentials.
 - Originals are never public. Public images go only through `/p/<id>/<thumb|display>`, which checks publication on every request.
-- Do not change storage policies, widen anonymous access, disable MFA, or change or bypass consent withdrawal.
+- Do not change storage policies, widen anonymous access, or change or bypass consent withdrawal.
+- Staff MFA is off by the owner's decision (2026-11-30), via `app_settings.require_staff_mfa = false`. The MFA code and the owner's switch in settings stay, so it can be turned back on.
 - Preserve YouTube titles, video references, category assignments and media access rules.
 - Never fabricate media, prices, reviews or business information. No stock or generated images in place of real studio work.
 - Secrets stay out of Git and out of output.
