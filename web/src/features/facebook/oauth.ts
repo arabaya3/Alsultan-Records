@@ -4,7 +4,8 @@ import { GRAPH_VERSION, type Fetch } from "./graph";
  * Facebook Login for the Page link. Pure apart from the injected fetch; the tokens stay on the server and go only into
  * Vault through public.meta_connect. Off until META_APP_ID and META_APP_SECRET are set.
  */
-export const PERMISSIONS = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"];
+// business_management: without it, me/accounts leaves out Pages owned by a business portfolio (the studio's Page is).
+export const PERMISSIONS = ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "business_management"];
 
 export type MetaEnv = { appId: string; appSecret: string; pageId: string | null };
 
@@ -64,6 +65,15 @@ export async function pageFromCode(f: Fetch, m: MetaEnv, redirectUri: string, co
   if (!Array.isArray(accounts?.data)) return { ok: false, reason: "meta_error" };
   const pages = accounts.data as Account[];
   const page = m.pageId ? pages.find((p) => p.id === m.pageId) : pages.length === 1 ? pages[0] : undefined;
+  if (!page && m.pageId) {
+    // A Page held by a business portfolio can be missing from me/accounts. Ask for that exact Page instead: Meta gives
+    // its token only to someone who manages it, and posting still needs the granted pages_manage_posts, which Meta
+    // checks on every post (the Page node has no tasks field to check here).
+    const direct = await json(f, graph(m.pageId, { fields: "id,name,access_token", access_token: long.access_token }), "page_direct");
+    if (direct?.id === m.pageId && typeof direct.name === "string" && typeof direct.access_token === "string") {
+      return { ok: true, id: m.pageId, name: direct.name, token: direct.access_token };
+    }
+  }
   if (!page) {
     console.error(`[facebook-connect] page_pick failed: pages=${pages.length} page_id_set=${!!m.pageId}`);
     return { ok: false, reason: pages.length && !m.pageId ? "many_pages" : "no_page" };
