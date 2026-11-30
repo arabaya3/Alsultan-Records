@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorizeUrl, metaEnv, metaFailure, pageFromCode, PERMISSIONS, type MetaEnv } from "./oauth";
+import { authorizeUrl, keyShape, metaEnv, metaFailure, pageFromCode, PERMISSIONS, type MetaEnv } from "./oauth";
 
 const M: MetaEnv = { appId: "app", appSecret: "secret", pageId: null };
 const ok = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
@@ -17,6 +17,16 @@ describe("Facebook connect", () => {
     expect(metaEnv({})).toBeNull();
     expect(metaEnv({ META_APP_ID: "a" })).toBeNull();
     expect(metaEnv({ META_APP_ID: "a", META_APP_SECRET: "s" })).toEqual({ appId: "a", appSecret: "s", pageId: null });
+  });
+  it("stray spaces, newlines and quotes around pasted keys are dropped", () => {
+    expect(metaEnv({ META_APP_ID: " 123\n", META_APP_SECRET: '"abc"\n', META_PAGE_ID: " " })).toEqual({ appId: "123", appSecret: "abc", pageId: null });
+    expect(metaEnv({ META_APP_ID: "1", META_APP_SECRET: "  " })).toBeNull();
+  });
+  it("the key log shows the secret's shape, never its value", () => {
+    const s = "0123456789abcdef0123456789abcdef";
+    const line = keyShape({ appId: "1", appSecret: s, pageId: null });
+    expect(line).toBe("app_id=1 secret_length=32 secret_hex32=true");
+    expect(line).not.toContain(s);
   });
   it("the login link carries state and the permissions, never the secret", () => {
     const u = authorizeUrl(M, "https://x/cb", "st");
