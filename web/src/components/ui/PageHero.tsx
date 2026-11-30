@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHeroBackdrop } from "./PageHeroBackdrop";
 import type { ReactNode } from "react";
 import { photoUrl } from "@/features/public-content/gallery-model";
-import { getSiteHeroPhotoIds } from "@/features/public-content/gallery-queries";
+import { getPageHeroPhotoId } from "@/features/public-content/gallery-queries";
 
 export type Crumb = { label: string; href?: string };
 
@@ -14,7 +14,8 @@ export type Crumb = { label: string; href?: string };
  *   breadcrumb? — [{label, href?}] ; last item = current page (no href)
  *   photoId? — a REAL album photo id chosen in the CMS (e.g. business_settings.hero_cover_photo_id). Shown as a
  *              decorative backdrop (object-cover is allowed ONLY here) under a dark gradient for legibility.
- *              Omitted (undefined) → the first of getSiteHeroPhotoIds (the site hero photo, else the first album cover): the same fixed photo on every page (owner
+ *              Omitted (undefined) → getPageHeroPhotoId: the owner's «خلفية الصفحات» (0044), else the site hero photo, else the
+ *              first album cover; the same fixed photo on every page (owner
  *              request, 2026-11-30: no rotation of album covers on inner pages); pass
  *              null to force no photo (e.g. an album page, so another event's photo never sits behind its title).
  *              Without a photo the CSS ink texture is used. Never pass stock/generated images.
@@ -45,8 +46,7 @@ export async function PageHero({
   align?: "center" | "start";
   children?: ReactNode;
 }) {
-  // Only the first: the site hero photo, else the first published album cover (cached + tagged reads).
-  if (photoId === undefined) photoId = (await getSiteHeroPhotoIds())[0] ?? null;
+  if (photoId === undefined) photoId = await getPageHeroPhotoId(); // cached + tagged reads
   const center = align === "center";
   return (
     <div className={`relative isolate overflow-hidden hero-flow text-ivory ${photoId ? "bg-night-deep" : "ink-texture"}`}>

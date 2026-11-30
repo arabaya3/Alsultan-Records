@@ -232,6 +232,7 @@ type Home = {
   hero_stat_events: number | null;
   booking_message: string | null;
   hero_cover_photo_id: string | null;
+  page_hero_photo_id: string | null;
   hero_cover_source: "manual" | "latest_album" | null;
   hero_promo_source: "site" | "youtube" | null;
   hero_promo_video_id: string | null;
@@ -358,7 +359,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
   const [biz, photos] = await Promise.all([
     sb
       .from("business_settings")
-      .select("hero_title, hero_subtitle, hero_primary_label, hero_secondary_label, booking_message, hero_cover_photo_id, hero_cover_source, hero_promo_source, hero_promo_video_id, hero_stat_videos, hero_stat_photos, hero_stat_events")
+      .select("hero_title, hero_subtitle, hero_primary_label, hero_secondary_label, booking_message, hero_cover_photo_id, hero_cover_source, hero_promo_source, hero_promo_video_id, hero_stat_videos, hero_stat_photos, hero_stat_events, page_hero_photo_id")
       .eq("id", 1)
       .maybeSingle(),
     pickPhotos(sb),
@@ -423,6 +424,10 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
               </fieldset>
               <div className="sm:col-span-2">
                 <PhotoPicker name="hero_cover_photo_id" label="الصورة المختارة يدوياً (اختياري)" photos={photos} defaultValue={h.hero_cover_photo_id} />
+              </div>
+              <div className="sm:col-span-2" data-testid="page-hero-photo">
+                <PhotoPicker name="page_hero_photo_id" label="خلفية الصفحات (اختياري)" photos={photos} defaultValue={h.page_hero_photo_id} />
+                <p className="mt-2 text-xs text-on-cream-muted">تظهر ثابتة خلف عنوان كل الصفحات (أعمالنا، العروض، البكجات، من نحن…). لا تتغيّر بها الرئيسية ولا صفحات الألبومات. بدون اختيار تُستعمل صورة الواجهة.</p>
               </div>
               <details className="group rounded-xl border border-cream-line sm:col-span-2" data-testid="home-advanced">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
