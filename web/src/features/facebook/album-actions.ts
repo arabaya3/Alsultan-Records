@@ -93,8 +93,10 @@ export async function publishAlbumToFacebook(_p: ActionResult, fd: FormData): Pr
       },
     });
     refresh();
-    if (r.status === "published") return ok("نُشر الألبوم على فيسبوك كمنشور صور.", { url: r.url });
-    if (r.status !== "failed") return ok(`رُفعت ${r.sent} صورة، وبقي ${r.remaining}. اضغط «متابعة النشر» لإكمالها، ثم يُنشر المنشور مرة واحدة.`);
+    const total = post.photo_ids.length;
+    if (r.status === "published") return ok("نُشر الألبوم على فيسبوك كمنشور صور.", { url: r.url, remaining: 0, total });
+    // The page continues on its own while it stays open (FbAutoPublish); «متابعة النشر» resumes it after a close.
+    if (r.status !== "failed") return ok(`رُفعت ${total - r.remaining} من ${total} صورة…`, { remaining: r.remaining, total });
     return fail(r.error ?? "تعذّر النشر.");
   } finally {
     await sb.from("facebook_album_posts").update({ lease_until: null }).eq("id", id);
