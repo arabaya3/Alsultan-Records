@@ -1,11 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Alexandria, Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { siteUrl, SITE_NAME_AR } from "@/features/public-content/site";
 
 const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
   variable: "--font-alexandria",
+  display: "swap",
+});
+
+// Public display face (redesign v2, «الكادر»): headings on the public pages only; the admin keeps Alexandria.
+const amiri = Amiri({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-amiri-face",
   display: "swap",
 });
 
@@ -42,14 +50,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090d18",
+  themeColor: "#0a0e1a",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${alexandria.variable} ${plexArabic.variable} antialiased`}>
+    <html lang="ar" dir="rtl" suppressHydrationWarning className={`${alexandria.variable} ${amiri.variable} ${plexArabic.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );

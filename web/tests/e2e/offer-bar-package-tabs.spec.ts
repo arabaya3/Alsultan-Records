@@ -49,19 +49,19 @@ test.afterAll(async ({ browser }) => {
   await refreshPublicCache(browser); // later specs must not see the bar
 });
 
-test("offer bar: under the header on the public pages (the home page shows the carousel instead), names the first offer and its end date, links to it", async ({ page }) => {
-  await skipSiteIntro(page);
+test("redesign v2: no top offer bar on any page; the phone menu card names the first offer and links to it", async ({ page }) => {
   for (const path of ["/packages", "/work", "/about"]) {
     await page.goto(`${BASE}${path}`);
-    await expect(bar(page), path).toBeVisible();
-    // Directly after the site header, never inside it.
-    expect(await page.evaluate(() => document.querySelector("header.site-header-flow")?.nextElementSibling?.hasAttribute("data-offer-bar")), path).toBe(true);
+    await expect(bar(page), path).toHaveCount(0);
   }
-  const first = bar(page).locator(`[data-offer-bar-link="${A.slug}"]`);
-  await expect(first).toContainText(A.title);
-  await expect(first.locator("[data-offer-bar-ends]")).toContainText("ينتهي");
-  await expect(bar(page).locator("a[href='/offers']")).toHaveCount(0); // no «كل العروض» link in the bar (owner request); the header link lists them
-  await first.click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/work`);
+  await page.getByRole("button", { name: "فتح القائمة" }).click();
+  const card = page.getByRole("dialog", { name: "القائمة" }).locator("[data-menu-offer]");
+  await expect(card).toContainText("عرض لفترة محدودة");
+  await expect(card).toContainText(A.title);
+  await expect(card).toHaveAttribute("href", `/offers/${A.slug}`);
+  await card.click();
   await expect(page).toHaveURL(new RegExp(`/offers/${A.slug}$`));
   await expect(page.getByRole("heading", { level: 1 })).toContainText(A.title);
 });
