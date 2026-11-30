@@ -56,7 +56,7 @@ test.beforeAll(async ({ browser }) => {
   // Fixtures written with the secret key reach visitors after the next admin save (day-long cache, refreshed by tags).
   await refreshPublicCache(browser);
   await until("/offers", (h) => h.includes(F.today.slug) && h.includes(F.pinned.slug));
-  await until("/", (h) => h.includes("data-offer-carousel") && h.includes(F.pinned.slug)); // home: the strip under the hero
+  await until("/", (h) => h.includes("data-home-offer") && h.includes(F.pinned.slug)); // home: the featured offer row (redesign v2)
 });
 
 test.afterAll(async ({ browser }) => {
@@ -112,7 +112,8 @@ test("offer page: Arabic dates, items, terms, price only when shown, JSON-LD Off
   await expect(page.locator("[data-offer-price]")).toContainText("1,500 شيكل"); // ILS shows as «شيكل» (owner wording)
   const dates = (await page.locator("[data-offer-dates]").innerText()).trim();
   expect(dates).toMatch(/^من .+ حتى .+/);
-  expect(dates).toMatch(/[٠-٩]/); // Arabic-Indic digits
+  expect(dates).toMatch(/[0-9]/); // Latin digits (redesign v2)
+  expect(dates).not.toMatch(/[٠-٩]/);
   await expect(page.locator("[data-offer-items] li")).toHaveText(["تصوير فوتوغرافي كامل", "فيلم العرس"]);
   await expect(page.locator("[data-offer-terms]")).toContainText("لا يُجمع مع عروض أخرى.");
   const wa = await page.locator("main [data-whatsapp-cta]").last().getAttribute("href");
@@ -138,12 +139,12 @@ test("expired / future / draft / archived / unknown offers → HTTP 404", async 
   expect((await fetch(new URL(`/offers/${F.today.slug}`, BASE), { redirect: "manual" })).status).toBe(200);
 });
 
-test("home shows the active offers once, in the strip under the hero (pinned first), never the expired one", async ({ page }) => {
+test("home (redesign v2) shows the first active offer once (pinned first), never the expired one", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const strip = page.locator("[data-offer-carousel]");
-  await expect(strip).toBeVisible();
-  await expect(page.locator('[data-home-section="offers"]')).toHaveCount(0); // not repeated as a section
-  await expect(strip.locator("[data-offer-slide]")).toHaveAttribute("data-offer-slide", F.pinned.slug);
+  const row = page.locator("[data-home-offer]");
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveAttribute("href", `/offers/${F.pinned.slug}`);
   expect(await page.content()).not.toContain(`/offers/${F.expired.slug}`);
   // Sitemap lists active offers only.
   await until("/sitemap.xml", (sm) => sm.includes(`/offers/${F.today.slug}`));

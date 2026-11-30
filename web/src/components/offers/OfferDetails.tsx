@@ -29,7 +29,7 @@ function SectionCard({ s }: { s: DetailSection }) {
           {s.accent ? <GiftIcon /> : null}
           {s.number ? (
             <span aria-hidden="true" className="text-gold-text">
-              {s.number.toLocaleString("ar-PS")}.
+              {s.number.toString()}.
             </span>
           ) : null}
           <span className="min-w-0">{s.title}</span>

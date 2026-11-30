@@ -84,7 +84,7 @@ test.afterAll(async ({ browser }) => {
   if (offerId) await db.from("offers").delete().eq("id", offerId);
   await db.from("slug_redirects").delete().in("from_path", [`/offers/${OFR_OLD}`]);
   await refreshPublicCache(browser);
-  await until("/", (h) => !h.includes(NAV_LABEL) && !h.includes("إعلان اختبار CMS") && h.includes('id="steps-title"'));
+  await until("/", (h) => !h.includes(NAV_LABEL) && !h.includes("إعلان اختبار CMS")); // «كيف نشتغل» is not on the v2 home
   // /offers is cached separately: wait until it no longer lists the deleted test offer, otherwise its link
   // prefetch 404s and fails later console-error checks (public.spec) — the restore must cover every page it touched.
   await until("/offers", (h) => !h.includes(OFR_NEW) && !h.includes(OFR_OLD));

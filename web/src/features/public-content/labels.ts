@@ -24,7 +24,7 @@ export function formatDateAr(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat("ar-PS", {
+  return new Intl.DateTimeFormat("ar-PS-u-nu-latn", {
     year: "numeric",
     month: "long",
     timeZone: "Asia/Hebron",
@@ -44,11 +44,10 @@ const VIDEO_CATEGORY: Record<string, string> = {
 };
 export const videoCategoryLabel = (v: string) => VIDEO_CATEGORY[v] ?? VIDEO_CATEGORY.other;
 
-const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-/** Numbers the interface generates (counts, durations, page numbers) in Arabic-Indic digits — the one helper for
- *  that. Owner content, phone numbers, prices, links and ids are never passed through it. */
-export const arNum = (n: number) => String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
-/** "٩ د" under an hour; "١ س ١٥ د" / "٢ س" from an hour on (rounded to the nearest minute, min 1). */
+/** Numbers the interface generates (counts, durations, page numbers). Redesign v2: Latin digits (0–9) everywhere on
+ *  the public site, so this is the plain number; kept as the one helper for those values. */
+export const arNum = (n: number) => String(n);
+/** "9 د" under an hour; "1 س 15 د" / "2 س" from an hour on (rounded to the nearest minute, min 1). */
 export function durationLabel(seconds: number | null | undefined): string | null {
   if (!seconds || seconds <= 0) return null;
   const minutes = Math.max(1, Math.round(seconds / 60));

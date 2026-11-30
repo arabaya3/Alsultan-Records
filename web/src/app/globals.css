@@ -425,3 +425,25 @@ html[data-site-intro="on"] .site-intro {
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
+
+/* Frame corner marks (v2): 22px × 1px gold corners drawn by 8 background gradients on one element outside the image.
+   Only on the hero centre frame and the «من نحن» image. */
+.v2-marks {
+  position: absolute; pointer-events: none;
+  background:
+    linear-gradient(#c8a45c, #c8a45c) 0 0 / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 0 0 / 1px 22px no-repeat,
+    linear-gradient(#c8a45c, #c8a45c) 100% 0 / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 100% 0 / 1px 22px no-repeat,
+    linear-gradient(#c8a45c, #c8a45c) 0 100% / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 0 100% / 1px 22px no-repeat,
+    linear-gradient(#c8a45c, #c8a45c) 100% 100% / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 100% 100% / 1px 22px no-repeat;
+}
+/* Image hover inside a fixed frame (v2): scale 1.04 over 600ms. */
+.v2-zoom img { transition: transform 600ms cubic-bezier(.2,.7,.2,1); }
+.v2-zoom:hover img, .v2-zoom:focus-visible img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .v2-zoom:hover img, .v2-zoom:focus-visible img { transform: none; } }
+.v2-row { transition: background-color 240ms; }
+.v2-row:hover { background: #faf5ea; }
+.v2-hero-glow { background: radial-gradient(90% 46% at 50% 62%, rgb(196 128 66 / .22), rgb(10 14 26 / 0) 72%); }
+@media (min-width: 1024px) { .v2-hero-glow { background: radial-gradient(52% 62% at 26% 48%, rgb(196 128 66 / .24), rgb(10 14 26 / 0) 72%); } }
+.v2-works-glow { background: radial-gradient(40% 60% at 80% 30%, rgb(196 128 66 / .14), rgb(10 14 26 / 0) 70%); }
+.v2-noscroll { scrollbar-width: none; }
+.v2-noscroll::-webkit-scrollbar { display: none; }
