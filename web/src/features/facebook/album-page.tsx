@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { OWNER_ONLY, Forbidden, guard } from "@/features/admin/guard";
-import { ActionForm } from "@/features/admin/ActionForm";
+import { FbAutoPublish } from "./FbAutoPublish";
 import { Badge, Card, LoadError, Notice, PageHeader } from "@/features/admin/ui";
 import { isUuid } from "@/features/admin/result";
 import type { IdParams } from "@/features/admin/query";
@@ -82,7 +82,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
         ) : started ? (
           <Notice>
             <span data-testid="fb-album-partial">
-              رُفعت {Object.keys(post!.done).length} من {post!.photo_ids.length} صورة. اضغط «متابعة النشر» لإكمال الباقي، ثم يُنشر المنشور مرة واحدة.
+              رُفعت {Object.keys(post!.done).length} من {post!.photo_ids.length} صورة. اضغط «متابعة النشر» ليكمل الباقي تلقائياً، ثم يُنشر المنشور مرة واحدة.
             </span>
           </Notice>
         ) : null}
@@ -92,15 +92,13 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
             {!photos.length ? (
               <p className="text-sm">لا توجد صور جاهزة في هذا الألبوم.</p>
             ) : (
-              <ActionForm
+              <FbAutoPublish
                 action={publishAlbumToFacebook}
                 submitLabel={started ? "متابعة النشر" : "نشر على فيسبوك"}
-                kind="primary"
-                testId="fb-album-submit"
                 disabled={!connected || !!a.archived_at || !!a.deleted_at}
                 confirm={{
                   title: started ? "متابعة النشر على فيسبوك؟" : "نشر هذا الألبوم على فيسبوك؟",
-                  body: `سيُنشر منشور «${a.title}» على صفحة «${conn?.page_name ?? ""}» بالصور المحددة فقط (حتى ${MAX_PHOTOS} صورة). يظهر للعامة على فيسبوك فوراً، ولا يُنشر الألبوم نفسه مرتين. تأكد أن الصور مسموح نشرها.`,
+                  body: `سيُنشر منشور «${a.title}» على صفحة «${conn?.page_name ?? ""}» بالصور المحددة فقط (حتى ${MAX_PHOTOS} صورة). تُرفع الصور تلقائياً على دفعات، فاترك الصفحة مفتوحة حتى ينتهي. يظهر للعامة على فيسبوك فوراً، ولا يُنشر الألبوم نفسه مرتين. تأكد أن الصور مسموح نشرها.`,
                   confirmLabel: started ? "متابعة" : "نشر",
                 }}
               >
@@ -129,7 +127,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
                     );
                   })}
                 </ul>
-              </ActionForm>
+              </FbAutoPublish>
             )}
           </Card>
         )}
