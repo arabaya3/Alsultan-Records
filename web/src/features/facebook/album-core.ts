@@ -11,8 +11,8 @@ import { GraphError } from "./graph";
  * Every step is saved before the next request, so a retry never re-sends a recorded photo and never posts twice. The run
  * stops before the platform time limit and the owner presses «متابعة».
  */
-/** A multi-photo post keeps a modest set. */
-export const MAX_PHOTOS = 30;
+/** Photos per post (owner 2026-11-30; the table allows the same 500, migration 0043). */
+export const MAX_PHOTOS = 500;
 
 /**
  * The post's text: the album's own title and its description. No site link for now (owner 2026-11-30). A real Page
