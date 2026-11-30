@@ -8,13 +8,14 @@ import { isUuid } from "@/features/admin/result";
 import type { IdParams } from "@/features/admin/query";
 import { signedMap } from "@/features/albums-admin/pages";
 import { publishAlbumToFacebook } from "./album-actions";
+import { MAX_PHOTOS } from "./album-core";
 
 type Photo = { id: string; variants: { thumb?: string } | null; storage_provider: string | null; is_published: boolean; alt_text: string | null };
 type Post = { status: string; page_name: string; photo_ids: string[]; done: Record<string, string>; fb_album_id: string | null; fb_album_url: string | null; last_error: string | null };
 
 /**
  * «نشر على فيسبوك» for one album: shows the connected Page's name and the photos that will go up BEFORE anything is
- * sent, then creates a real Facebook album (never a multi-photo post). Separate from «نشر الألبوم» on the site.
+ * sent, then posts them as ONE multi-photo Page post (Meta no longer lets apps create Page albums; owner 2026-11-30). Separate from «نشر الألبوم» on the site.
  */
 export async function AlbumFacebookPage({ params }: { params: IdParams }) {
   // Owner only, like the action: a public post on the studio's Page is the owner's decision.
@@ -40,13 +41,13 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
   const started = !!post && (!!post.fb_album_id || Object.keys(post.done ?? {}).length > 0);
   // Before anything is on Facebook the owner picks the photos; after that the run continues the same selection.
   const selectable = !started;
-  const preselected = new Set(post?.photo_ids?.length ? post.photo_ids : photos.filter((p) => p.is_published).map((p) => p.id));
+  const preselected = new Set(post?.photo_ids?.length ? post.photo_ids : photos.filter((p) => p.is_published).slice(0, MAX_PHOTOS).map((p) => p.id));
   const shown = started ? photos.filter((p) => post!.photo_ids.includes(p.id)) : photos;
   const back = { href: `/admin/albums/${a.id}`, label: a.title };
 
   return (
     <>
-      <PageHeader title="نشر على فيسبوك" back={back} lead="ينشئ ألبوم صور حقيقي على صفحة الاستوديو، منفصل عن نشر الألبوم على الموقع. لا إعلانات ولا ترويج مدفوع." />
+      <PageHeader title="نشر على فيسبوك" back={back} lead={`ينشر الصور المختارة (حتى ${MAX_PHOTOS} صورة) في منشور واحد على صفحة الاستوديو، بعنوان الألبوم ووصفه ورابطه على الموقع إن كان منشوراً. منفصل عن نشر الألبوم على الموقع. لا إعلانات ولا ترويج مدفوع.`} />
       <div className="space-y-4">
         <Card title="الصفحة">
           <div data-testid="fb-album-page" data-status={conn?.status ?? "none"} className="text-sm">
@@ -68,7 +69,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
               هذا الألبوم منشور على فيسبوك ({Object.keys(post.done).length} صورة على صفحة {post.page_name}).{" "}
               {post.fb_album_url ? (
                 <a href={post.fb_album_url} target="_blank" rel="noopener noreferrer" className="font-medium underline" data-testid="fb-album-link">
-                  فتح الألبوم على فيسبوك
+                  فتح المنشور على فيسبوك
                 </a>
               ) : null}{" "}
               لا يُنشر مرتين.
@@ -81,7 +82,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
         ) : started ? (
           <Notice>
             <span data-testid="fb-album-partial">
-              أُرسلت {Object.keys(post!.done).length} من {post!.photo_ids.length} صورة إلى نفس الألبوم. اضغط «متابعة النشر» لإكمال الباقي.
+              رُفعت {Object.keys(post!.done).length} من {post!.photo_ids.length} صورة. اضغط «متابعة النشر» لإكمال الباقي، ثم يُنشر المنشور مرة واحدة.
             </span>
           </Notice>
         ) : null}
@@ -99,7 +100,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
                 disabled={!connected || !!a.archived_at || !!a.deleted_at}
                 confirm={{
                   title: started ? "متابعة النشر على فيسبوك؟" : "نشر هذا الألبوم على فيسبوك؟",
-                  body: `سيُنشأ ألبوم «${a.title}» على صفحة «${conn?.page_name ?? ""}» بالصور المحددة فقط. يظهر للعامة على فيسبوك فوراً، ولا يُنشر الألبوم نفسه مرتين. تأكد أن الصور مسموح نشرها.`,
+                  body: `سيُنشر منشور «${a.title}» على صفحة «${conn?.page_name ?? ""}» بالصور المحددة فقط (حتى ${MAX_PHOTOS} صورة). يظهر للعامة على فيسبوك فوراً، ولا يُنشر الألبوم نفسه مرتين. تأكد أن الصور مسموح نشرها.`,
                   confirmLabel: started ? "متابعة" : "نشر",
                 }}
               >
