@@ -34,10 +34,12 @@ async function essentials(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("وراء كل مناسبة حكاية");
   // Booking is via WhatsApp (approved scope); with no number configured the shared fallback is «تواصل معنا» → /contact.
   await expect(page.locator("main a[href^='https://wa.me/'], main a[href='/contact']").first()).toBeVisible();
-  // The two services: inside «من نحن» when it is shown (owner design 2026-11-29), else their own section.
-  const services = page.locator("[data-about-services], section[aria-labelledby='services-title'] ul").first();
-  await expect(services).toBeVisible();
-  expect(await services.locator(":scope > li").count()).toBe(2);
+  // The two services: not on the home while «من نحن» is shown (owner 2026-11-30), else their own section.
+  if (!(await page.locator("[data-home-section=about]").count())) {
+    const services = page.locator("section[aria-labelledby='services-title'] ul").first();
+    await expect(services).toBeVisible();
+    expect(await services.locator(":scope > li").count()).toBe(2);
+  }
   await expect(page.locator("main a[href^='/services']")).toHaveCount(0); // the services pages were removed
   // A way to reach the studio: the footer shows WhatsApp/phone when they are set (it falls back to /contact
   // only when they are not), and the header menu always links /contact.

@@ -180,8 +180,10 @@ test("HP1: the design's configuration gives the five sections, in order, with th
   await expect(about).toContainText("طاقم نسائي منفصل");
   await expect(about).toContainText("طاقم شباب مختص");
 
-  await expect(about.getByRole("heading", { level: 2 })).toHaveText("نحفظ الحكاية، لا المشهد فقط.");
-  await expect(about.locator("[data-about-services] h3")).toHaveText(["تصوير فوتوغرافي", "تصوير فيديو"]);
+  await expect(about.getByRole("heading", { level: 2 })).toHaveText("من نحن");
+  // Removed at the owner's request (2026-11-30): the line «نحفظ الحكاية، لا المشهد فقط.» and the two services.
+  await expect(about).not.toContainText("نحفظ الحكاية");
+  await expect(about.locator("[data-about-services]")).toHaveCount(0);
   await expect(about.locator("[data-about-work]")).toHaveAttribute("href", "/work");
   await expect(page.locator("#services-title")).toHaveCount(0); // not repeated as its own section
   await expect(page.locator("#work-title")).toHaveText("من أعمالنا");
@@ -215,12 +217,6 @@ test("HP2: desktop layout — photo on the left with the text beside it, service
   expect(title.x).toBeGreaterThan(photo.x + photo.width * 0.76); // clear of the slanted edge
   expect(title.y).toBeGreaterThan(photo.y);
   expect(title.y + title.height).toBeLessThan(photo.y + photo.height);
-
-  const cols = await page.locator("[data-about-services] li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width })));
-  expect(cols).toHaveLength(2);
-  expect(cols[0].y).toBe(cols[1].y);
-  expect(Math.abs(cols[0].w - cols[1].w)).toBeLessThanOrEqual(1);
-  expect(cols[0].x).toBeGreaterThan(cols[1].x); // RTL: photography first, on the right
 
   const works = await page.locator("[data-home-work]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })));
   expect(works).toHaveLength(2);
@@ -325,9 +321,6 @@ test("HP6: 390px — hero stacked (photo, then text), text legible, touch target
     expect(t.h, t.t).toBeGreaterThanOrEqual(44);
     expect(t.w, t.t).toBeGreaterThanOrEqual(44);
   }
-  // The two services stay side by side under «من نحن» on a phone, as in the design.
-  const ys = await page.locator("[data-about-services] li").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().y));
-  expect(ys[1]).toBe(ys[0]);
 });
 
 test("HP7: axe clean at 390 and 1440; one h1; headings in order", async ({ page }) => {
@@ -338,7 +331,7 @@ test("HP7: axe clean at 390 and 1440; one h1; headings in order", async ({ page 
   }
   await expect(page.locator("h1")).toHaveCount(1);
   const levels = await page.locator("main :is(h1,h2,h3)").evaluateAll((els) => els.map((e) => Number(e.tagName[1])));
-  expect(levels).toEqual([1, 2, 3, 3, 2, 2]); // «من نحن» (with its two services), works, contact
+  expect(levels).toEqual([1, 2, 2, 2]); // «من نحن» (no services under it since 2026-11-30), works, contact
 });
 
 // Owner change (2026-11): the hero photo is now an album slideshow (soft cross-fade, no label on it); the rest
@@ -586,6 +579,6 @@ test("HA5: a visitor never sees the disabled values, and the page is still the d
   expect(await homeOrder(page)).toEqual(["hero", ...SHOWN]);
   await expect(page.locator("main")).not.toContainText("عنوان محفوظ");
   await expect(page.locator("main")).not.toContainText("زر قديم محفوظ");
-  await expect(page.locator("[data-about-services] li")).toHaveCount(2);
+  await expect(page.locator("[data-home-section=about] [data-about-work]")).toBeVisible();
   await expect(page.locator("#contact-title")).toHaveText("تواصل معنا");
 });

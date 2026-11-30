@@ -271,32 +271,19 @@ export function PosterAboutBand({ about }: { about: BannerAbout }) {
   );
 }
 
-/** «من نحن» inside the banner: the owner's line, the intro, both services and «شاهد أعمالنا». */
+/** «من نحن» inside the banner: its title, the intro, the teams and «شاهد أعمالنا». */
 function BannerAbout({ title, intro, workHref }: BannerAbout) {
   return (
     <section aria-labelledby="about-title" data-home-section="about" data-tone="navy" className="mt-8 w-full border-t border-gold/40 pt-7">
-      {/* The admin title stays visible (small gold label), so the setting keeps working. */}
-      <p className="flex items-center gap-3 text-base font-semibold text-gold">
+      {/* The admin title is the section's heading (gold label), so the setting keeps working. The owner's line
+          «نحفظ الحكاية، لا المشهد فقط.» and the two services were removed at the owner's request (2026-11-30). */}
+      <h2 className="flex items-center gap-3 text-base font-semibold text-gold">
         <span id="about-title">{title}</span>
         <span aria-hidden="true" className="h-0.5 w-10 bg-gold" />
-      </p>
-      <h2 className="mt-2 text-[clamp(1.5rem,1.15rem+1.4vw,2.25rem)] leading-snug font-bold tracking-tight text-ivory">
-        {HOME_POSTER.about.headline}
       </h2>
       <p data-section-intro className="mt-3 max-w-xl text-base break-words whitespace-pre-line text-ivory/85 sm:text-lg">
         {intro ?? HOME_POSTER.about.body}
       </p>
-      <ul data-about-services className="mt-6 grid max-w-xl grid-cols-2">
-        {HOME_POSTER.services.items.map((x, i) => (
-          <li key={x.title} className={`min-w-0 ${i ? "border-s border-gold/40 ps-4 sm:ps-6" : "pe-4 sm:pe-6"}`}>
-            <h3 className="flex items-center gap-2 text-lg font-bold text-ivory">
-              <span aria-hidden="true" className="text-gold [&_svg]:h-5 [&_svg]:w-6">{i ? <VideoIcon /> : <CameraIcon />}</span>
-              {x.title}
-            </h3>
-            <p className="mt-1 text-base text-ivory/80">{x.body}</p>
-          </li>
-        ))}
-      </ul>
       <ul data-about-team aria-label="فريقنا" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-ivory/85">
         {HOME_POSTER.about.team.map((t, i) => (
           <li key={t} className="flex items-center gap-3">
