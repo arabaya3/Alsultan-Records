@@ -42,6 +42,8 @@ test.afterAll(async () => {
 test("A1: owner creates an admin account with a password; it can sign in with it", async ({ browser }) => {
   await deleteByEmail(NEW.email);
   const page = await newLoggedIn(browser, "owner", "/admin/users");
+  // The form lives in the «إضافة مستخدم» dialog.
+  await page.getByTestId("add-user-open").click();
   const form = page.getByTestId("create-account-form");
   await form.locator('input[name="full_name"]').fill(NEW.name);
   await form.locator('input[name="email"]').fill(NEW.email);
@@ -101,9 +103,9 @@ test("A4: owner sets another account's password (audited); admin cannot", async 
   const victim = await newLoggedIn(browser, "admin", "/admin/overview");
   await expect(victim).toHaveURL(/\/admin\/overview/);
   const page = await newLoggedIn(browser, "owner", "/admin/users");
-  const row = page.locator("tr", { hasText: "[DEV] Admin" });
-  await row.getByTestId("set-password").locator("summary").click();
-  const box = row.getByTestId("set-password");
+  const row = page.getByTestId("user-row").filter({ hasText: "[DEV] Admin" });
+  await row.getByTestId("user-actions-open").click();
+  const box = page.locator("dialog[open]").getByTestId("set-password");
   await box.locator('input[name="password"]').fill(NEW_PW);
   await box.locator('input[name="confirm"]').fill(NEW_PW + "x");
   await box.getByRole("button", { name: "حفظ كلمة السر" }).click();
