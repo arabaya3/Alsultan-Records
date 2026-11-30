@@ -42,6 +42,16 @@ describe("Facebook connect", () => {
     expect(await pageFromCode(meta([page("1"), page("2")]), { ...M, pageId: "2" }, "r", "c")).toMatchObject({ ok: true, id: "2" });
     expect(await pageFromCode(meta([page("1")]), { ...M, pageId: "9" }, "r", "c")).toEqual({ ok: false, reason: "no_page" });
   });
+  it("a business Page missing from the list is asked for by META_PAGE_ID, and needs its Page token", async () => {
+    const withDirect = (p: unknown) => async (url: string) => {
+      if (url.includes("oauth/access_token")) return ok({ access_token: "user-token" });
+      if (url.includes("me/accounts")) return ok({ data: [] });
+      return url.includes("/77?") ? ok(p) : new Response("{}", { status: 404 });
+    };
+    expect(await pageFromCode(withDirect(page("77")), { ...M, pageId: "77" }, "r", "c")).toEqual({ ok: true, id: "77", name: "p77", token: "token-77" });
+    expect(await pageFromCode(withDirect({ id: "77", name: "x" }), { ...M, pageId: "77" }, "r", "c")).toEqual({ ok: false, reason: "no_page" });
+    expect(await pageFromCode(withDirect(page("77")), { ...M, pageId: "88" }, "r", "c")).toEqual({ ok: false, reason: "no_page" });
+  });
   it("no posting rights, no page, or a Meta error never connect", async () => {
     expect(await pageFromCode(meta([page("1", ["ANALYZE"])]), M, "r", "c")).toEqual({ ok: false, reason: "no_permission" });
     expect(await pageFromCode(meta([]), M, "r", "c")).toEqual({ ok: false, reason: "no_page" });
