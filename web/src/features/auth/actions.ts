@@ -30,7 +30,7 @@ async function landing(next: string): Promise<string> {
   const { data: profile } = await supabase.from("profiles").select("role, disabled").eq("id", uid).maybeSingle();
   if (!profile || profile.disabled) {
     await supabase.auth.signOut();
-    return "/login?error=disabled";
+    return profile ? "/login?error=disabled" : "/login?error=no_profile";
   }
   const staff = STAFF.has(profile.role);
   if (staff) {
