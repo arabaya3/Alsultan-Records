@@ -30,6 +30,10 @@ export async function GET(req: Request): Promise<Response> {
   }
   if (!page.ok) return done(page.reason);
   const { error } = await (createAdminClient() as unknown as SupabaseClient).rpc("meta_connect", { p_page_id: page.id, p_page_name: page.name, p_token: page.token });
-  if (error) console.error(`[facebook-connect] save failed: code=${error.code ?? "-"}`);
+  if (error) {
+    // The database's own words (never the token: it is cut out wherever it could appear).
+    const say = (v: unknown) => (typeof v === "string" && v ? v.split(page.token).join("[token]").slice(0, 300) : "-");
+    console.error(`[facebook-connect] save failed: code=${say(error.code)} message=${say(error.message)} details=${say(error.details)} hint=${say(error.hint)}`);
+  }
   return done(error ? "save" : "connected");
 }
