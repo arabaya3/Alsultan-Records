@@ -2,7 +2,7 @@ import { WhatsAppCta } from "@/components/ui/WhatsAppCta";
 import { ButtonLink } from "@/components/ui/Button";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { Section } from "@/components/ui/Layout";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageHead } from "@/components/ui/PageHead";
 import { pageMetadata } from "@/features/public-content/seo";
 
 export const metadata = pageMetadata({
@@ -49,7 +49,7 @@ export default function FaqPage() {
           })),
         }}
       />
-      <PageHero title="أسئلة شائعة" />
+      <PageHead title="أسئلة شائعة" />
       <Section>
         <div className="mx-auto max-w-3xl divide-y divide-hairline border-y border-hairline">
           {FAQ.map((f) => (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { photoUrl, type PhotoAlbum } from "@/features/public-content/gallery-model";
-import { arNum, formatDateAr } from "@/features/public-content/labels";
+import { arNum } from "@/features/public-content/labels";
+import { stripEmoji } from "@/lib/strip-emoji";
 import { bidiDir } from "@/lib/bidi";
 
 export { arNum };
@@ -12,13 +13,14 @@ export const photoCountLabel = (n: number) => (n === 1 ? "صورة واحدة" :
 export const coverColumn = (cols: number) => `calc((min(100vw, 1440px) - 7rem - ${(cols - 1) * 24}px) / ${cols})`;
 const COVER_SIZES = `(max-width: 767px) 50vw, (max-width: 1023px) 33vw, ${coverColumn(4)}`;
 
-/** Album tile: whole cover (contain, never cropped or stretched, no hover zoom) in a reserved 2:3 portrait frame,
- *  via the gated /p route (display variant: fit-inside, watermarked, never the original), then title, date, photo count. */
-export function AlbumCard({ album, priority = false, sizes = COVER_SIZES }: { album: PhotoAlbum; priority?: boolean; sizes?: string }) {
-  const meta = [formatDateAr(album.event_date ?? album.published_at?.slice(0, 10) ?? album.created_at?.slice(0, 10) ?? null), photoCountLabel(album.photoCount)].filter(Boolean).join(" · ");
+/** Album frame (redesign v2): the whole cover in a reserved 2:3 frame (Night 2 behind; object-contain, never cropped)
+ *  revealed with the shutter wipe and scaled 1.04 on hover; then the title (16/500, emoji stripped) and the photo count.
+ *  Through the gated /p route (display/thumb variants, never the original). */
+export function AlbumCard({ album, priority = false, sizes = COVER_SIZES, delay = 0 }: { album: PhotoAlbum; priority?: boolean; sizes?: string; delay?: number }) {
+  const title = stripEmoji(album.title);
   return (
-    <Link href={`/work/albums/${album.slug}`} data-album-card={album.slug} className="group flex h-full flex-col rounded-2xl">
-      <span className="relative block aspect-[2/3] overflow-hidden rounded-2xl border border-hairline-gold bg-night-deep transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-gold group-hover:shadow-[0_10px_30px_-14px_rgb(233_185_73/0.5)] motion-reduce:group-hover:translate-y-0">
+    <Link href={`/work/albums/${album.slug}`} data-album-card={album.slug} className="v2-zoom flex h-full flex-col gap-3 text-ivory no-underline hover:text-ivory">
+      <span data-reveal="wipe" data-delay={String(delay)} className="relative block aspect-[2/3] overflow-hidden bg-night-2">
         {album.coverId ? (
           // Gated, short-lived same-origin bytes: plain <img> (no optimizer cache in the withdrawal path).
           // eslint-disable-next-line @next/next/no-img-element
@@ -33,10 +35,12 @@ export function AlbumCard({ album, priority = false, sizes = COVER_SIZES }: { al
           />
         ) : null}
       </span>
-      <span className="mt-3 line-clamp-2 font-display text-lg font-semibold leading-snug break-words text-ivory transition-colors group-hover:text-gold">
-        <bdi dir={bidiDir(album.title)}>{album.title}</bdi>
+      <span>
+        <span className="block text-base leading-normal font-medium break-words">
+          <bdi dir={bidiDir(title)}>{title}</bdi>
+        </span>
+        <span className="block text-sm text-ivory-muted">{photoCountLabel(album.photoCount)}</span>
       </span>
-      {meta ? <span className="mt-auto pt-1 text-sm text-ivory-muted">{meta}</span> : null}
     </Link>
   );
 }

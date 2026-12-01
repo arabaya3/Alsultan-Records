@@ -27,7 +27,7 @@ function Thumb({ p, index, onOpen }: { p: AlbumGalleryPhoto; index: number; onOp
       aria-haspopup="dialog"
       aria-label={`عرض الصورة ${index + 1}${p.alt ? `: ${p.alt}` : ""}`}
       data-album-photo={p.id}
-      className="group relative block w-full overflow-hidden rounded-lg border border-hairline-gold bg-night-deep transition-[border-color,box-shadow] duration-300 hover:border-gold hover:shadow-[0_10px_30px_-14px_rgb(233_185_73/0.5)]"
+      className="group relative block w-full overflow-hidden bg-night-2 [&_img]:transition-[opacity,transform] [&_img]:duration-[600ms] hover:[&_img]:scale-[1.03] motion-reduce:hover:[&_img]:scale-100"
       style={{ aspectRatio: ratio }}
     >
       {state === "error" ? (
@@ -53,21 +53,12 @@ function Thumb({ p, index, onOpen }: { p: AlbumGalleryPhoto; index: number; onOp
         />
       )}
       {state === "loading" ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-surface" /> : null}
-      {/* Expand hint (decorative) */}
-      <span
-        aria-hidden="true"
-        className="absolute end-2 top-2 grid size-8 place-items-center rounded-sm bg-black/55 text-ivory opacity-80 transition-opacity group-hover:opacity-100"
-      >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
-        </svg>
-      </span>
     </button>
   );
 }
 
-const actionCls =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border px-5 text-base font-medium transition-colors";
+/* v2: the album actions are gold text links («عرض الشرائح», «مشاركة»). */
+const actionCls = "inline-flex min-h-11 items-center gap-2 border-0 bg-transparent p-0 text-base font-medium no-underline transition-colors";
 
 function ShareButton({ title }: { title: string }) {
   const [msg, setMsg] = useState<string | null>(null);
@@ -88,7 +79,7 @@ function ShareButton({ title }: { title: string }) {
   }
   return (
     <>
-      <button type="button" onClick={share} data-album-share className={`${actionCls} border-ivory/40 text-ivory hover:border-gold hover:text-gold`}>
+      <button type="button" onClick={share} data-album-share className={`${actionCls} text-gold hover:text-gold-press`}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
           <circle cx="18" cy="5" r="3" />
           <circle cx="6" cy="12" r="3" />
@@ -130,12 +121,9 @@ export function AlbumActions({ backHref, title, canSlideshow, onSlideshow, class
           aria-haspopup="dialog"
           data-album-slideshow
           onClick={() => (onSlideshow ? onSlideshow() : window.dispatchEvent(new Event(SLIDESHOW_EVENT)))}
-          className={`${actionCls} border-gold/70 text-gold hover:bg-gold hover:text-ink`}
+          className={`${actionCls} text-gold hover:text-gold-press`}
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-            <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" />
-          </svg>
-          عرض الشرائح
+                    عرض الشرائح
         </button>
       ) : null}
       <ShareButton title={title} />
@@ -194,9 +182,9 @@ export function AlbumGallery({
     <>
       {actions ? <AlbumActions backHref={backHref} title={albumTitle} canSlideshow={photos.length > 1} onSlideshow={startSlideshow} className="mb-8" /> : null}
 
-      <ul data-photo-grid className="columns-2 gap-2 sm:columns-3 sm:gap-4 lg:columns-4">
+      <ul data-photo-grid className="m-0 list-none columns-2 gap-3.5 p-0 sm:columns-3 lg:columns-4 lg:gap-4">
         {photos.map((p, i) => (
-          <li key={p.id} className="mb-2 break-inside-avoid sm:mb-4">
+          <li key={p.id} className="mb-3.5 break-inside-avoid lg:mb-4">
             <Thumb
               p={p}
               index={i}

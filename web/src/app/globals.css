@@ -407,6 +407,7 @@ html[data-site-intro="on"] .site-intro {
 .v2-header__cta { transition: opacity 240ms, background-color 160ms, color 160ms; }
 .v2-header[data-home="1"]:not([data-scrolled="1"]) .v2-header__cta { opacity: 0; pointer-events: none; visibility: hidden; }
 
+@layer components {
 /* Primary button (gold fill). */
 .v2-btn { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding-inline: 30px; border-radius: 2px;
   background: #c8a45c; color: #0a0e1a; font-size: 17px; font-weight: 600; text-decoration: none;
@@ -414,6 +415,7 @@ html[data-site-intro="on"] .site-intro {
 .v2-btn:hover { background: #ddbe7e; color: #0a0e1a; }
 .v2-btn:active { transform: scale(.98); }
 @media (max-width: 767.98px) { .v2-btn { height: 52px; font-size: 16px; } }
+}
 
 /* Warm glow (no shadows anywhere). */
 .v2-glow-footer { background: radial-gradient(46% 80% at 50% 0%, rgb(196 128 66 / .16), rgb(10 14 26 / 0) 70%); }
@@ -447,3 +449,5 @@ html[data-site-intro="on"] .site-intro {
 .v2-works-glow { background: radial-gradient(40% 60% at 80% 30%, rgb(196 128 66 / .14), rgb(10 14 26 / 0) 70%); }
 .v2-noscroll { scrollbar-width: none; }
 .v2-noscroll::-webkit-scrollbar { display: none; }
+/* Offer page on phones: the sticky WhatsApp bar never covers the end of the footer. */
+@media (max-width: 1023.98px) { body:has(article[data-offer]) [data-site-footer] { padding-bottom: 96px; } }

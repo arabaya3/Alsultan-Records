@@ -54,9 +54,10 @@ export function PackageTabs({ tabs }: { tabs: PackageTab[] }) {
 
   return (
     <>
-      <div className="sticky top-0 z-20 bg-ivory-band/95 backdrop-blur">
-        <div className="mx-auto w-full max-w-[76rem] px-[var(--gutter)]">
-          <div role="tablist" aria-label="أنواع البكجات" data-package-tabs className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pt-5 pb-2 [scrollbar-width:none] md:pt-8">
+      {/* v2: underline tabs with counts, in the dark page head (above the stone content). */}
+      <div className="bg-night text-ivory">
+        <div className="mx-auto w-full max-w-[1280px] px-5 lg:px-10">
+          <div role="tablist" aria-label="أنواع البكجات" data-package-tabs className="v2-noscroll flex gap-6 overflow-x-auto whitespace-nowrap lg:gap-10">
             {tabs.map((t, i) => {
               const on = i === active;
               return (
@@ -74,14 +75,13 @@ export function PackageTabs({ tabs }: { tabs: PackageTab[] }) {
                   data-package-tab={t.label}
                   onClick={() => select(i, false)}
                   onKeyDown={onKey}
-                  className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-cream ${
-                    on ? "border-gold bg-gold text-ink shadow-[0_6px_16px_-10px_rgb(160_115_20/0.8)]" : "border-cream-line bg-white/80 text-on-cream hover:border-gold"
-                  }`}
+                  className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 pb-4 text-base font-medium whitespace-nowrap transition-colors lg:text-lg ${on ? "text-ivory" : "text-ivory-muted hover:text-ivory"}`}
                 >
                   {t.label}
-                  <span aria-hidden="true" className={on ? "text-ink/70" : "text-on-cream-muted"}>
-                    {t.count.toString()}
+                  <span aria-hidden="true" className="text-sm text-ivory-muted">
+                    {t.count}
                   </span>
+                  <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-0.5 origin-right bg-gold transition-transform duration-[240ms] ${on ? "scale-x-100" : "scale-x-0"}`} />
                 </button>
               );
             })}

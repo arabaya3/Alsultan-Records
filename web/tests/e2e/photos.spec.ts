@@ -109,11 +109,11 @@ test.describe("with a temporary published album", () => {
   test("photos tab: album card with whole cover (display variant, contain, 2:3), date, count; tab state in URL", async ({ page }) => {
     await gotoAlbumList(page);
     await expect(page.locator("[data-work-tab='photos']")).toHaveAttribute("aria-current", "page");
-    // Owner order: photo albums first, then videos (then promos when there are any).
-    expect((await page.locator("[data-work-tab]").evaluateAll((els) => els.map((e) => e.getAttribute("data-work-tab")))).slice(0, 2)).toEqual(["photos", "videos"]);
+    // Redesign v2 order: videos, then photo albums (then promos when there are any).
+    expect((await page.locator("[data-work-tab]").evaluateAll((els) => els.map((e) => e.getAttribute("data-work-tab")))).slice(0, 2)).toEqual(["videos", "photos"]);
     const card = page.locator(`[data-album-card='${ALBUM.slug}']`);
     await expect(card).toContainText(ALBUM.title);
-    await expect(card).toContainText("٣ صور");
+    await expect(card).toContainText("3 صور"); // Latin digits (v2)
     await expect(card.locator("img")).toHaveAttribute("src", `/p/${PHOTOS[1].id}/display`);
     await expect(card.locator("img")).toHaveCSS("object-fit", "contain");
     await expect.poll(() => card.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);

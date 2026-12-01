@@ -3,11 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { PlayBadge } from "@/components/ui/Button";
-import { isYouTubeId, youTubeThumbUrl } from "@/lib/youtube";
-import { ArrowStartIcon, iconLinkCls } from "@/components/ui/IconLink";
+import { isYouTubeId } from "@/lib/youtube";
 import { YouTubeDialog, type DialogVideo } from "./YouTubeDialog";
 import { bidiDir } from "@/lib/bidi";
+import { stripEmoji } from "@/lib/strip-emoji";
 
 export type CardVideo = DialogVideo & {
   /** e.g. "٩ د" */
@@ -18,17 +17,16 @@ export type CardVideo = DialogVideo & {
 };
 
 /**
- * Work card (black cinematic): reserved 16:9 frame with a gold hairline, centred play badge, the ORIGINAL
- * title (clamped to 3 lines; the full title is in the dialog, the video page and the accessible name) and the
- * category chips. Flex column so every card in a grid row ends at the same baseline. No iframe until the
- * visitor clicks. Hover: gold border + soft glow only (no zoom).
- * `tone` is accepted for backward compatibility (the public site is dark everywhere now).
+ * Work card (redesign v2): 16:9 frame (Night 2 behind), the image scales 1.04 on hover inside it, a bottom-right tag
+ * with a gold play triangle and the duration; title 17/500 (24 for the large card) and the categories in one muted
+ * line. No iframe until the visitor clicks (dialog), or the reels viewer link when that mode is on.
  */
 export function YouTubeCard({
   video,
   priority = false,
   sizes = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
   reelHref,
+  large = false,
 }: {
   video: CardVideo;
   priority?: boolean;
@@ -36,104 +34,56 @@ export function YouTubeCard({
   tone?: "light" | "dark";
   /** Reels mode: the card opens the viewer on this clip (a real link carrying `reel=`) instead of the dialog. */
   reelHref?: string;
+  /** The first card of an unfiltered grid spans two columns and two rows. */
+  large?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   if (!isYouTubeId(video.youtubeId)) return null;
-  const chip =
-    "inline-flex min-h-11 items-center rounded-full border border-hairline px-3 text-sm text-ivory-muted transition-colors hover:border-gold hover:text-gold";
+  const shownTitle = stripEmoji(video.title);
+  const cats = video.categories?.map((c) => c.title).join(" · ");
+  const inner = (
+    <>
+      <span className="relative block aspect-video overflow-hidden bg-night-2">
+        <Image
+          src={video.coverSrc ?? `https://i.ytimg.com/vi/${video.youtubeId}/${large ? "sddefault" : "mqdefault"}.jpg`}
+          alt=""
+          fill
+          unoptimized
+          priority={priority}
+          sizes={large ? "(min-width: 1024px) 66vw, 100vw" : sizes}
+          // An owner-chosen album photo is shown whole (contain); the YouTube still is 16:9.
+          className={video.coverSrc ? "object-contain" : "object-cover"}
+        />
+        {video.duration ? (
+          <span data-card-duration className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-2 bg-[rgb(10_14_26/0.8)] px-2.5 py-1 text-[13px] text-ivory">
+            <span aria-hidden="true" className="h-0 w-0 border-y-[5px] border-l-[8px] border-y-transparent border-l-gold" />
+            {video.duration}
+          </span>
+        ) : null}
+      </span>
+      <span className="mt-3.5 block">
+        <span data-card-title title={video.title} className={`block leading-normal font-medium break-words text-ivory ${large ? "text-2xl" : "text-[17px]"}`}>
+          <span className="sr-only">تشغيل: </span>
+          <bdi dir={bidiDir(shownTitle)}>{shownTitle}</bdi>
+        </span>
+        {cats ? <span data-card-cats className="mt-1 block text-sm text-ivory-muted">{cats}</span> : null}
+        {video.meta ? <span className="mt-1 block text-sm text-ivory-muted">{video.meta}</span> : null}
+      </span>
+    </>
+  );
   return (
-    <article data-work-card={video.youtubeId} className="flex h-full flex-col">
+    <article data-work-card={video.youtubeId} data-reveal="up" className="flex h-full flex-col">
       {reelHref ? (
         // tabIndex: Safari only focuses a link that has one, and closing reels mode returns focus here.
-        <Link href={reelHref} scroll={false} tabIndex={0} data-reel-card={video.youtubeId} data-youtube-card={video.youtubeId} className="group block w-full text-start">
-        <span className="relative block aspect-video overflow-hidden rounded-2xl border border-hairline-gold bg-night-deep transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_10px_30px_-14px_rgb(233_185_73/0.5)]">
-          <Image
-            src={video.coverSrc ?? youTubeThumbUrl(video.youtubeId)}
-            alt=""
-            fill
-            unoptimized
-            priority={priority}
-            sizes={sizes}
-            // An owner-chosen album photo is shown whole (contain); the YouTube thumbnail is already 16:9.
-            className={video.coverSrc ? "object-contain" : "object-cover"}
-          />
-          <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/55 via-black/5 to-transparent" />
-          <PlayBadge
-            size={52}
-            className="absolute inset-0 m-auto bg-black/45 text-gold transition-colors duration-200 group-hover:bg-gold group-hover:text-ink"
-          />
-          {video.duration ? (
-            <span className="absolute end-3 top-3 rounded-sm bg-black/75 px-2 py-0.5 text-sm text-ivory">{video.duration}</span>
-          ) : null}
-        </span>
-        <span
-          data-card-title
-          title={video.title}
-          className="mt-3 line-clamp-3 font-display text-lg font-semibold leading-snug break-words text-ivory transition-colors group-hover:text-gold"
-        >
-          <span className="sr-only">تشغيل: </span>
-          <bdi dir={bidiDir(video.title)}>{video.title}</bdi>
-        </span>
+        <Link href={reelHref} scroll={false} tabIndex={0} data-reel-card={video.youtubeId} data-youtube-card={video.youtubeId} className="v2-zoom block w-full text-start no-underline">
+          {inner}
         </Link>
       ) : (
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          data-youtube-card={video.youtubeId}
-          className="group block w-full text-start"
-        >
-        <span className="relative block aspect-video overflow-hidden rounded-2xl border border-hairline-gold bg-night-deep transition-[border-color,box-shadow] duration-300 group-hover:border-gold group-hover:shadow-[0_10px_30px_-14px_rgb(233_185_73/0.5)]">
-          <Image
-            src={video.coverSrc ?? youTubeThumbUrl(video.youtubeId)}
-            alt=""
-            fill
-            unoptimized
-            priority={priority}
-            sizes={sizes}
-            // An owner-chosen album photo is shown whole (contain); the YouTube thumbnail is already 16:9.
-            className={video.coverSrc ? "object-contain" : "object-cover"}
-          />
-          <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/55 via-black/5 to-transparent" />
-          <PlayBadge
-            size={52}
-            className="absolute inset-0 m-auto bg-black/45 text-gold transition-colors duration-200 group-hover:bg-gold group-hover:text-ink"
-          />
-          {video.duration ? (
-            <span className="absolute end-3 top-3 rounded-sm bg-black/75 px-2 py-0.5 text-sm text-ivory">{video.duration}</span>
-          ) : null}
-        </span>
-        <span
-          data-card-title
-          title={video.title}
-          className="mt-3 line-clamp-3 font-display text-lg font-semibold leading-snug break-words text-ivory transition-colors group-hover:text-gold"
-        >
-          <span className="sr-only">تشغيل: </span>
-          <bdi dir={bidiDir(video.title)}>{video.title}</bdi>
-        </span>
+        <button ref={triggerRef} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" data-youtube-card={video.youtubeId} className="v2-zoom block w-full text-start">
+          {inner}
         </button>
       )}
-      <div data-card-footer className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-        {video.categories?.slice(0, 2).map((c) => (
-          <Link key={c.slug} href={`/work?cat=${c.slug}`} data-category-chip={c.slug} className={chip}>
-            {c.title}
-          </Link>
-        ))}
-        {video.meta ? <span className="text-sm text-ivory-muted">{video.meta}</span> : null}
-        {video.href ? (
-          <Link
-            href={video.href}
-            data-details-link
-            aria-label={`تفاصيل: ${video.title}`}
-            title="تفاصيل"
-            className={`ms-auto ${iconLinkCls}`}
-          >
-            <ArrowStartIcon />
-          </Link>
-        ) : null}
-      </div>
       {reelHref ? null : <YouTubeDialog video={open ? video : null} onClose={() => setOpen(false)} returnFocus={triggerRef} />}
     </article>
   );
