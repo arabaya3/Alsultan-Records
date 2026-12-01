@@ -71,7 +71,7 @@ test("A3: «حذف» asks for confirmation naming the event; «تراجع» chan
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText(`حذف المناسبة «${title}»؟`);
   await expect(dialog).toContainText("يمكن استرجاعها");
-  await dialog.getByRole("button", { name: "تراجع" }).click();
+  await dialog.getByRole("button", { name: "لا، ارجع" }).click();
   await expect(dialog).toBeHidden();
   expect((await db.from("events").select("deleted_at").eq("id", E4).single()).data!.deleted_at).toBeNull();
   await expect(row(page, E4)).toBeVisible();

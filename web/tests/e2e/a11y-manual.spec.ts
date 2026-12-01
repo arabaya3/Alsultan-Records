@@ -241,7 +241,7 @@ test("admin keyboard: confirm dialog is a labelled modal, traps focus, Esc and �
     }
     if (closeWith === "Escape") await page.keyboard.press("Escape");
     else {
-      await dlg.getByRole("button", { name: "تراجع" }).focus();
+      await dlg.getByRole("button", { name: "لا، ارجع" }).focus();
       await page.keyboard.press("Enter");
     }
     await expect(dlg).toBeHidden();

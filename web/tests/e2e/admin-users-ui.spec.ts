@@ -76,7 +76,7 @@ test("U3 role change from the row dialog asks first, applies on confirm and is a
   await form.locator('select[name="role"]').selectOption("customer");
   await form.getByRole("button", { name: "تغيير الدور" }).click();
   // «تراجع» leaves the role unchanged.
-  await page.getByRole("button", { name: "تراجع" }).click();
+  await page.getByRole("button", { name: "لا، ارجع" }).click();
   expect((await db.from("profiles").select("role").eq("id", targetId).single()).data!.role).toBe("staff");
   await form.getByRole("button", { name: "تغيير الدور" }).click();
   await form.getByTestId("confirm-yes").click();
