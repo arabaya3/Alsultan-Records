@@ -71,7 +71,7 @@ export async function saveSelectionNote(eventId: string, assetId: string, note: 
   if (!ctx) return { ok: false, error: MSG.auth, code: "auth" };
   const parsed = noteSchema.safeParse(note);
   if (!isUuid(eventId) || !isUuid(assetId) || !parsed.success)
-    return { ok: false, error: "الملاحظة طويلة جداً (الحد ١٠٠٠ حرف).", code: "invalid" };
+    return { ok: false, error: "الملاحظة طويلة جداً (الحد 1000 حرف).", code: "invalid" };
   const sel = await ensureDraft(ctx, eventId, false);
   if ("error" in sel) return fail(sel.error);
   const { data, error } = await ctx.supabase

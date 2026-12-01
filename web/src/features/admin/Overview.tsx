@@ -40,7 +40,7 @@ export async function Overview() {
       <>
         <PageHeader title={`أهلاً ${session.fullName ?? ""}`} lead="مناسباتك القادمة والتسليمات القريبة." />
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          <Stat label="تسليمات خلال ٣ أيام أو متأخرة" value={due.count ?? 0} href="/admin/production?due=soon" tone={(due.count ?? 0) > 0 ? "gold" : undefined} />
+          <Stat label="تسليمات خلال 3 أيام أو متأخرة" value={due.count ?? 0} href="/admin/production?due=soon" tone={(due.count ?? 0) > 0 ? "gold" : undefined} />
         </div>
         <Card title="مناسباتي القادمة">
           {events.error ? (
@@ -85,7 +85,7 @@ export async function Overview() {
 
   const alerts = [
     { n: newBookings.count ?? 0, label: "طلبات حجز جديدة", href: "/admin/bookings?status=new" },
-    { n: due.count ?? 0, label: "تسليمات خلال ٣ أيام أو متأخرة", href: "/admin/production?due=soon" },
+    { n: due.count ?? 0, label: "تسليمات خلال 3 أيام أو متأخرة", href: "/admin/production?due=soon" },
     { n: reviews.count ?? 0, label: "تقييمات بانتظار المراجعة", href: "/admin/reviews?status=pending" },
     { n: albums.count ?? 0, label: "اختيارات ألبوم مُرسلة", href: "/admin/production/albums" },
     { n: support.count ?? 0, label: "طلبات دعم مفتوحة", href: "/admin/support?status=open" },
@@ -122,7 +122,7 @@ export async function Overview() {
       <QuickActions />
       <SiteStatus
         alerts={[
-          ...active.map((x) => ({ label: `${x.label}: ${x.n.toLocaleString("ar-PS")}`, href: x.href, tone: "gold" as const })),
+          ...active.map((x) => ({ label: `${x.label}: ${x.n.toLocaleString("ar-PS-u-nu-latn")}`, href: x.href, tone: "gold" as const })),
           ...(outstanding > 0 ? [{ label: `أرصدة غير مدفوعة على العقود المعتمدة: ${formatMinor(outstanding)}`, href: "/admin/finance", tone: "danger" as const }] : []),
         ]}
       />

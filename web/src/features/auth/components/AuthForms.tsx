@@ -139,7 +139,7 @@ export function MfaForm({ next, hasFactor }: { next: string; hasFactor: boolean 
           <input type="hidden" name="factorId" value={enroll.factorId} />
         </div>
       ) : null}
-      <Field id="code" name="code" label="رمز التحقق (٦ أرقام)" inputMode="numeric" autoComplete="one-time-code" dir="ltr" />
+      <Field id="code" name="code" label="رمز التحقق (6 أرقام)" inputMode="numeric" autoComplete="one-time-code" dir="ltr" />
       <Message state={state} />
       <button className={submitCls} disabled={pending}>
         {pending ? "جارِ التحقق…" : "تحقّق"}

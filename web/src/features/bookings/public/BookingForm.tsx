@@ -168,10 +168,10 @@ export function BookingForm({ available = true }: { available?: boolean }) {
 
       <ol className="flex gap-6 text-sm" aria-label="خطوات النموذج">
         <li aria-current={step === 1 ? "step" : undefined} className={step === 1 ? "font-semibold" : "text-on-cream-muted"}>
-          ١. الأساسيات
+          1. الأساسيات
         </li>
         <li aria-current={step === 2 ? "step" : undefined} className={step === 2 ? "font-semibold" : "text-on-cream-muted"}>
-          ٢. تفاصيل إضافية
+          2. تفاصيل إضافية
         </li>
       </ol>
 

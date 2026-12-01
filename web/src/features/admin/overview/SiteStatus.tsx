@@ -53,8 +53,8 @@ export async function SiteStatus({ alerts = [] }: { alerts?: FollowUp[] }) {
     { label: "فيديو منشور", value: n(videos.count, videos.error), href: "/admin/videos" },
   ];
   const followUps: FollowUp[] = [
-    ...(failedN > 0 ? [{ label: failedN === 1 ? "صورة واحدة فشل رفعها" : `${failedN.toLocaleString("ar-PS")} صور فشل رفعها`, href: "/admin/albums", tone: "danger" as const }] : []),
-    ...(processingN > 0 ? [{ label: `${processingN.toLocaleString("ar-PS")} صور قيد المعالجة`, href: "/admin/albums" }] : []),
+    ...(failedN > 0 ? [{ label: failedN === 1 ? "صورة واحدة فشل رفعها" : `${failedN.toLocaleString("ar-PS-u-nu-latn")} صور فشل رفعها`, href: "/admin/albums", tone: "danger" as const }] : []),
+    ...(processingN > 0 ? [{ label: `${processingN.toLocaleString("ar-PS-u-nu-latn")} صور قيد المعالجة`, href: "/admin/albums" }] : []),
     ...alerts,
   ];
   const latest = [
@@ -94,7 +94,7 @@ export async function SiteStatus({ alerts = [] }: { alerts?: FollowUp[] }) {
                   >
                     <span className="text-lg font-semibold">{f.label}</span>
                     <span className="flex items-center gap-3 border-s border-current/30 ps-4 text-sm text-on-cream">
-                      <span className="max-sm:sr-only underline underline-offset-4">عرض التفاصيل</span>
+                      <span className="max-sm:sr-only whitespace-nowrap underline underline-offset-4">عرض التفاصيل</span>
                       <Arrow />
                     </span>
                   </Link>

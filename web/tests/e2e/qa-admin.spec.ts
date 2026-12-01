@@ -84,7 +84,7 @@ test("A6: refund recorded by owner reduces net totals correctly", async ({ brows
 
   // customer sees the same totals in the portal
   const cust = await newLoggedIn(browser, "a", `/portal/events/${EV.A1}/payments`);
-  const fmt = (m: number) => new Intl.NumberFormat("ar-PS", { style: "currency", currency: "ILS" }).format(m / 100).replace(/\s/g, "");
+  const fmt = (m: number) => new Intl.NumberFormat("ar-PS-u-nu-latn", { style: "currency", currency: "ILS" }).format(m / 100).replace(/\s/g, "");
   await expect(cust.getByTestId("financials").locator("dd")).toHaveCount(4);
   const dds = (await cust.getByTestId("financials").locator("dd").allInnerTexts()).map((s) => s.replace(/\s/g, ""));
   // Display follows balance_basis: agreed total = contract | accepted quote | "not agreed yet";

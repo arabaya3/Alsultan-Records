@@ -22,7 +22,7 @@ function monthParam(v: string): { y: number; m: number } {
   return { y: Number(t.slice(0, 4)), m: Number(t.slice(5, 7)) };
 }
 const ym = (y: number, m: number) => `${y}-${String(m).padStart(2, "0")}`;
-const arDigits = (n: number) => n.toLocaleString("ar-EG");
+const arDigits = (n: number) => n.toLocaleString("ar-PS-u-nu-latn");
 
 type Item = { id: string; title: string; href: string; kind: "event" | "booking"; status?: string };
 
