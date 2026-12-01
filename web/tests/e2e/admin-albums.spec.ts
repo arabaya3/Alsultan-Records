@@ -187,7 +187,7 @@ test("A3: staff and customers are denied (UI + API + storage)", async ({ browser
   const staff = await newLoggedIn(browser, "staff", "/admin");
   await staff.goto("/admin/albums");
   await expect(staff.getByTestId("forbidden")).toBeVisible();
-  await expect(staff.getByRole("link", { name: "ألبومات الموقع" })).toHaveCount(0);
+  await expect(staff.getByRole("link", { name: "الألبومات", exact: true })).toHaveCount(0);
   await staff.context().close();
   for (const who of ["staff", "a"] as const) {
     const c = await as(who);

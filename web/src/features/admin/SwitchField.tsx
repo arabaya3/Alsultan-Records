@@ -18,18 +18,18 @@ export function SwitchField({
   testId?: string;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 text-sm">
+    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
       <span className="font-medium">{label}</span>
       <span className="relative inline-flex items-center gap-2">
         {/* Transparent over the whole switch: clicks, Space and assistive tech reach the real checkbox. */}
         <input type="checkbox" name={name} defaultChecked={defaultChecked} className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" data-testid={testId} />
-        <span className="hidden text-on-cream peer-checked:inline">{onText}</span>
-        <span className="text-on-cream-muted peer-checked:hidden">{offText}</span>
+        <span className="hidden text-adm-ink peer-checked:inline">{onText}</span>
+        <span className="text-adm-muted peer-checked:hidden">{offText}</span>
         <span
           aria-hidden="true"
-          className="relative inline-flex h-7 w-12 items-center rounded-full border border-cream-line bg-cream-2 transition-colors peer-checked:border-gold-press peer-checked:bg-gold peer-focus-visible:ring-2 peer-focus-visible:ring-gold peer-focus-visible:ring-offset-2 [&>span]:start-[1.4rem] peer-checked:[&>span]:start-0.5"
+          className="relative inline-flex h-[26px] w-[46px] items-center rounded-full bg-[#c9c2b4] transition-colors duration-150 peer-checked:bg-adm-gold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-adm-gold [&>span]:start-[23px] peer-checked:[&>span]:start-[3px]"
         >
-          <span className="absolute top-0.5 size-[1.375rem] rounded-full bg-white shadow transition-[inset-inline-start]" />
+          <span className="absolute top-[3px] size-5 rounded-full bg-white transition-[inset-inline-start] duration-150" />
         </span>
       </span>
     </label>
