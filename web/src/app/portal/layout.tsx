@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PortalLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header className="bg-ink text-on-dark">
+      <header className="bg-adm-night text-adm-side-text">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-gold focus:px-4 focus:py-2 focus:text-ink"
@@ -24,7 +24,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         <div className="mx-auto flex h-20 w-full max-w-[var(--content-max)] items-center gap-6 px-[var(--gutter)]">
           <Logo height={52} />
           <nav aria-label="البوابة">
-            <Link href="/portal" className="py-2 transition-colors hover:text-gold">
+            <Link href="/portal" className="inline-flex min-h-11 items-center font-semibold transition-colors hover:text-adm-gold">
               مناسباتي
             </Link>
           </nav>
@@ -33,7 +33,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="flex-1 bg-cream">
+      <main id="main" tabIndex={-1} className="flex-1 bg-adm-ground text-adm-ink">
         {children}
       </main>
     </>
