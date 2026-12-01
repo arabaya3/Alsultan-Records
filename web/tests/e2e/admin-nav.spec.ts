@@ -136,27 +136,29 @@ test("N3: settings are one entry with role-filtered tabs; the studio details car
   await staff.context().close();
 });
 
-test("N4: overview in the owner's design: open-site link, navy shortcuts with «تعديل الموقع» menu, three live numbers, follow-up and latest", async ({ browser }) => {
+test("N4: «اليوم» in the design: greeting and date, quick «+» buttons, «يحتاج انتباهك», this week, what visitors see", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "نظرة عامة" })).toBeVisible();
-  // The top bar also has «افتح الموقع ↗» (design handoff); this checks the overview's own link.
-  await expect(page.locator("main").getByRole("link", { name: /^فتح الموقع/ })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible();
+  await expect(page.getByTestId("today-date")).toHaveText(/^S+ d{1,2} S+( S+)? d{4}$/); // «الاثنين 30 تشرين الثاني 2026», Latin digits
   const qa = page.getByTestId("quick-actions");
-  for (const [label, href] of [["أضف ألبوم", "/admin/albums"], ["أضف فيديو", "/admin/videos"], ["أضف عرض", "/admin/content/offers/new"]] as const)
+  for (const [label, href] of [["+ فيديو", "/admin/videos"], ["+ ألبوم صور", "/admin/albums/new"], ["+ عرض", "/admin/content/offers/new"], ["+ مناسبة", "/admin/events/new"]] as const)
     await expect(qa.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
-  const menu = page.getByTestId("edit-site-menu");
-  await menu.locator("summary").click();
-  await expect(menu.getByRole("link", { name: "تعديل الرئيسية" })).toHaveAttribute("href", "/admin/content/home");
-  await expect(menu.getByRole("link", { name: "تعديل البكجات" })).toHaveAttribute("href", "/admin/content/packages");
+  await expect(page.getByRole("heading", { level: 2, name: "يحتاج انتباهك" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "مناسبات هذا الأسبوع" })).toBeVisible();
   const stats = page.getByTestId("site-status").getByRole("link");
-  await expect(stats).toHaveCount(3);
-  await expect(stats.nth(0)).toContainText("عروض فعّالة");
-  await expect(stats.nth(1)).toContainText("ألبومات منشورة");
-  await expect(stats.nth(2)).toContainText("فيديو منشور");
-  await expect(page.getByRole("heading", { level: 2, name: "يحتاج متابعة" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "آخر ما نُشر" })).toBeVisible();
+  await expect(stats).toHaveCount(4);
+  for (const [i, label] of ["عروض جارية", "ألبومات منشورة", "فيديو منشور", "بكجات منشورة"].entries()) await expect(stats.nth(i)).toContainText(label);
+  // The top bar keeps «افتح الموقع ↗».
+  await expect(page.getByRole("link", { name: /افتح الموقع/ })).toHaveAttribute("href", "/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.context().close();
+
+  // Staff: their own week, no site numbers and no quick add.
+  const staff = await newLoggedIn(browser, "staff", "/admin");
+  await expect(staff.getByRole("heading", { level: 2, name: "مناسباتي هذا الأسبوع" })).toBeVisible();
+  await expect(staff.getByTestId("site-status")).toHaveCount(0);
+  await expect(staff.getByTestId("quick-actions")).toHaveCount(0);
+  await staff.context().close();
 });

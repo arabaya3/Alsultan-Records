@@ -48,9 +48,9 @@ async function login(browser: Browser, who: keyof typeof USERS, width = 1440): P
 test.describe.configure({ mode: "serial" });
 test.setTimeout(240_000);
 
-test("admin logs in and lands on the overview", async ({ browser }) => {
+test("admin logs in and lands on «اليوم»", async ({ browser }) => {
   const page = await login(browser, "admin");
-  await expect(page.getByRole("heading", { name: "نظرة عامة" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("navigation", { name: "أقسام لوحة الإدارة" })).toBeVisible();
   // admin sees enabled operational modules (default: customers/events/calendar) but not users/backups (owner only).
   // Operational links sit in the open «الزبائن والمناسبات» group; finance is hidden until the owner enables it.
@@ -61,7 +61,7 @@ test("admin logs in and lands on the overview", async ({ browser }) => {
   await page.context().close();
 
   const mobile = await login(browser, "admin", 390);
-  await expect(mobile.getByRole("heading", { name: "نظرة عامة" })).toBeVisible({ timeout: 60_000 });
+  await expect(mobile.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible({ timeout: 60_000 });
   await mobile.screenshot({ path: path.join(SHOTS, "admin-overview-390.png"), fullPage: true });
   // Below 760px the menu opens from the bottom bar («المزيد», design handoff).
   await mobile.getByRole("button", { name: "المزيد" }).click();
