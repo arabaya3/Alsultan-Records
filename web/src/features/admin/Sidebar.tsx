@@ -172,7 +172,7 @@ export function AdminShell({
             aria-label="القائمة"
             className="fixed inset-y-0 start-0 z-[21] w-[270px] max-w-[86%] overflow-y-auto bg-adm-night px-3.5 py-[18px] text-adm-side-text"
           >
-            <button type="button" onClick={() => setMenu(false)} className="mb-2 min-h-11 rounded-adm px-2.5 text-sm text-[#a7a9b4]">
+            <button type="button" autoFocus onClick={() => setMenu(false)} className="mb-2 min-h-11 rounded-adm px-2.5 text-sm text-[#a7a9b4]">
               إغلاق القائمة
             </button>
             {navList(true)}
