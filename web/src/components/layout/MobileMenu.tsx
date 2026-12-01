@@ -110,7 +110,10 @@ export function MobileMenu({
         className="fixed inset-0 z-40 flex-col overflow-y-auto bg-night px-5 text-ivory [&:not([hidden])]:flex"
       >
         <div className="flex h-16 shrink-0 items-center justify-between">
-          <Logo height={40} src={logo} />
+          {/* The logo links home; the click bubbles here so the menu closes (on the home page the route does not change). */}
+          <span className="contents" onClick={close}>
+            <Logo height={40} src={logo} />
+          </span>
           <button type="button" onClick={close} aria-label="إغلاق القائمة" aria-expanded={open} aria-controls={panelId} className="flex size-11 items-center justify-center text-xl">
             <span aria-hidden="true">✕</span>
           </button>
