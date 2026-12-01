@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BASE, db, newLoggedIn, skipSiteIntro } from "./qa-helpers";
+import { BASE, db, newLoggedIn, skipSiteIntro, publishHomeDraft } from "./qa-helpers";
 
 /**
  * Owner requests 2026-10-20 (migration 0024):
@@ -50,6 +50,7 @@ test("HO2: owner enters the counter in the admin → it shows on the home page; 
     await form.locator('input[name="is_visible"]').check();
     await form.getByRole("button", { name: "حفظ" }).click();
     await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+    await publishHomeDraft(admin);
 
     const pub = await admin.context().newPage();
     await skipSiteIntro(pub);
@@ -62,6 +63,7 @@ test("HO2: owner enters the counter in the admin → it shows on the home page; 
 
     await form.getByTestId("stat-value").fill("");
     await form.getByRole("button", { name: "حفظ" }).click();
+    await publishHomeDraft(admin);
     // (the success message from the first save is still on screen — wait for the stored value instead)
     await expect.poll(async () => (await db.from("site_sections").select("stat_value").eq("key", "stats").single()).data!.stat_value).toBeNull();
     await pub.reload();

@@ -16,6 +16,7 @@ import { CmsForm } from "../CmsForm";
 import { PhotoPicker } from "../fields";
 import { pickPhotos } from "../data";
 import { activateLogo, saveHome, saveIdentity } from "../actions";
+import { HomeDraftBar } from "./home-draft";
 import { LogoUploader } from "../LogoUploader";
 import { CmsLoadError } from "./shared";
 import { LONG_TEXT, LONG_TEXT_HINT } from "@/lib/text-limits";
@@ -267,6 +268,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
       }
     />
   );
+  const draftBar = <HomeDraftBar />;
   const tabs = (
     <Segmented
       label="أقسام محرر الصفحة الرئيسية"
@@ -280,6 +282,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
     return (
       <>
         {header}
+        {draftBar}
         {tabs}
         <div className="rounded-2xl border border-cream-line bg-[#fffdf8] p-4 md:p-6" id="home-process">
           <ProcessPage embedded />
@@ -295,6 +298,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
       return (
         <>
           {header}
+          {draftBar}
           {tabs}
           <div className="rounded-2xl border border-cream-line bg-[#fffdf8] p-4 md:p-6" id="home-sections">
             <h2 className="font-display text-xl font-bold">أقسام الصفحة</h2>
@@ -309,6 +313,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
     return (
       <>
         {header}
+        {draftBar}
         {tabs}
         <div className="grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <nav aria-label="أقسام الصفحة الرئيسية" className="rounded-2xl border border-cream-line bg-[#fffdf8] p-4" data-testid="home-content-sections">
@@ -356,21 +361,24 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
 
   // tab === "hero"
   const sb = await cms();
-  const [biz, photos] = await Promise.all([
+  const [biz, photos, heroDraft] = await Promise.all([
     sb
       .from("business_settings")
       .select("hero_title, hero_subtitle, hero_primary_label, hero_secondary_label, booking_message, hero_cover_photo_id, hero_cover_source, hero_promo_source, hero_promo_video_id, hero_stat_videos, hero_stat_photos, hero_stat_events, page_hero_photo_id")
       .eq("id", 1)
       .maybeSingle(),
     pickPhotos(sb),
+    sb.from("home_drafts").select("payload").eq("kind", "hero").eq("key", "1").maybeSingle(),
   ]);
   if (biz.error || !biz.data) return <CmsLoadError error={biz.error} what="الرئيسية" />;
-  const h = biz.data as Home;
+  // The editor shows the draft (migration 0048) over the published hero.
+  const h = { ...(biz.data as Home), ...((heroDraft.data?.payload as Partial<Home> | undefined) ?? {}) } as Home;
   // Through the gated /p route: shown only while the photo is published.
   const cover = h.hero_cover_photo_id ? `/p/${h.hero_cover_photo_id}/thumb` : null;
   return (
     <>
       {header}
+      {draftBar}
       {tabs}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section aria-labelledby="home-hero-title" className="rounded-2xl border border-cream-line bg-[#fffdf8] p-4 md:p-6">
@@ -474,7 +482,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
               <span className="mt-3 inline-flex min-h-10 items-center rounded-full bg-gold px-4 text-sm font-semibold text-ink">{h.hero_primary_label || "تواصل عبر واتساب"}</span>
             </div>
           </div>
-          <p className="mt-2 text-xs text-on-cream-muted">المعاينة تعرض آخر ما حُفظ.</p>
+          <p className="mt-2 text-xs text-on-cream-muted">المعاينة تعرض المسودة، والزوار يرون المنشور حتى تنشر.</p>
         </aside>
       </div>
     </>

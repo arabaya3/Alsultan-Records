@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import path from "node:path";
-import { BASE, db, newLoggedIn, overflowPx, refreshPublicCache, SHOTS, skipSiteIntro, watchErrors } from "./qa-helpers";
+import { BASE, db, newLoggedIn, overflowPx, refreshPublicCache, SHOTS, skipSiteIntro, watchErrors, publishHomeDraft } from "./qa-helpers";
 
 /**
  * Home page in the owner's poster design, and the admin → home contract behind it:
@@ -83,6 +83,7 @@ async function setVisible(key: string, visible: boolean) {
   if ((await sw.getAttribute("aria-checked")) !== String(visible)) {
     await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", String(visible));
+    await publishHomeDraft(admin);
   }
   expect((await section(key)).is_visible).toBe(visible);
 }
@@ -102,6 +103,7 @@ async function setOrder(keys: string[]) {
     }
   }
   expect((await adminOrder()).slice(0, keys.length)).toEqual(keys);
+  if (await admin.getByTestId("home-draft-bar").count()) await publishHomeDraft(admin);
   const saved = ((await db.from("site_sections").select("key").order("sort_order")).data ?? []).map((r) => r.key);
   expect(saved.slice(0, keys.length)).toEqual(keys);
 }
@@ -113,6 +115,7 @@ async function saveSectionCard(key: string, fill: (form: ReturnType<Page["getByT
   await fill(form);
   await form.getByRole("button", { name: "حفظ" }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(admin);
 }
 async function saveHero(fill: (form: ReturnType<Page["getByTestId"]>) => Promise<void>) {
   await admin.goto(`${BASE}/admin/content/home`);
@@ -120,6 +123,7 @@ async function saveHero(fill: (form: ReturnType<Page["getByTestId"]>) => Promise
   await fill(form);
   await form.getByRole("button", { name: "حفظ" }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(admin);
 }
 
 test.beforeAll(async ({ browser }) => {

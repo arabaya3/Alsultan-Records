@@ -747,6 +747,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"home_drafts": {
+                  Row: {
+                    "kind": string,"key": string,"payload": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kind": string,"key": string,"payload"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "kind"?: string,"key"?: string,"payload"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: []
                 },"nav_items": {
                   Row: {
                     "id": string,"is_visible": boolean,"label": string,"sort_order": number,"target": string,"updated_at": string,"updated_by": string | null
@@ -1439,6 +1451,15 @@ isOneToOne: false
                 }
           }
           Functions: {
+            "create_event_with_customer":
+{ Args: { "p_customer": Json; "p_event": Json }; Returns: string
+                           },
+            "publish_home_draft":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+            "discard_home_draft":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
             "hero_media_counts":
 { Args: Record<PropertyKey, never>; Returns: { "photos": number; "videos": number }[]
                            },

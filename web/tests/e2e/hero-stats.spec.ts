@@ -1,5 +1,5 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { BASE, db, newLoggedIn, overflowPx, skipSiteIntro } from "./qa-helpers";
+import { BASE, db, newLoggedIn, overflowPx, skipSiteIntro, publishHomeDraft } from "./qa-helpers";
 
 // Hero counters (migrations 0036, 0042): starting numbers typed by the owner in «الواجهة» (they then grow with what is
 // published — hero-counters.spec); empty = not shown; none = no row. The owner design shows photos and videos only.
@@ -21,6 +21,7 @@ async function save(browser: Browser, v: { videos: string; photos: string }) {
   await form.getByTestId("hero-stat-photos").fill(v.photos);
   await form.getByRole("button", { name: "حفظ التغييرات" }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(page);
   await page.context().close();
 }
 async function heroStats(browser: Browser, width = 1440) {

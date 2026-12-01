@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BASE, db, newLoggedIn, skipSiteIntro } from "./qa-helpers";
+import { BASE, db, newLoggedIn, skipSiteIntro, publishHomeDraft } from "./qa-helpers";
 
 /**
  * «خلفية الصفحات» (migration 0044): the photo chosen in «الواجهة» is the fixed backdrop of every inner page's title
@@ -26,6 +26,7 @@ async function saveHome(admin: Page) {
   const form = admin.getByTestId("home-form");
   await form.getByRole("button", { name: /حفظ/ }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(admin);
 }
 
 let before: { page_hero_photo_id: string | null; hero_cover_photo_id: string | null; hero_cover_source: string | null };

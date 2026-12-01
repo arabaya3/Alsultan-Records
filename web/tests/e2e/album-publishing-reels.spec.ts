@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { anon, BASE, db, hideAlbumViaAdmin, newLoggedIn, skipSiteIntro } from "./qa-helpers";
+import { anon, BASE, db, hideAlbumViaAdmin, newLoggedIn, skipSiteIntro, publishHomeDraft } from "./qa-helpers";
 
 /**
  * Owner request 2026-10-28 (feature/album-publishing-reels, migrations 0026–0027):
@@ -53,6 +53,7 @@ const saveHeroSource = async (admin: Page, source: "manual" | "latest_album") =>
   await form.locator(`input[name=hero_cover_source][value=${source}]`).check();
   await form.getByRole("button", { name: /حفظ/ }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(admin);
 };
 const blockYouTube = (page: Page) =>
   page.route(/youtube(-nocookie)?\.com|ytimg\.com/, (r) => r.abort());
@@ -158,6 +159,7 @@ async function saveAlbumsSection(browser: import("@playwright/test").Browser) {
   const form = o.getByTestId("section-albums");
   await form.getByRole("button", { name: /حفظ/ }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(o);
   await o.close();
 }
 
@@ -384,6 +386,7 @@ test("AP3b: switching hero modes and picking a manual photo reach the home page 
   const form = admin.getByTestId("home-form");
   await form.getByRole("button", { name: /حفظ/ }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(admin);
   await expectHomeHero(page, second.id);
   await admin.close();
 });
@@ -455,6 +458,7 @@ test("RL1: promos — launch gate off by default; when on: vertical reels, nothi
       "data-ok",
       "1",
     );
+    await publishHomeDraft(owner);
     await owner.close();
   };
   if (borrowed.length) {

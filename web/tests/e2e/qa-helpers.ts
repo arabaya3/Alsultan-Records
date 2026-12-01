@@ -292,3 +292,12 @@ export async function showAllUploads(page: Page): Promise<void> {
   await d.waitFor();
   if ((await d.getAttribute("open")) === null) await d.locator("summary").click();
 }
+
+/** The home editor saves a draft (migration 0048): press «انشر التعديلات» on the bar and confirm, as the owner does. */
+export async function publishHomeDraft(page: Page): Promise<void> {
+  const bar = page.getByTestId("home-draft-bar");
+  await bar.waitFor();
+  await bar.getByTestId("home-draft-publish").getByRole("button").click();
+  await page.locator("dialog[open] [data-testid=confirm-yes]").click();
+  await page.getByTestId("home-draft-none").waitFor();
+}

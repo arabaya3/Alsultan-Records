@@ -130,14 +130,19 @@ export type HomeSectionsData = { sections: HomeSection[]; opts: Record<NonNullab
 /** The home page sections and the pick lists their forms need (one read for the home editor). */
 export async function loadHomeSections(): Promise<HomeSectionsData | { error: { code?: string } }> {
   const sb = await cms();
-  const [sec, videos, offers, albums] = await Promise.all([
+  const [sec, videos, offers, albums, drafts] = await Promise.all([
     sb.from("site_sections").select("key, title, intro, is_visible, sort_order, item_limit, featured_ids, stat_value").order("sort_order"),
     pickVideos(sb),
     pickOffers(sb),
     pickAlbums(sb),
+    sb.from("home_drafts").select("key, payload").eq("kind", "section"),
   ]);
   if (sec.error) return { error: sec.error };
-  const sections = ((sec.data ?? []) as SectionRow[]).filter((s): s is HomeSection => (SECTION_KEYS as readonly string[]).includes(s.key));
+  if (drafts.error) return { error: drafts.error };
+  // The editor shows the draft (migration 0048): live row + the changed columns, in the draft order.
+  const patch = new Map((drafts.data ?? []).map((d) => [d.key, d.payload as Partial<SectionRow>]));
+  const merged = ((sec.data ?? []) as SectionRow[]).map((r) => ({ ...r, ...(patch.get(r.key) ?? {}), key: r.key })).sort((a, b) => a.sort_order - b.sort_order);
+  const sections = merged.filter((s): s is HomeSection => (SECTION_KEYS as readonly string[]).includes(s.key));
   return { sections, opts: { video: videos, offer: offers, album: albums } };
 }
 

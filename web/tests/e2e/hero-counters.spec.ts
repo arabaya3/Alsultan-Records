@@ -1,5 +1,5 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { BASE, db, newLoggedIn, refreshAlbumsCache, refreshPublicCache, skipSiteIntro } from "./qa-helpers";
+import { BASE, db, newLoggedIn, refreshAlbumsCache, refreshPublicCache, skipSiteIntro, publishHomeDraft } from "./qa-helpers";
 
 /**
  * Hero counters (migration 0042): shown = owner's starting number + (public items now − public items when it was set).
@@ -127,6 +127,7 @@ test("HC4: the owner changes a starting number in «الواجهة»: it starts 
   await form.getByTestId("hero-stat-photos").fill("13000");
   await form.getByRole("button", { name: "حفظ التغييرات" }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(page);
   await page.context().close();
   const row = (await db.from("business_settings").select(COLS).eq("id", 1).single()).data!;
   expect(row.hero_stat_photos).toBe(13000);

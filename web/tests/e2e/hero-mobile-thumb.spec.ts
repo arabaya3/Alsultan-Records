@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { BASE, db, newLoggedIn, skipSiteIntro } from "./qa-helpers";
+import { BASE, db, newLoggedIn, skipSiteIntro, publishHomeDraft } from "./qa-helpers";
 
 /**
  * Home hero photo (poster design: shown sharp, not as a dimmed backdrop): the small variant paints first and the display
@@ -16,6 +16,7 @@ async function saveHome(browser: Browser) {
   const form = admin.getByTestId("home-form");
   await form.getByRole("button", { name: "حفظ" }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  await publishHomeDraft(admin);
   await admin.close();
 }
 
