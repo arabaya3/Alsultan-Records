@@ -113,8 +113,8 @@ test("UA1 offers: list-shaped description keeps its structure — card preview +
   await expect(card.locator("[data-offer-preview] li")).toHaveCount(4);
   await expect(card.locator("[data-offer-preview] li").first()).toHaveText("تصوير سهرة العريس");
   await expect(card.locator("[data-offer-more]")).toContainText("2"); // Latin digits (v2)
-  // prices untouched by this change: hidden price → no price; shown price → the same «1,500 شيكل» format as before
-  await expect(card.locator("[data-offer-price]")).toHaveCount(0);
+  // v2: the price slot is always there — a hidden price reads «السعر عند الاستفسار»; a shown price keeps «1,500 شيكل»
+  await expect(card.locator("[data-offer-price]")).toHaveText("السعر عند الاستفسار");
   await expect(page.locator(`[data-offer-card='${PRICED.slug}'] [data-offer-price]`)).toHaveText("1,500 شيكل");
   await page.screenshot({ path: path.join(SHOTS, "after", "offers-local-1440.png"), fullPage: true });
   await card.click();
