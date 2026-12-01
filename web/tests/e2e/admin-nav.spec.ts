@@ -128,9 +128,9 @@ test("N3: settings are one entry with role-filtered tabs; the studio details car
   await expect(admin.getByRole("navigation", { name: NAV }).getByRole("link", { name: "الصفحة الرئيسية", exact: true })).toHaveAttribute("aria-current", "page");
   await admin.context().close();
 
-  // Staff: no settings page; their account is their only setting (no tabs, sidebar entry «حسابي وكلمة السر»).
+  // Staff: no settings page; their account is their only setting (no tabs, sidebar entry «حسابي»).
   const staff = await newLoggedIn(browser, "staff", "/admin/account");
-  await expect(staff.getByRole("navigation", { name: NAV }).getByRole("link", { name: "حسابي وكلمة السر", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(staff.getByRole("navigation", { name: NAV }).getByRole("link", { name: "حسابي", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(staff.getByRole("navigation", { name: NAV }).getByRole("link", { name: "الإعدادات", exact: true })).toHaveCount(0);
   await expect(staff.getByTestId("page-tabs")).toHaveCount(0);
   await staff.context().close();
@@ -139,7 +139,8 @@ test("N3: settings are one entry with role-filtered tabs; the studio details car
 test("N4: overview in the owner's design: open-site link, navy shortcuts with «تعديل الموقع» menu, three live numbers, follow-up and latest", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin");
   await expect(page.getByRole("heading", { level: 1, name: "نظرة عامة" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /فتح الموقع/ })).toHaveAttribute("href", "/");
+  // The top bar also has «افتح الموقع ↗» (design handoff); this checks the overview's own link.
+  await expect(page.locator("main").getByRole("link", { name: /^فتح الموقع/ })).toHaveAttribute("href", "/");
   const qa = page.getByTestId("quick-actions");
   for (const [label, href] of [["أضف ألبوم", "/admin/albums"], ["أضف فيديو", "/admin/videos"], ["أضف عرض", "/admin/content/offers/new"]] as const)
     await expect(qa.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);

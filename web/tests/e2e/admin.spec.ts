@@ -63,7 +63,8 @@ test("admin logs in and lands on the overview", async ({ browser }) => {
   const mobile = await login(browser, "admin", 390);
   await expect(mobile.getByRole("heading", { name: "نظرة عامة" })).toBeVisible({ timeout: 60_000 });
   await mobile.screenshot({ path: path.join(SHOTS, "admin-overview-390.png"), fullPage: true });
-  await mobile.getByRole("button", { name: "القائمة" }).click();
+  // Below 760px the menu opens from the bottom bar («المزيد», design handoff).
+  await mobile.getByRole("button", { name: "المزيد" }).click();
   await mobile.screenshot({ path: path.join(SHOTS, "admin-nav-390.png"), fullPage: true });
   await mobile.context().close();
 });
