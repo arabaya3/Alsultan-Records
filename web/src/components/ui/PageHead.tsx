@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { photoUrl } from "@/features/public-content/gallery-model";
-import { getBusinessSettings } from "@/features/public-content/queries";
+import { getPageHeroPhotoId } from "@/features/public-content/gallery-queries";
 import { PageHeroBackdrop } from "./PageHeroBackdrop";
 
 /**
  * Dark page head of the «الكادر» redesign (Prototype: Work / Packages / Offers / About / Contact heads): optional back
  * link and gold label, the page H1 in Amiri (80 desktop · 52 tablet · 38 phone), a muted lead, then children
  * (tabs, status lines). Padding 170px from the top on desktop (the fixed header overlays the first 72px).
- * «خلفية الصفحات» (admin «الواجهة», migration 0044): only when the owner chose a photo is it shown faintly behind the
- * head under a night gradient; otherwise the head is plain night, as in the design.
+ * Background (owner requests 2026-11-30, kept with the redesign): the same fixed photo behind every page head —
+ * «خلفية الصفحات» (admin «الواجهة», 0044), else the site hero photo, else the first album cover — faint, under a night
+ * gradient so the head reads as the design. Pass backdrop={false} where another event's photo must never appear.
  */
 export async function PageHead({
   title,
@@ -32,11 +33,10 @@ export async function PageHead({
   /** false on pages that must never show another event's photo (albums). */
   backdrop?: boolean;
 }) {
-  const s = backdrop ? await getBusinessSettings() : null;
-  const bg = s?.status === "ok" ? (s.data?.page_hero_photo_id ?? null) : null;
+  const bg = backdrop ? await getPageHeroPhotoId() : null;
   const H = titleAs;
   return (
-    <section data-page-head className="relative isolate overflow-hidden">
+    <section data-page-head className={`relative isolate overflow-hidden ${bg ? "hero-flow" : ""}`}>
       {bg ? (
         <>
           <PageHeroBackdrop src={photoUrl(bg, "display")} />

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { PageHero } from "./PageHero";
 
 /** Centered content column with the site gutter. Props: children, className?. */
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -112,9 +111,4 @@ export function SectionHeading({
       {action}
     </div>
   );
-}
-
-/** @deprecated Use PageHero. Kept so existing pages render in the new style until migrated. */
-export function PageIntro({ title, lead, eyebrow }: { title: string; lead?: string; eyebrow?: string }) {
-  return <PageHero title={title} lead={lead} eyebrow={eyebrow} />;
 }

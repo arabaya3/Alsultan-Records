@@ -1,5 +1,5 @@
 import { Section } from "@/components/ui/Layout";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageHead } from "@/components/ui/PageHead";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/States";
 import { WhatsAppLink } from "@/components/ui/WhatsAppCta";
@@ -30,7 +30,7 @@ export default async function BookPage() {
 
   return (
     <>
-      <PageHero title="احجز عبر واتساب" lead="أرسل لنا رسالة على واتساب ونرجع لك لنتفق على التفاصيل." />
+      <PageHead title="احجز عبر واتساب" lead="أرسل لنا رسالة على واتساب ونرجع لك لنتفق على التفاصيل." />
       <Section>
         <div className="mx-auto grid max-w-4xl gap-10 md:grid-cols-[1.2fr_1fr] md:gap-14">
           <div>
