@@ -276,7 +276,7 @@ test("owner backup run completes with counts", async ({ browser }) => {
   const { data } = await db.from("backup_runs").select("id, status, table_counts, object_counts, errors, location").order("started_at", { ascending: false }).limit(1).single();
   expect(data?.status).toBe("completed");
   const counts = data?.table_counts as Record<string, number>;
-  expect(Object.keys(counts).length).toBe(55); // every public table (BACKUP_TABLES; kept complete by src/features/backups/coverage.test.ts)
+  expect(Object.keys(counts).length).toBe(56); // every public table (home_drafts added in 0048) (BACKUP_TABLES; kept complete by src/features/backups/coverage.test.ts)
   expect(counts.media_assets).toBeGreaterThanOrEqual(202);
   expect(counts.events).toBe(4);
   expect((data?.object_counts as Record<string, number>)["private-media"]).toBeGreaterThanOrEqual(6);
