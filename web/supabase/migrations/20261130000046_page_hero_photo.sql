@@ -1,4 +1,4 @@
--- 0044 — owner request (2026-11-30): one background photo for the inner pages' title band («خلفية الصفحات»), chosen
+-- 0046 (was 0044; renumbered: version 20261130000044 is restore_auth_user_trigger) — owner request (2026-11-30): one background photo for the inner pages' title band («خلفية الصفحات»), chosen
 -- in the dashboard separately from the home hero photo. Empty = the previous behaviour (the site hero photo, else the
 -- first published album cover). It points at an album photo like hero_cover_photo_id: the image is only ever served
 -- through the gated /p/<id>/display route, which re-checks publication on every request. Deleting the photo clears it.

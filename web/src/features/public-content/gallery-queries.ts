@@ -171,7 +171,7 @@ export async function getSiteHeroPhotoIds(): Promise<string[]> {
   return [...new Set([...(first ? [first] : []), ...covers])];
 }
 
-/** Inner pages' title-band photo: the owner's «خلفية الصفحات» (0044), else the first of getSiteHeroPhotoIds. */
+/** Inner pages' title-band photo: the owner's «خلفية الصفحات» (0046), else the first of getSiteHeroPhotoIds. */
 export async function getPageHeroPhotoId(): Promise<string | null> {
   const s = await getBusinessSettings();
   const chosen = s.status === "ok" ? s.data?.page_hero_photo_id : null;
