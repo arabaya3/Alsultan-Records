@@ -35,25 +35,23 @@ export const CONTRACT_STATUS: Record<string, string> = {
   draft: "مسودة",
 };
 
+const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
+
+/** «12,500 شيكل» (Latin digits, design handoff); other currencies keep their code. */
 export function money(minor: number | null | undefined, currency = "ILS") {
   const v = (minor ?? 0) / 100;
-  try {
-    return new Intl.NumberFormat("ar-PS", { style: "currency", currency: currency.trim() || "ILS" }).format(v);
-  } catch {
-    return `${v.toFixed(2)} ${currency}`;
-  }
+  const n = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const c = currency.trim().toUpperCase() || "ILS";
+  return c === "ILS" ? `${n} شيكل` : `${n} ${c}`;
 }
 
+/** «30 تشرين الثاني 2026» (or «تشرين الثاني 2026» without the day), Latin digits, Hebron day. */
 export function dateAr(iso: string | null | undefined, withDay = true) {
   if (!iso) return null;
-  const d = new Date(iso);
+  const d = new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat("ar-PS", {
-    year: "numeric",
-    month: "long",
-    ...(withDay ? { day: "numeric" } : {}),
-    timeZone: "Asia/Hebron",
-  }).format(d);
+  const [y, m, day] = d.toLocaleDateString("en-CA", { timeZone: "Asia/Hebron" }).split("-").map(Number);
+  return withDay ? `${day} ${MONTHS[m - 1]} ${y}` : `${MONTHS[m - 1]} ${y}`;
 }
 
 export function timecode(ms: number) {

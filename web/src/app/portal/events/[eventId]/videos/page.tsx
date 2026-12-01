@@ -22,15 +22,15 @@ async function Videos({ params }: { params: Promise<{ eventId: string }> }) {
         <li key={d.id} className="min-w-0">
           <Link
             href={`/portal/events/${eventId}/videos/${d.id}`}
-            className="flex items-center gap-4 rounded-md border border-cream-line bg-[#fffdf8] p-5 transition-colors hover:border-gold"
+            className="flex items-center gap-4 rounded-md border border-adm-ink/10 bg-adm-card p-5 transition-colors hover:border-adm-gold"
             data-testid="video-deliverable"
           >
-            <span className="grid h-16 w-24 shrink-0 place-items-center rounded-sm bg-ink text-gold">
+            <span className="grid h-16 w-24 shrink-0 place-items-center rounded-sm bg-ink text-adm-gold-deep">
               <PlayBadge size={32} />
             </span>
             <span className="min-w-0 flex-1">
               <span dir={bidiDir(d.title)} className="block truncate text-start font-display text-lg font-semibold">{d.title}</span>
-              <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-on-cream-muted">
+              <span className="mt-1 flex flex-wrap items-center gap-2 text-sm text-adm-muted">
                 <StatusPill status={d.status} />
                 {d.revisions.length ? `${d.revisions.length} نسخ · آخرها ${dateAr(d.revisions[0].createdAt)}` : "لا توجد نسخ بعد"}
               </span>

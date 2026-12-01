@@ -81,7 +81,7 @@ export async function requestPasswordReset(_prev: AuthState, fd: FormData): Prom
   return { status: "sent", message: "إن كان البريد مسجّلاً لدينا، فستصلك رسالة لإعادة تعيين كلمة المرور." };
 }
 
-const passwordSchema = z.string().min(10, "كلمة المرور يجب أن تكون ١٠ أحرف على الأقل.").max(128);
+const passwordSchema = z.string().min(10, "كلمة المرور يجب أن تكون 10 أحرف على الأقل.").max(128);
 
 export async function updatePassword(_prev: AuthState, fd: FormData): Promise<AuthState> {
   const pw = passwordSchema.safeParse(str(fd, "password"));
@@ -98,7 +98,7 @@ export async function updatePassword(_prev: AuthState, fd: FormData): Promise<Au
 
 export async function verifyMfa(_prev: AuthState, fd: FormData): Promise<AuthState> {
   const code = str(fd, "code").replace(/\s/g, "");
-  if (!/^\d{6}$/.test(code)) return { status: "error", message: "أدخل الرمز المكوّن من ٦ أرقام." };
+  if (!/^\d{6}$/.test(code)) return { status: "error", message: "أدخل الرمز المكوّن من 6 أرقام." };
   const supabase = await createClient();
   const { data: factors, error } = await supabase.auth.mfa.listFactors();
   if (error) return { status: "error", message: "انتهت جلستك. سجّل الدخول من جديد." };

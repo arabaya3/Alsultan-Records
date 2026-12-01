@@ -72,7 +72,7 @@ export function AutoSlug({
         }}
         className={`${inputCls} w-full`}
       />
-      <span id={`${id}-hint`} className="mt-1 block text-xs text-on-cream-muted">
+      <span id={`${id}-hint`} className="mt-1 block text-xs text-adm-muted">
         {hint}
         {isNew ? " يُقترح تلقائياً من العنوان، ويمكنك تعديله." : " تغييره يغيّر رابط الصفحة المنشورة."}
       </span>

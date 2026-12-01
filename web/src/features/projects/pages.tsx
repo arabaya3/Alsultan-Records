@@ -34,13 +34,13 @@ const PRICE_BASIS: Record<string, string> = { contract: "حسب العقد ال�
 
 /** Agreed price in shekels («1,050 شيكل»), or «غير محدد» — never an empty cell or a made-up 0. */
 function PriceCell({ p }: { p?: Price }) {
-  if (!p || p.amount == null) return <span className="text-on-cream-muted" data-testid="event-price" data-basis="none">غير محدد</span>;
+  if (!p || p.amount == null) return <span className="text-adm-muted" data-testid="event-price" data-basis="none">غير محدد</span>;
   const whole = Math.floor(p.amount / 100);
   const frac = p.amount % 100;
   return (
     <span data-testid="event-price" data-basis={p.basis} title={PRICE_BASIS[p.basis]}>
       <bdi>{whole.toLocaleString("en-US")}{frac ? `.${String(frac).padStart(2, "0")}` : ""} شيكل</bdi>
-      <span className="block text-xs text-on-cream-muted">{PRICE_BASIS[p.basis]}</span>
+      <span className="block text-xs text-adm-muted">{PRICE_BASIS[p.basis]}</span>
     </span>
   );
 }
@@ -127,9 +127,9 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
           <ul className="space-y-3 sm:hidden" data-testid="events-cards">
             {data?.length ? (
               data.map((e) => (
-                <li key={e.id} className="rounded-md border border-cream-line bg-[#fffdf8] p-3" data-testid="event-card" data-event-id={e.id}>
+                <li key={e.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-3" data-testid="event-card" data-event-id={e.id}>
                   <RowLink href={`/admin/events/${e.id}`}>{e.title}</RowLink>
-                  <p className="mt-1 text-sm text-on-cream-muted">
+                  <p className="mt-1 text-sm text-adm-muted">
                     {eventTypeLabel(e.event_type)} · {fmtDate(e.event_date)}{e.city ? ` · ${e.city}` : ""}
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -139,10 +139,10 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
                   {isAdmin ? (
                     <>
                       <div className="mt-2 text-sm">
-                        <span className="text-on-cream-muted">السعر: </span>
+                        <span className="text-adm-muted">السعر: </span>
                         <PriceCell p={prices.get(e.id)} />
                       </div>
-                      <div className="mt-3 border-t border-cream-line pt-3">
+                      <div className="mt-3 border-t border-adm-ink/10 pt-3">
                         <EventActions id={e.id} title={e.title} trashed={trash} />
                       </div>
                     </>
@@ -150,7 +150,7 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
                 </li>
               ))
             ) : (
-              <li className="px-4 py-8 text-center text-on-cream-muted">لا توجد سجلات مطابقة.</li>
+              <li className="px-4 py-8 text-center text-adm-muted">لا توجد سجلات مطابقة.</li>
             )}
           </ul>
           <div className="hidden sm:block">
@@ -218,7 +218,7 @@ function EventFields({ e, notes }: { e?: EventRow; notes?: { production_note: st
           </select>
         </Field>
       </div>
-      <details className="rounded-md border border-cream-line p-3" open={!!e?.public_slug}>
+      <details className="rounded-md border border-adm-ink/10 p-3" open={!!e?.public_slug}>
         <summary className="cursor-pointer text-sm font-medium">صفحة العمل العامة والظهور في البحث</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="الرابط العام" hint="مثال: wedding-ahmad-2026 — أحرف إنجليزية صغيرة وأرقام وشرطات.">
@@ -347,18 +347,18 @@ export async function EventDetail({ params }: { params: IdParams }) {
           </Card>
           <Card title="التسليمات">
             {deliverables.data?.length ? (
-              <ul className="mb-3 divide-y divide-cream-line text-sm">
+              <ul className="mb-3 divide-y divide-adm-ink/10 text-sm">
                 {deliverables.data.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <RowLink href={`/admin/production/${d.id}`}>{d.title}</RowLink>
-                    <span className="flex items-center gap-2 text-on-cream-muted">
+                    <span className="flex items-center gap-2 text-adm-muted">
                       {DELIVERABLE_KIND[d.kind]} · {fmtDate(d.due_at)} <Badge>{DELIVERABLE_STATUS[d.status]}</Badge>
                     </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mb-3 text-sm text-on-cream-muted">لا توجد تسليمات بعد.</p>
+              <p className="mb-3 text-sm text-adm-muted">لا توجد تسليمات بعد.</p>
             )}
             <ActionForm action={createDeliverable} submitLabel="إضافة تسليم" resetOnSuccess>
               <input type="hidden" name="event_id" value={id} />
@@ -397,13 +397,13 @@ export async function EventDetail({ params }: { params: IdParams }) {
                   </select>
                 </Field>
               </ActionForm>
-              <hr className="my-4 border-cream-line" />
+              <hr className="my-4 border-adm-ink/10" />
               {!consentOk ? (
-                <p className="mb-2 text-sm text-danger" data-testid="publish-blocked">
+                <p className="mb-2 text-sm text-adm-danger-text" data-testid="publish-blocked">
                   النشر غير متاح: لم يمنح العميل موافقته على نشر هذه المناسبة.
                 </p>
               ) : !ev.public_slug ? (
-                <p className="mb-2 text-sm text-danger">أضف رابطاً عاماً واحفظه قبل النشر.</p>
+                <p className="mb-2 text-sm text-adm-danger-text">أضف رابطاً عاماً واحفظه قبل النشر.</p>
               ) : null}
               {ev.is_published ? (
                 <ActionForm
@@ -439,8 +439,8 @@ export async function EventDetail({ params }: { params: IdParams }) {
               {assigns.data?.map((a) => (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    {a.staff_members?.full_name ?? "—"} {a.role_label ? <span className="text-on-cream-muted">· {a.role_label}</span> : null}
-                    {a.override_reason ? <span className="block text-xs text-danger">حجز مزدوج: {a.override_reason}</span> : null}
+                    {a.staff_members?.full_name ?? "—"} {a.role_label ? <span className="text-adm-muted">· {a.role_label}</span> : null}
+                    {a.override_reason ? <span className="block text-xs text-adm-danger-text">حجز مزدوج: {a.override_reason}</span> : null}
                   </span>
                   {isAdmin ? (
                     <ActionForm action={unassignStaff} submitLabel="إزالة" kind="ghost" inline confirm={{ title: "إزالة من طاقم المناسبة؟" }}>
@@ -449,7 +449,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                   ) : null}
                 </li>
               ))}
-              {!assigns.data?.length ? <li className="text-on-cream-muted">لا أحد مكلّف بعد.</li> : null}
+              {!assigns.data?.length ? <li className="text-adm-muted">لا أحد مكلّف بعد.</li> : null}
             </ul>
             {isAdmin ? (
               <ActionForm action={assignStaff} submitLabel="تكليف" resetOnSuccess testId="assign-staff">
@@ -477,7 +477,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     {a.equipment?.name ?? "—"}
-                    <span className="block text-xs text-on-cream-muted">
+                    <span className="block text-xs text-adm-muted">
                       {fmtDateTime(a.out_at)} ← {a.returned_at ? fmtDateTime(a.returned_at) : "لم تُرجع"}
                     </span>
                   </span>
@@ -495,7 +495,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                   ) : null}
                 </li>
               ))}
-              {!eqAssigns.data?.length ? <li className="text-on-cream-muted">لا معدات مسجّلة.</li> : null}
+              {!eqAssigns.data?.length ? <li className="text-adm-muted">لا معدات مسجّلة.</li> : null}
             </ul>
             {isAdmin ? (
               <ActionForm action={assignEquipment} submitLabel="تسليم معدّة" resetOnSuccess>
@@ -523,7 +523,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                   ["المدفوع", formatMinor(f.paid)],
                   ["المسترد", formatMinor(f.refunded)],
                   ["المصاريف", formatMinor(f.expenses)],
-                  ["الرصيد المتبقي", <strong key="b" className={f.balance > 0 ? "text-danger" : ""}>{formatMinor(f.balance)}</strong>],
+                  ["الرصيد المتبقي", <strong key="b" className={f.balance > 0 ? "text-adm-danger-text" : ""}>{formatMinor(f.balance)}</strong>],
                 ]}
               />
             </Card>

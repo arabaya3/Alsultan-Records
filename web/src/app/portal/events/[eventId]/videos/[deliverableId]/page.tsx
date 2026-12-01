@@ -38,9 +38,9 @@ async function Review({ params }: { params: Promise<{ eventId: string; deliverab
         revisions={d.revisions.map((r) => ({ id: r.id, revisionNo: r.revisionNo, notes: r.notes, createdAt: r.createdAt }))}
       />
       {d.status === "review" ? (
-        <section className="mt-10 rounded-md border border-cream-line bg-cream-2 p-5">
+        <section className="mt-10 rounded-md border border-adm-ink/10 bg-adm-ground p-5">
           <h3 className="mb-2 text-lg font-semibold">هل تريد تعديلات على هذه النسخة؟</h3>
-          <p className="mb-4 text-sm text-on-cream-muted">أضف ملاحظاتك بالتوقيت أعلاه، ثم أرسل طلب التعديل ليبدأ الفريق العمل عليها.</p>
+          <p className="mb-4 text-sm text-adm-muted">أضف ملاحظاتك بالتوقيت أعلاه، ثم أرسل طلب التعديل ليبدأ الفريق العمل عليها.</p>
           <RequestRevisionForm deliverableId={d.id} />
         </section>
       ) : null}

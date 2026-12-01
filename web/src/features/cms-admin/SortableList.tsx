@@ -9,7 +9,7 @@ type Action = (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 export type SortItem = { id: string; content: ReactNode; menu?: ReactNode; menuLabel?: string; trailing?: ReactNode };
 
 const iconBtn =
-  "inline-flex min-h-10 min-w-12 items-center justify-center rounded-lg border border-cream-line bg-[#fffdf8] text-base hover:border-on-cream-muted disabled:opacity-40";
+  "inline-flex min-h-10 min-w-12 items-center justify-center rounded-lg border border-adm-ink/10 bg-adm-card text-base hover:border-on-cream-muted disabled:opacity-40";
 
 /**
  * Reorderable list: drag the handle (pointer events = mouse + touch + pen), press ↑/↓ on the focused handle, or use
@@ -98,12 +98,12 @@ export function SortableList({
               key={id}
               data-sort-id={id}
               data-testid="sort-row"
-              className={`flex items-center gap-3 rounded-xl border bg-[#fffdf8] px-3 py-3 shadow-[0_6px_18px_-16px_rgb(60_45_20/0.5)] md:px-4 ${dragId === id ? "border-gold shadow-md" : "border-cream-line"}`}
+              className={`flex items-center gap-3 rounded-xl border bg-adm-card px-3 py-3 shadow-[0_6px_18px_-16px_rgb(60_45_20/0.5)] md:px-4 ${dragId === id ? "border-adm-gold shadow-md" : "border-adm-ink/10"}`}
             >
               <button
                 type="button"
                 aria-label="اسحب لتغيير الترتيب، أو استخدم السهمين للأعلى والأسفل"
-                className="inline-flex size-10 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-lg text-on-cream-muted hover:bg-cream-2 hover:text-on-cream"
+                className="inline-flex size-10 shrink-0 cursor-grab touch-none select-none items-center justify-center rounded-lg text-adm-muted hover:bg-adm-ground hover:text-adm-ink"
                 onPointerDown={(e) => {
                   e.preventDefault();
                   (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
@@ -127,8 +127,8 @@ export function SortableList({
                   {it.menu}
                   <MenuSeparator />
                   <div className="px-3 pt-1 pb-2">
-                    <p className="mb-2 flex items-center gap-2 text-on-cream">
-                      <span aria-hidden="true" className="text-on-cream-muted">↕</span>تغيير الترتيب
+                    <p className="mb-2 flex items-center gap-2 text-adm-ink">
+                      <span aria-hidden="true" className="text-adm-muted">↕</span>تغيير الترتيب
                     </p>
                     <div className="flex gap-2">
                       <button type="button" className={iconBtn} disabled={pending || idx === 0} onClick={() => move(id, -1)} aria-label="نقل للأعلى">↑</button>
@@ -147,7 +147,7 @@ export function SortableList({
         })}
       </ol>
       <p aria-live="polite" className="mt-2 min-h-5 text-sm">
-        {pending ? <span className="text-on-cream-muted">جارٍ حفظ الترتيب…</span> : msg?.message ? <span data-testid="order-msg" data-ok={msg.ok ? "1" : "0"} className={msg.ok ? "text-success" : "text-danger"}>{msg.message}</span> : null}
+        {pending ? <span className="text-adm-muted">جارٍ حفظ الترتيب…</span> : msg?.message ? <span data-testid="order-msg" data-ok={msg.ok ? "1" : "0"} className={msg.ok ? "text-adm-pub" : "text-adm-danger-text"}>{msg.message}</span> : null}
       </p>
     </div>
   );

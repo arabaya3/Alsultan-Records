@@ -99,7 +99,7 @@ export function BulkAltProvider({ albumId, children }: { albumId: string; childr
         data-testid="bulk-alt-bar"
         data-dirty={dirtyIds.length}
         className={`sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mt-4 flex flex-wrap items-center gap-3 rounded-md border bg-ivory p-3 shadow-lg ${
-          dirtyIds.length ? "border-gold" : "border-cream-line"
+          dirtyIds.length ? "border-adm-gold" : "border-adm-ink/10"
         }`}
       >
         <p className="text-sm" aria-live="polite">
@@ -110,12 +110,12 @@ export function BulkAltProvider({ albumId, children }: { albumId: string; childr
           onClick={save}
           disabled={!dirtyIds.length || busy}
           data-testid="bulk-alt-save"
-          className="inline-flex min-h-11 items-center rounded-sm bg-gold px-4 text-sm font-medium text-ink hover:bg-gold-press disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-sm bg-adm-gold px-4 text-sm font-medium text-ink hover:bg-adm-gold-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "جارٍ الحفظ…" : "حفظ الأوصاف"}
         </button>
         {msg ? (
-          <p role={msg.ok ? "status" : "alert"} data-testid="bulk-alt-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-success" : "text-danger"}`}>
+          <p role={msg.ok ? "status" : "alert"} data-testid="bulk-alt-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-adm-pub" : "text-adm-danger-text"}`}>
             {msg.text}
           </p>
         ) : null}
@@ -147,7 +147,7 @@ export function AltField({ photoId, initial, index }: { photoId: string; initial
   return (
     <div className="mt-2 text-sm">
       <label htmlFor={id} className="mb-1 block font-medium">
-        وصف الصورة {index} (نص بديل){dirty ? <span className="ms-2 text-xs text-gold-press">· غير محفوظ</span> : null}
+        وصف الصورة {index} (نص بديل){dirty ? <span className="ms-2 text-xs text-adm-gold-deep">· غير محفوظ</span> : null}
       </label>
       <input
         ref={input}
@@ -162,19 +162,19 @@ export function AltField({ photoId, initial, index }: { photoId: string; initial
           setValue(e.target.value);
           ctx?.setValue(photoId, e.target.value, initial);
         }}
-        className={`${inputCls} w-full ${error ? "!border-danger" : ""}`}
+        className={`${inputCls} w-full ${error ? "!border-adm-danger" : ""}`}
       />
       {error ? (
-        <div id={`${id}-err`} role="alert" data-testid="photo-alt-error" className="mt-1 text-xs text-danger">
+        <div id={`${id}-err`} role="alert" data-testid="photo-alt-error" className="mt-1 text-xs text-adm-danger-text">
           <p>{error}</p>
           {conflict !== undefined ? (
-            <p data-testid="photo-alt-conflict" className="mt-1 rounded-sm bg-cream-2 p-2 text-on-cream">
+            <p data-testid="photo-alt-conflict" className="mt-1 rounded-sm bg-adm-ground p-2 text-adm-ink">
               النص المحفوظ حالياً: <bdi dir={bidiDir(conflict)}>{conflict || "(فارغ)"}</bdi>
             </p>
           ) : null}
         </div>
       ) : (
-        <p id={`${id}-help`} className="mt-1 text-xs text-on-cream-muted">
+        <p id={`${id}-help`} className="mt-1 text-xs text-adm-muted">
           وصف قصير لما في الصورة لمن لا يراها. يُحفظ مع «حفظ الأوصاف».
         </p>
       )}

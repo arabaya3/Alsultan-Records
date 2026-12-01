@@ -19,11 +19,11 @@ export function PhotoPicker({ name, label, photos, defaultValue }: { name: strin
       <div className="flex flex-wrap items-center gap-3">
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/p/${value}/thumb`} alt="الصورة المختارة" className="h-20 w-28 rounded-sm border border-cream-line object-cover" />
+          <img src={`/p/${value}/thumb`} alt="الصورة المختارة" className="h-20 w-28 rounded-sm border border-adm-ink/10 object-cover" />
         ) : (
-          <span className="flex h-20 w-28 items-center justify-center rounded-sm border border-dashed border-cream-line text-xs text-on-cream-muted">بدون صورة</span>
+          <span className="flex h-20 w-28 items-center justify-center rounded-sm border border-dashed border-adm-ink/10 text-xs text-adm-muted">بدون صورة</span>
         )}
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="min-h-10 rounded-sm border border-cream-line bg-[#fffdf8] px-3">
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="min-h-10 rounded-sm border border-adm-ink/10 bg-adm-card px-3">
           {open ? "إغلاق" : "اختيار صورة"}
         </button>
         {value ? (
@@ -33,14 +33,14 @@ export function PhotoPicker({ name, label, photos, defaultValue }: { name: strin
               setValue("");
               e.currentTarget.form?.dispatchEvent(new Event("change", { bubbles: true }));
             }}
-            className="min-h-10 px-2 text-danger underline"
+            className="min-h-10 px-2 text-adm-danger-text underline"
           >
             إزالة
           </button>
         ) : null}
       </div>
       {open ? (
-        <div className="mt-3 rounded-md border border-cream-line p-2">
+        <div className="mt-3 rounded-md border border-adm-ink/10 p-2">
           {photos.length ? (
             <>
               <label className="mb-2 block">
@@ -66,7 +66,7 @@ export function PhotoPicker({ name, label, photos, defaultValue }: { name: strin
                           setOpen(false);
                           e.currentTarget.form?.dispatchEvent(new Event("change", { bubbles: true }));
                         }}
-                        className={`block w-full overflow-hidden rounded-sm border-2 ${value === p.id ? "border-gold" : "border-transparent"}`}
+                        className={`block w-full overflow-hidden rounded-sm border-2 ${value === p.id ? "border-adm-gold" : "border-transparent"}`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={`/p/${p.id}/thumb`} alt={`صورة من ${p.album}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
@@ -76,7 +76,7 @@ export function PhotoPicker({ name, label, photos, defaultValue }: { name: strin
               </ul>
             </>
           ) : (
-            <p className="text-on-cream-muted">لا توجد صور منشورة بعد. أضف صوراً من «ألبومات الصور».</p>
+            <p className="text-adm-muted">لا توجد صور منشورة بعد. أضف صوراً من «ألبومات الصور».</p>
           )}
         </div>
       ) : null}
@@ -99,7 +99,7 @@ export function SlugField({ defaultValue, prefix }: { defaultValue?: string; pre
 export function ItemsEditor({ defaultValue = [], max = 20, legend = "ماذا يشمل العرض؟ (بنود)" }: { defaultValue?: string[]; max?: number; legend?: string }) {
   const [rows, setRows] = useState(() => (defaultValue.length ? defaultValue : [""]).map((v, i) => ({ k: i, v })));
   const [next, setNext] = useState(rows.length);
-  const btn = "min-h-10 min-w-10 rounded-sm border border-cream-line bg-[#fffdf8] text-sm disabled:opacity-40";
+  const btn = "min-h-10 min-w-10 rounded-sm border border-adm-ink/10 bg-adm-card text-sm disabled:opacity-40";
   const swap = (i: number, j: number) =>
     setRows((r) => {
       if (j < 0 || j >= r.length) return r;
@@ -126,7 +126,7 @@ export function ItemsEditor({ defaultValue = [], max = 20, legend = "ماذا ي
             <button type="button" className={btn} aria-label="أسفل" disabled={i === rows.length - 1} onClick={() => swap(i, i + 1)}>
               ↓
             </button>
-            <button type="button" className={`${btn} text-danger`} aria-label="حذف البند" onClick={() => setRows((x) => x.filter((y) => y.k !== r.k))}>
+            <button type="button" className={`${btn} text-adm-danger-text`} aria-label="حذف البند" onClick={() => setRows((x) => x.filter((y) => y.k !== r.k))}>
               ×
             </button>
           </li>
@@ -139,7 +139,7 @@ export function ItemsEditor({ defaultValue = [], max = 20, legend = "ماذا ي
           setRows((x) => [...x, { k: next, v: "" }]);
           setNext((n) => n + 1);
         }}
-        className="mt-2 min-h-10 rounded-sm border border-cream-line bg-[#fffdf8] px-3"
+        className="mt-2 min-h-10 rounded-sm border border-adm-ink/10 bg-adm-card px-3"
       >
         + إضافة بند
       </button>

@@ -112,18 +112,18 @@ export function MediaUploader({ eventId }: { eventId: string }) {
           onClick={start}
           disabled={busy}
           data-testid="upload-start"
-          className="inline-flex min-h-10 items-center rounded-sm bg-gold px-4 text-sm font-medium text-ink hover:bg-gold-press disabled:opacity-50"
+          className="inline-flex min-h-10 items-center rounded-sm bg-adm-gold px-4 text-sm font-medium text-ink hover:bg-adm-gold-hover disabled:opacity-50"
         >
           {busy ? "جارٍ الرفع…" : "رفع"}
         </button>
       </div>
-      <p className="text-xs text-on-cream-muted">صور حتى 50MB، فيديو حتى 2GB، PDF/ZIP. يُرفع كل ملف مباشرة إلى التخزين الخاص.</p>
+      <p className="text-xs text-adm-muted">صور حتى 50MB، فيديو حتى 2GB، PDF/ZIP. يُرفع كل ملف مباشرة إلى التخزين الخاص.</p>
       {rows.length ? (
-        <ul className="divide-y divide-cream-line rounded-md border border-cream-line text-sm" aria-live="polite">
+        <ul className="divide-y divide-adm-ink/10 rounded-md border border-adm-ink/10 text-sm" aria-live="polite">
           {rows.map((r, i) => (
             <li key={i} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2" data-testid="upload-row" data-state={r.state}>
               <span className="min-w-0 truncate" dir="ltr">{r.name}</span>
-              <span className={r.state === "failed" ? "text-danger" : r.state === "partial" ? "text-on-cream" : r.state === "done" ? "text-success" : "text-on-cream-muted"}>
+              <span className={r.state === "failed" ? "text-adm-danger-text" : r.state === "partial" ? "text-adm-ink" : r.state === "done" ? "text-adm-pub" : "text-adm-muted"}>
                 {STATE_LABEL[r.state]}{r.message ? ` · ${r.message}` : ""}
               </span>
             </li>

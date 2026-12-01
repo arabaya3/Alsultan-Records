@@ -28,8 +28,8 @@ async function Payments({ params }: { params: Promise<{ eventId: string }> }) {
       {/* Totals are computed by the event_financials RPC only — never summed on the client. */}
       <dl className="grid gap-4 sm:grid-cols-4" data-testid="financials">
         {cards.map(([label, value]) => (
-          <div key={label} className="rounded-md border border-cream-line bg-[#fffdf8] p-4">
-            <dt className="text-sm text-on-cream-muted">{label}</dt>
+          <div key={label} className="rounded-md border border-adm-ink/10 bg-adm-card p-4">
+            <dt className="text-sm text-adm-muted">{label}</dt>
             <dd className="mt-1 font-display text-xl font-semibold">{value}</dd>
           </div>
         ))}
@@ -37,14 +37,14 @@ async function Payments({ params }: { params: Promise<{ eventId: string }> }) {
       <section aria-labelledby="p-h">
         <h2 id="p-h" className="mb-4 text-2xl font-bold">سجل الدفعات</h2>
         {res.payments.length ? (
-          <ul className="divide-y divide-cream-line rounded-md border border-cream-line bg-[#fffdf8]">
+          <ul className="divide-y divide-cream-line rounded-md border border-adm-ink/10 bg-adm-card">
             {res.payments.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <p className="font-medium">{p.kind === "refund" ? "استرداد" : "دفعة"}{p.method ? ` · ${paymentMethodLabel(p.method)}` : ""}</p>
-                  <p className="text-sm text-on-cream-muted">{dateAr(p.received_at)}{p.reference ? ` · ${p.reference}` : ""}</p>
+                  <p className="text-sm text-adm-muted">{dateAr(p.received_at)}{p.reference ? ` · ${p.reference}` : ""}</p>
                 </div>
-                <p className={`font-semibold ${p.kind === "refund" ? "text-danger" : ""}`}>
+                <p className={`font-semibold ${p.kind === "refund" ? "text-adm-danger-text" : ""}`}>
                   {p.kind === "refund" ? "− " : ""}
                   {money(p.amount, p.currency)}
                 </p>
@@ -52,7 +52,7 @@ async function Payments({ params }: { params: Promise<{ eventId: string }> }) {
             ))}
           </ul>
         ) : (
-          <p className="text-on-cream-muted">لم تُسجَّل أي دفعات بعد.</p>
+          <p className="text-adm-muted">لم تُسجَّل أي دفعات بعد.</p>
         )}
       </section>
     </div>

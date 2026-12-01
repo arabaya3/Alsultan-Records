@@ -14,3 +14,12 @@ describe("fmtDayLong", () => {
     expect(fmtDayLong("bad")).toBe("—");
   });
 });
+
+describe("fmtDate", () => {
+  it("uses the long form with the Palestine day", async () => {
+    const { fmtDate } = await import("./format");
+    expect(fmtDate("2026-11-30")).toBe("30 تشرين الثاني 2026");
+    expect(fmtDate("2026-11-30T23:30:00Z")).toBe("1 كانون الأول 2026"); // already the next day in Palestine
+    expect(fmtDate(null)).toBe("—");
+  });
+});

@@ -116,7 +116,7 @@ function AlbumFields({ a, categories }: { a?: Album; categories: Category[] }) {
       <Field label="الوصف (اختياري)" className="sm:col-span-2">
         <textarea name="description" rows={3} maxLength={LONG_TEXT} defaultValue={a?.description ?? ""} className={inputCls} />
       </Field>
-      <p className="text-xs text-on-cream-muted sm:col-span-2" data-testid="album-dates-note">
+      <p className="text-xs text-adm-muted sm:col-span-2" data-testid="album-dates-note">
         تاريخ المناسبة اختياري ويقبل أي يوم (ماضٍ أو قادم)، ويظهر للزوار فقط إذا عبّأته. ترتيب الألبومات في الموقع حسب تاريخ النشر:
         يُسجَّل تلقائياً أول مرة تنشر فيها الألبوم، والألبوم الأحدث نشراً يظهر أولاً. تعديل الألبوم أو إضافة صور له لا يغيّر مكانه.
         {a?.published_at ? ` نُشر أول مرة: ${dateAr(a.published_at)}.` : ""}
@@ -144,7 +144,7 @@ function CategoriesCard({ categories }: { categories: Category[] }) {
       <div className="space-y-3" data-testid="album-categories">
         {categories.length ? (
           categories.map((c) => (
-            <div key={c.id} className="flex flex-wrap items-end gap-2 rounded-md border border-cream-line p-2" data-testid="album-category-row" data-slug={c.slug}>
+            <div key={c.id} className="flex flex-wrap items-end gap-2 rounded-md border border-adm-ink/10 p-2" data-testid="album-category-row" data-slug={c.slug}>
               <ActionForm action={updateCategory} submitLabel="حفظ" kind="ghost" className="flex-1">
                 <input type="hidden" name="id" value={c.id} />
                 <div className="grid items-end gap-2 sm:grid-cols-4">
@@ -271,11 +271,11 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
     <>
       {header}
       <AlbumsTabs view={view} />
-      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-cream-line bg-[#fffdf8] p-3">
-        <p className="ms-1 font-display text-base font-bold" data-testid="albums-count">
+      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-adm-ink/10 bg-adm-card p-3">
+        <p className="ms-1 text-base font-bold" data-testid="albums-count">
           {rows.length.toLocaleString("en-US")} {rows.length === 1 ? "ألبوم" : "ألبومات"}
         </p>
-        <span aria-hidden="true" className="h-8 w-px bg-cream-line" />
+        <span aria-hidden="true" className="h-8 w-px bg-adm-ink/10" />
         <FilterChips
           base="/admin/albums"
           param="status"
@@ -296,28 +296,28 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
         </div>
       ) : null}
       {rows.length ? (
-        <div className="overflow-hidden rounded-2xl border border-cream-line bg-[#fffdf8] shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]">
-          <div aria-hidden="true" className={`hidden gap-3 bg-cream-2 px-5 py-3 text-sm font-semibold text-on-cream-muted md:grid ${cols}`}>
+        <div className="overflow-hidden rounded-2xl border border-adm-ink/10 bg-adm-card shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]">
+          <div aria-hidden="true" className={`hidden gap-3 bg-adm-ground px-5 py-3 text-sm font-semibold text-adm-muted md:grid ${cols}`}>
             <span>الألبوم</span>
             <span>التصنيف</span>
             <span>الصور</span>
             <span>حالة النشر</span>
             <span />
           </div>
-          <ul aria-label="قائمة الألبومات" className="divide-y divide-cream-line">
+          <ul aria-label="قائمة الألبومات" className="divide-y divide-adm-ink/10">
             {rows.map((a) => {
               const c = counts.get(a.id) ?? { all: 0, visible: 0, open: 0 };
               return (
                 <li key={a.id} data-testid="album-row" data-slug={a.slug} className={`grid items-center gap-x-3 gap-y-2 px-5 py-3 ${cols}`}>
                   <span className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-gold/15 text-gold-press">
+                    <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-adm-gold/15 text-adm-gold-deep">
                       <IconImage size={20} />
                     </span>
                     <span className="min-w-0">
-                      <Link href={`/admin/albums/${a.id}`} className="font-display font-bold break-words underline-offset-2 hover:underline">
+                      <Link href={`/admin/albums/${a.id}`} className=" font-bold break-words underline-offset-2 hover:underline">
                         <bdi dir={bidiDir(a.title)}>{a.title}</bdi>
                       </Link>
-                      <span className="block truncate text-xs text-on-cream-muted" dir="ltr" style={{ textAlign: "end" }}>
+                      <span className="block truncate text-xs text-adm-muted" dir="ltr" style={{ textAlign: "end" }}>
                         {a.slug}
                       </span>
                     </span>
@@ -326,8 +326,8 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
                   <span className="text-sm">
                     <span className="font-bold">{c.visible.toLocaleString("en-US")}</span> من {c.all.toLocaleString("en-US")} ظاهرة
                     {c.open ? (
-                      <span className="mt-1 flex w-fit items-center gap-1.5 rounded-md bg-gold/20 px-2 py-0.5 text-xs font-semibold text-gold-text" data-testid="album-open-photos">
-                        <span aria-hidden="true" className="size-1.5 rounded-full bg-gold-press" />
+                      <span className="mt-1 flex w-fit items-center gap-1.5 rounded-md bg-adm-gold/20 px-2 py-0.5 text-xs font-semibold text-adm-gold-deep" data-testid="album-open-photos">
+                        <span aria-hidden="true" className="size-1.5 rounded-full bg-adm-gold-hover" />
                         {c.open.toLocaleString("en-US")} غير مكتملة
                       </span>
                     ) : null}
@@ -342,7 +342,7 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
                     ) : (
                       <StatusPill label="مسودة" icon={null} />
                     )}
-                    {a.published_at ? <span className="mt-1 block text-xs text-on-cream-muted">نُشر في {dateAr(a.published_at)}</span> : null}
+                    {a.published_at ? <span className="mt-1 block text-xs text-adm-muted">نُشر في {dateAr(a.published_at)}</span> : null}
                   </span>
                   <span className="md:justify-self-end">
                     <Link href={`/admin/albums/${a.id}`} className={btn("ghost", "gap-2")}>
@@ -355,7 +355,7 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
           </ul>
         </div>
       ) : (
-        <div className="rounded-2xl border border-cream-line bg-[#fffdf8]">
+        <div className="rounded-2xl border border-adm-ink/10 bg-adm-card">
           <EmptyState
             icon={<IconImage size={40} />}
             title={status || search ? "لا توجد ألبومات مطابقة" : view === "trash" ? "سلة المحذوفات فارغة" : view === "archived" ? "لا توجد ألبومات مؤرشفة" : "لا توجد ألبومات بعد"}
@@ -380,7 +380,7 @@ export async function AlbumNewPage() {
         <NewAlbumForm>
           <AlbumFields categories={categories} />
         </NewAlbumForm>
-        <p className="mt-2 text-xs text-on-cream-muted">يُنشأ الألبوم مسودة (ما بينشر تلقائياً). الصور المختارة تبلّش ترفع فوراً بصفحة الألبوم، وبتقدر تضيف صور لاحقاً من نفس الصفحة.</p>
+        <p className="mt-2 text-xs text-adm-muted">يُنشأ الألبوم مسودة (ما بينشر تلقائياً). الصور المختارة تبلّش ترفع فوراً بصفحة الألبوم، وبتقدر تضيف صور لاحقاً من نفس الصفحة.</p>
       </Card>
     </>
   );
@@ -443,7 +443,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
           <span className="flex flex-wrap items-center gap-2">
             {albumState(a)} · {readyCount} صورة جاهزة · {visible} ظاهرة للزوار
             {notReady ? (
-              <span className="text-xs text-gold-press" data-testid="album-not-ready">
+              <span className="text-xs text-adm-gold-deep" data-testid="album-not-ready">
                 · {notReady} صورة غير جاهزة بعد، لا تظهر في الموقع حتى تجهز
               </span>
             ) : null}
@@ -508,15 +508,15 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                 const url = thumbOf(p);
                 const isCover = a.cover_photo_id === p.id;
                 return (
-                  <li key={p.id} className="rounded-md border border-cream-line p-2" data-testid="album-photo" data-photo-id={p.id} data-status={p.upload_status}>
+                  <li key={p.id} className="rounded-md border border-adm-ink/10 p-2" data-testid="album-photo" data-photo-id={p.id} data-status={p.upload_status}>
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
-                      <img src={url} alt={p.alt_text ?? ""} loading="lazy" className="aspect-[4/3] w-full rounded-sm bg-cream-2 object-contain" />
+                      <img src={url} alt={p.alt_text ?? ""} loading="lazy" className="aspect-[4/3] w-full rounded-sm bg-adm-ground object-contain" />
                     ) : (
-                      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-cream-2 text-sm text-on-cream-muted">{STATUS_LABEL[p.upload_status] ?? "—"}</div>
+                      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-adm-ground text-sm text-adm-muted">{STATUS_LABEL[p.upload_status] ?? "—"}</div>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1">
-                      <span className="text-xs text-on-cream-muted">#{i + 1}</span>
+                      <span className="text-xs text-adm-muted">#{i + 1}</span>
                       {isCover ? (
                         <span data-testid="photo-cover-badge">
                           <Badge tone="gold">غلاف الألبوم</Badge>
@@ -526,12 +526,12 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                       {p.upload_status !== "ready" ? <Badge tone={p.upload_status === "failed" ? "danger" : "neutral"}>{STATUS_LABEL[p.upload_status]}</Badge> : null}
                       {p.upload_status === "ready" && !p.variants?.thumb ? <Badge tone="danger">بلا معاينات</Badge> : null}
                       {p.width && p.height ? (
-                        <span className="text-xs text-on-cream-muted" dir="ltr">
+                        <span className="text-xs text-adm-muted" dir="ltr">
                           {p.width}×{p.height}
                         </span>
                       ) : null}
                     </div>
-                    {p.upload_status === "failed" && p.last_error ? <p className="mt-1 text-xs text-danger" data-testid="photo-error">{photoErrorText(p.last_error)}</p> : null}
+                    {p.upload_status === "failed" && p.last_error ? <p className="mt-1 text-xs text-adm-danger-text" data-testid="photo-error">{photoErrorText(p.last_error)}</p> : null}
                     <div className="mt-2 flex flex-wrap gap-1">
                       {!isCover && p.upload_status === "ready" ? (
                         <ActionForm action={setAlbumCover} submitLabel="اجعلها الغلاف" kind="ghost" inline testId="photo-set-cover">
@@ -550,7 +550,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                     </div>
                     <AltField photoId={p.id} initial={p.alt_text ?? ""} index={i + 1} />
                     {/* Destructive action apart from the everyday ones, with an explicit confirmation. */}
-                    <div className="mt-3 flex justify-end border-t border-cream-line pt-2">
+                    <div className="mt-3 flex justify-end border-t border-adm-ink/10 pt-2">
                       <ActionForm
                         action={trashPhoto}
                         submitLabel="احذفها"
@@ -580,10 +580,10 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
               {trashed.map((p) => {
                 const url = thumbOf(p);
                 return (
-                  <li key={p.id} className="rounded-md border border-cream-line p-2" data-photo-id={p.id}>
+                  <li key={p.id} className="rounded-md border border-adm-ink/10 p-2" data-photo-id={p.id}>
                     {url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
-                      <img src={url} alt="" loading="lazy" className="aspect-square w-full rounded-sm bg-cream-2 object-cover opacity-60" />
+                      <img src={url} alt="" loading="lazy" className="aspect-square w-full rounded-sm bg-adm-ground object-cover opacity-60" />
                     ) : null}
                     <ActionForm action={restorePhoto} submitLabel="استرجاع" kind="ghost" inline>
                       <input type="hidden" name="id" value={p.id} />
@@ -592,7 +592,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                 );
               })}
             </ul>
-            <p className="mt-2 text-xs text-on-cream-muted">تبقى ملفاتها في التخزين حتى الحذف النهائي للألبوم.</p>
+            <p className="mt-2 text-xs text-adm-muted">تبقى ملفاتها في التخزين حتى الحذف النهائي للألبوم.</p>
           </Card>
         ) : null}
 
@@ -658,12 +658,12 @@ export async function AlbumPreviewPage({ params }: { params: IdParams }) {
       <article className="rounded-md bg-ink p-6 text-on-dark">
         <h2 className="text-3xl font-bold">
           <bdi dir={bidiDir(a.title)}>{a.title}</bdi>
-          <span className="text-gold">.</span>
+          <span className="text-adm-gold-deep">.</span>
         </h2>
         {a.description ? <p className="mt-3 max-w-3xl whitespace-pre-line text-on-dark/90">{a.description}</p> : null}
         {a.source_label ? <p className="mt-2 text-sm text-muted">المصدر: {a.source_label}</p> : null}
       </article>
-      <div className="mt-6 rounded-md bg-cream p-4">
+      <div className="mt-6 rounded-md bg-adm-ground p-4">
         {shown.length ? (
           <AlbumGallery
             albumTitle={a.title}

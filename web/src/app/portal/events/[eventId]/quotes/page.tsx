@@ -18,7 +18,7 @@ async function Quotes({ params }: { params: Promise<{ eventId: string }> }) {
   return (
     <ul className="grid gap-6">
       {quotes.map((q) => (
-        <li key={q.id} className="rounded-md border border-cream-line bg-[#fffdf8] p-5 md:p-6">
+        <li key={q.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-5 md:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold">
               عرض سعر <span dir="ltr">{q.quote_no}</span>
@@ -26,7 +26,7 @@ async function Quotes({ params }: { params: Promise<{ eventId: string }> }) {
             <StatusPill status={q.status === "sent" ? "review" : q.status === "accepted" ? "approved" : "in_progress"} label={QUOTE_STATUS[q.status]} />
           </div>
           <table className="w-full text-sm">
-            <thead className="text-on-cream-muted">
+            <thead className="text-adm-muted">
               <tr>
                 <th className="py-2 text-start font-medium">البند</th>
                 <th className="py-2 text-start font-medium">الكمية</th>
@@ -58,7 +58,7 @@ async function Quotes({ params }: { params: Promise<{ eventId: string }> }) {
           <div className="mt-5">
             {q.status === "sent" ? (
               <>
-                {q.valid_until ? <p className="mb-3 text-sm text-on-cream-muted">صالح حتى {dateAr(q.valid_until)}</p> : null}
+                {q.valid_until ? <p className="mb-3 text-sm text-adm-muted">صالح حتى {dateAr(q.valid_until)}</p> : null}
                 <ConfirmAction
                   label="الموافقة على العرض"
                   confirmText={`توافق على العرض بقيمة ${money(q.total, q.currency)}؟`}
@@ -67,7 +67,7 @@ async function Quotes({ params }: { params: Promise<{ eventId: string }> }) {
                 />
               </>
             ) : q.status === "accepted" && q.accepted_at ? (
-              <p className="text-success">وافقت على هذا العرض في {dateAr(q.accepted_at)}.</p>
+              <p className="text-adm-pub">وافقت على هذا العرض في {dateAr(q.accepted_at)}.</p>
             ) : null}
           </div>
         </li>

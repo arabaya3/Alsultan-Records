@@ -56,11 +56,11 @@ export async function FacebookSettingsPage({ result }: { result?: string } = {})
           {result === "connected" ? <Notice>تم ربط الصفحة.</Notice> : result && FAILURE_TEXT[result] ? <Notice>{FAILURE_TEXT[result]}</Notice> : null}
           {canConnect ? (
             // A full page navigation: the answer comes back from Facebook.
-            <a href="/api/facebook/connect" data-testid="facebook-connect" className="inline-flex min-h-11 items-center rounded-sm bg-gold px-4 font-medium text-ink hover:bg-gold-press">
+            <a href="/api/facebook/connect" data-testid="facebook-connect" className="inline-flex min-h-11 items-center rounded-sm bg-adm-gold px-4 font-medium text-ink hover:bg-adm-gold-hover">
               {connected ? "إعادة الربط" : "ربط صفحة فيسبوك"}
             </a>
           ) : (
-            <p data-testid="facebook-not-configured" className="text-on-cream-muted">زر الربط يظهر بعد إعداد تطبيق Meta (META_APP_ID وMETA_APP_SECRET).</p>
+            <p data-testid="facebook-not-configured" className="text-adm-muted">زر الربط يظهر بعد إعداد تطبيق Meta (META_APP_ID وMETA_APP_SECRET).</p>
           )}
           <Notice>
             الربط يتم بتسجيل الدخول بحساب فيسبوك الخاص بك عبر تطبيق Meta رسمي. الموقع لا يطلب كلمة سر فيسبوك أبداً، ورمز الوصول يُحفظ على الخادم فقط.

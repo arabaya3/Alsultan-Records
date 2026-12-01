@@ -32,10 +32,10 @@ async function Files({ params }: { params: Promise<{ eventId: string }> }) {
           <h2 id="d-h" className="mb-4 text-2xl font-bold">الأعمال</h2>
           <ul className="grid gap-4">
             {deliv.map((d) => (
-              <li key={d.id} className="rounded-md border border-cream-line bg-[#fffdf8] p-5">
+              <li key={d.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p>
-                    <span className="text-on-cream-muted">{DELIVERABLE_KIND[d.kind]} · </span>
+                    <span className="text-adm-muted">{DELIVERABLE_KIND[d.kind]} · </span>
                     <span className="font-semibold"><bdi dir={bidiDir(d.title)}>{d.title}</bdi></span>
                   </p>
                   <StatusPill status={d.status} />
@@ -58,12 +58,12 @@ async function Files({ params }: { params: Promise<{ eventId: string }> }) {
       {files.length ? (
         <section aria-labelledby="f-h">
           <h2 id="f-h" className="mb-4 text-2xl font-bold">ملفات للتنزيل</h2>
-          <ul className="divide-y divide-cream-line rounded-md border border-cream-line bg-[#fffdf8]">
+          <ul className="divide-y divide-cream-line rounded-md border border-adm-ink/10 bg-adm-card">
             {files.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 p-4" data-testid="file-row">
                 <div className="min-w-0">
                   <p className="font-medium">{f.kind === "video" ? "فيديو" : "مستند"}</p>
-                  <p className="text-sm text-on-cream-muted">{[size(f.bytes), dateAr(f.createdAt)].filter(Boolean).join(" · ")}</p>
+                  <p className="text-sm text-adm-muted">{[size(f.bytes), dateAr(f.createdAt)].filter(Boolean).join(" · ")}</p>
                 </div>
                 <DownloadButton assetId={f.id} />
               </li>

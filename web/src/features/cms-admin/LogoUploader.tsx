@@ -49,7 +49,7 @@ export function LogoUploader() {
       <label className="block text-sm">
         <span className="mb-1 block font-medium">ملف الشعار</span>
         <input type="file" name="file" required accept="image/png,image/webp,image/jpeg" className="block w-full text-sm" />
-        <span className="mt-1 block text-xs text-on-cream-muted">
+        <span className="mt-1 block text-xs text-adm-muted">
           PNG أو WebP أو JPEG، حتى 2 ميغابايت، من 256×256 إلى 4000×4000 بكسل. يُفضّل خلفية شفافة. لا يتغير الشعار في الموقع حتى تضغط «تفعيل».
         </span>
       </label>
@@ -62,7 +62,7 @@ export function LogoUploader() {
           {pending ? "جارٍ الرفع…" : "رفع شعار جديد"}
         </button>
         {msg?.message ? (
-          <p role={msg.ok ? "status" : "alert"} data-testid="action-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-success" : "text-danger"}`}>
+          <p role={msg.ok ? "status" : "alert"} data-testid="action-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-adm-pub" : "text-adm-danger-text"}`}>
             {msg.message}
           </p>
         ) : null}

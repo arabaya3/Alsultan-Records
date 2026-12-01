@@ -92,11 +92,11 @@ export function PaymentForm({
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={pending || !key} className="inline-flex min-h-10 items-center rounded-sm bg-gold px-4 text-sm font-medium text-ink hover:bg-gold-press disabled:opacity-50">
+        <button type="submit" disabled={pending || !key} className="inline-flex min-h-10 items-center rounded-sm bg-adm-gold px-4 text-sm font-medium text-ink hover:bg-adm-gold-hover disabled:opacity-50">
           {pending ? "جارٍ التسجيل…" : "تسجيل"}
         </button>
         {state.message ? (
-          <p role={state.ok ? "status" : "alert"} data-testid="action-msg" className={`text-sm ${state.ok ? "text-success" : "text-danger"}`}>
+          <p role={state.ok ? "status" : "alert"} data-testid="action-msg" className={`text-sm ${state.ok ? "text-adm-pub" : "text-adm-danger-text"}`}>
             {state.message}
           </p>
         ) : null}

@@ -94,7 +94,7 @@ export function Table({ head, children, empty, label }: { head: string[]; childr
           {children}
         </tbody>
       </table>
-      {empty ? <p className="px-4 py-8 text-center text-on-cream-muted">لا توجد سجلات مطابقة.</p> : null}
+      {empty ? <p className="px-4 py-8 text-center text-adm-muted">لا توجد سجلات مطابقة.</p> : null}
     </div>
   );
 }
@@ -133,7 +133,7 @@ export function Pagination({
   if (pages <= 1) return <p className="mt-3 text-sm text-adm-muted">{total} سجل</p>;
   return (
     <nav aria-label="الصفحات" className="mt-3 flex items-center justify-between gap-3 text-sm">
-      <span className="text-on-cream-muted">
+      <span className="text-adm-muted">
         صفحة {page} من {pages} · {total} سجل
       </span>
       <span className="flex gap-2">
@@ -210,7 +210,7 @@ export function SearchBox({
         بحث
       </label>
       <input id="admin-q" name="q" type="search" defaultValue={q} placeholder={placeholder} className="field !h-11 !min-h-11 !rounded-adm !border-adm-ink/20 !bg-adm-card !ps-11" />
-      <button type="submit" aria-label="بحث" className="absolute start-1 inline-flex size-10 items-center justify-center rounded-lg text-on-cream-muted hover:text-on-cream">
+      <button type="submit" aria-label="بحث" className="absolute start-1 inline-flex size-10 items-center justify-center rounded-lg text-adm-muted hover:text-adm-ink">
         <SearchIcon />
       </button>
     </form>

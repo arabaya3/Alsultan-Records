@@ -23,10 +23,10 @@ async function Events() {
       {res.data.map((e) => {
         const awaiting = e.deliverables.filter((d) => d.status === "review").length;
         return (
-          <li key={e.id} className="flex flex-col rounded-md border border-cream-line bg-[#fffdf8] p-6" data-testid="event-card">
+          <li key={e.id} className="flex flex-col rounded-md border border-adm-ink/10 bg-adm-card p-6" data-testid="event-card">
             <div className="mb-4 flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-sm text-on-cream-muted">
+                <p className="text-sm text-adm-muted">
                   {[eventTypeLabel(e.event_type), dateAr(e.event_date), e.city].filter(Boolean).join(" · ")}
                 </p>
                 <h2 className="mt-1 text-2xl font-bold"><bdi dir={bidiDir(e.title)}>{e.title}</bdi></h2>
@@ -41,7 +41,7 @@ async function Events() {
               {awaiting ? <p className="text-sm font-medium">{awaiting} بانتظار مراجعتك</p> : <span />}
               <Link
                 href={`/portal/events/${e.id}`}
-                className="inline-flex min-h-11 items-center rounded-sm bg-gold px-5 font-medium text-ink hover:bg-gold-press"
+                className="inline-flex min-h-11 items-center rounded-sm bg-adm-gold px-5 font-medium text-ink hover:bg-adm-gold-hover"
               >
                 فتح المناسبة
               </Link>
@@ -57,7 +57,7 @@ export default function PortalHome() {
   return (
     <Container className="py-10 md:py-14">
       <h1 className="mb-8 text-3xl font-bold md:text-4xl">
-        مناسباتي<span className="text-gold">.</span>
+        مناسباتي<span className="text-adm-gold-deep">.</span>
       </h1>
       <Suspense
         fallback={

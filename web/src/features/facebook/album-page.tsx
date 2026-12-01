@@ -109,7 +109,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
                     const sent = !!post?.done?.[p.id];
                     return (
                       <li key={p.id}>
-                        <label className="block cursor-pointer rounded-sm border border-hairline p-1 has-[:checked]:border-gold">
+                        <label className="block cursor-pointer rounded-sm border border-hairline p-1 has-[:checked]:border-adm-gold">
                           <span className="block aspect-square bg-night-deep">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             {thumb ? <img src={thumb} alt={p.alt_text ?? ""} className="size-full object-contain" loading="lazy" /> : null}

@@ -4,7 +4,8 @@ export function fmtDate(v: string | null | undefined): string {
   if (!v) return "—";
   const d = v.length === 10 ? new Date(v + "T12:00:00Z") : new Date(v);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: TZ });
+  // «30 تشرين الثاني 2026» everywhere in the dashboard (design handoff), the day as seen in Palestine.
+  return fmtDayLong(d.toLocaleDateString("en-CA", { timeZone: TZ }));
 }
 export function fmtDateTime(v: string | null | undefined): string {
   if (!v) return "—";

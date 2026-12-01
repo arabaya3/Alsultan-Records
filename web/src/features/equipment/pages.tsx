@@ -48,7 +48,7 @@ export async function EquipmentPage({ searchParams }: { searchParams: SP }) {
                   </div>
                 </ActionForm>
                 {lastOut ? (
-                  <p className="mt-3 text-xs text-on-cream-muted">
+                  <p className="mt-3 text-xs text-adm-muted">
                     آخر تسليم: {lastOut.events?.title ?? "—"} · {fmtDateTime(lastOut.out_at)} {lastOut.returned_at ? "· أُرجعت" : "· لم تُرجع"}
                   </p>
                 ) : null}
@@ -57,12 +57,12 @@ export async function EquipmentPage({ searchParams }: { searchParams: SP }) {
                   <ul className="my-2 space-y-1 text-sm">
                     {e.equipment_maintenance.map((m) => (
                       <li key={m.id} className="flex flex-wrap items-center justify-between gap-2">
-                        <span>{m.description} <span className="text-xs text-on-cream-muted">· {fmtDate(m.started_at)}{m.cost ? ` · ${formatMinor(m.cost)}` : ""}</span></span>
+                        <span>{m.description} <span className="text-xs text-adm-muted">· {fmtDate(m.started_at)}{m.cost ? ` · ${formatMinor(m.cost)}` : ""}</span></span>
                         {!m.finished_at ? (
                           <ActionForm action={finishMaintenance} submitLabel="انتهت" kind="ghost" inline>
                             <input type="hidden" name="id" value={m.id} />
                           </ActionForm>
-                        ) : <span className="text-xs text-on-cream-muted">انتهت {fmtDate(m.finished_at)}</span>}
+                        ) : <span className="text-xs text-adm-muted">انتهت {fmtDate(m.finished_at)}</span>}
                       </li>
                     ))}
                   </ul>

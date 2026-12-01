@@ -20,7 +20,7 @@ export async function BackupsPage() {
       <SettingsFrame current="/admin/backups" title="النسخ الاحتياطي" lead="نسخة من كل الجداول + قائمة بملفات التخزين. الملفات نفسها (الصور والفيديو) وحسابات الدخول تُنسخ بشكل منفصل — راجع دليل الاسترجاع.">
       <Card title="نسخة جديدة" className="mb-4">
         <ActionForm action={runBackup} submitLabel="بدء النسخ الآن" kind="primary" testId="backup-form">
-          <p className="text-sm text-on-cream-muted">قد تستغرق دقيقة. تُحفظ في مكان خاص لا يصل إليه العامة.</p>
+          <p className="text-sm text-adm-muted">قد تستغرق دقيقة. تُحفظ في مكان خاص لا يصل إليه العامة.</p>
         </ActionForm>
       </Card>
       {error ? <LoadError /> : (
@@ -31,17 +31,17 @@ export async function BackupsPage() {
             const errs = (Array.isArray(r.errors) ? r.errors : []) as { scope?: string; message?: string }[];
             const rows = Object.values(tables).reduce((a, b) => a + b, 0);
             return (
-              <li key={r.id} className="rounded-md border border-cream-line bg-[#fffdf8] p-4 text-sm" data-testid="backup-run" data-status={r.status}>
+              <li key={r.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-4 text-sm" data-testid="backup-run" data-status={r.status}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{fmtDateTime(r.started_at)}</span>
                   <Badge tone={r.status === "completed" ? "success" : r.status === "running" ? "gold" : "danger"}>{BACKUP_STATUS[r.status]}</Badge>
                 </div>
-                <p className="mt-1 text-on-cream-muted">
+                <p className="mt-1 text-adm-muted">
                   {Object.keys(tables).length} جدولاً · {rows} سجل · ملفات: {Object.entries(objects).map(([b, n]) => `${b} ${n}`).join("، ") || "—"}
                 </p>
-                <p className="mt-1 text-xs text-on-cream-muted" dir="ltr">{r.location ?? ""}</p>
+                <p className="mt-1 text-xs text-adm-muted" dir="ltr">{r.location ?? ""}</p>
                 {errs.length ? (
-                  <ul className="mt-2 list-disc ps-5 text-xs text-danger">
+                  <ul className="mt-2 list-disc ps-5 text-xs text-adm-danger-text">
                     {errs.map((e, i) => <li key={i} dir="ltr">{e.scope}: {e.message}</li>)}
                   </ul>
                 ) : null}
@@ -54,7 +54,7 @@ export async function BackupsPage() {
               </li>
             );
           })}
-          {!data?.length ? <li className="text-sm text-on-cream-muted">لا توجد نسخ بعد.</li> : null}
+          {!data?.length ? <li className="text-sm text-adm-muted">لا توجد نسخ بعد.</li> : null}
         </ul>
       )}
       </SettingsFrame>

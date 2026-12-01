@@ -17,7 +17,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
       <header className="bg-adm-night text-adm-side-text">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-gold focus:px-4 focus:py-2 focus:text-ink"
+          className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-adm-gold focus:px-4 focus:py-2 focus:text-ink"
         >
           تخطَّ إلى المحتوى
         </a>
@@ -29,7 +29,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             </Link>
           </nav>
           <div className="ms-auto">
-            <LogoutButton className="min-h-11 rounded-sm border border-ink-line px-4 text-sm transition-colors hover:border-gold disabled:opacity-60" />
+            <LogoutButton className="min-h-11 rounded-sm border border-ink-line px-4 text-sm transition-colors hover:border-adm-gold disabled:opacity-60" />
           </div>
         </div>
       </header>

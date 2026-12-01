@@ -1,3 +1,4 @@
+import { fmtDayLong } from "@/features/admin/format";
 import { LONG_TEXT, LONG_TEXT_HINT } from "@/lib/text-limits";
 import Image from "next/image";
 import Link from "next/link";
@@ -375,7 +376,7 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
             <p className="whitespace-normal break-words text-sm" data-testid="youtube-title">
               {d?.youtube_title ?? "—"}
             </p>
-            <p className="mt-1 text-xs text-on-cream-muted">
+            <p className="mt-1 text-xs text-adm-muted">
               {v.title_source === "manual" ? "العنوان المعروض يدوي حالياً." : "العنوان المعروض يتبع YouTube."}
             </p>
             {canRestore ? (
@@ -392,7 +393,7 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
                 ["العنوان الأصلي", d?.original_title ?? "—"],
                 ["وصف YouTube", d?.youtube_description ? <span className="whitespace-pre-line">{d.youtube_description}</span> : "—"],
                 ["المصدر", d?.source ?? "—"],
-                ["آخر مراجعة", d?.reviewed_at ? new Date(d.reviewed_at).toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" }) : "—"],
+                ["آخر مراجعة", fmtDayLong(d?.reviewed_at)],
                 ["ملاحظات التحقق", d?.verification_notes ? <span className="whitespace-pre-line">{d.verification_notes}</span> : "—"],
               ]}
             />
@@ -454,7 +455,7 @@ export async function VideoCategoriesPage() {
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
                     {c.is_published ? <Badge tone="success">منشور</Badge> : <Badge>مخفي</Badge>}
-                    <span className="text-xs text-on-cream-muted">{count.get(c.id) ?? 0} فيديو</span>
+                    <span className="text-xs text-adm-muted">{count.get(c.id) ?? 0} فيديو</span>
                     <ActionForm action={moveCategory} submitLabel="↑ أعلى" kind="ghost" inline disabled={i === 0}>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="dir" value="up" />

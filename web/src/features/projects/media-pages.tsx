@@ -156,12 +156,12 @@ export async function EventMedia({ params, searchParams }: { params: Promise<{ i
               const hasVariants = !!(a.variants as Record<string, unknown> | null)?.display;
               const publicId = publicBySource.get(a.id);
               return (
-                <li key={a.id} className="overflow-hidden rounded-md border border-cream-line text-xs" data-testid="media-item" data-variants={hasVariants ? "1" : "0"}>
+                <li key={a.id} className="overflow-hidden rounded-md border border-adm-ink/10 text-xs" data-testid="media-item" data-variants={hasVariants ? "1" : "0"}>
                   {url ? (
                     // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
-                    <img src={url} alt="" loading="lazy" className="aspect-[4/3] w-full bg-cream-2 object-cover" />
+                    <img src={url} alt="" loading="lazy" className="aspect-[4/3] w-full bg-adm-ground object-cover" />
                   ) : (
-                    <div className="grid aspect-[4/3] place-items-center bg-cream-2 text-on-cream-muted">
+                    <div className="grid aspect-[4/3] place-items-center bg-adm-ground text-adm-muted">
                       {a.kind === "video" ? "فيديو" : a.kind === "document" ? "ملف" : "بدون معاينة"}
                     </div>
                   )}
@@ -179,7 +179,7 @@ export async function EventMedia({ params, searchParams }: { params: Promise<{ i
                         {UPLOAD_STATUS[a.upload_status]}
                       </Badge>
                     </div>
-                    {a.width ? <p className="text-on-cream-muted" dir="ltr">{a.width}×{a.height}</p> : null}
+                    {a.width ? <p className="text-adm-muted" dir="ltr">{a.width}×{a.height}</p> : null}
                     {a.kind === "image" && a.upload_status === "ready" && !hasVariants ? (
                       <ActionForm action={retryVariants} submitLabel="إنشاء المعاينات" kind="ghost" inline>
                         <input type="hidden" name="id" value={a.id} />
@@ -203,11 +203,11 @@ export async function EventMedia({ params, searchParams }: { params: Promise<{ i
             })}
           </ul>
         ) : (
-          <p className="text-sm text-on-cream-muted">لا توجد ملفات بعد.</p>
+          <p className="text-sm text-adm-muted">لا توجد ملفات بعد.</p>
         )}
         <Pagination base={`/admin/events/${id}/media`} page={page} total={assets.count ?? 0} size={MEDIA_PAGE} params={{}} />
       </Card>
-      <p className="mt-4 text-xs text-on-cream-muted">
+      <p className="mt-4 text-xs text-adm-muted">
         الفيديو يُحفظ كملف أصلي خاص. البث للعامة يتم عبر مزوّد بث خارجي (انظر توثيق النسخ الاحتياطي والوسائط). <Link className="underline" href="/admin/production">الإنتاج والتسليم</Link>
       </p>
     </>

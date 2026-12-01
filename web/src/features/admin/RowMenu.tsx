@@ -44,8 +44,8 @@ export function RowMenu({ label, children, testId, align = "end" }: { label: str
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex size-11 items-center justify-center rounded-lg border bg-[#fffdf8] text-on-cream transition-colors ${
-          open ? "border-gold ring-2 ring-gold/40" : "border-cream-line hover:border-on-cream-muted"
+        className={`inline-flex size-11 items-center justify-center rounded-lg border bg-adm-card text-adm-ink transition-colors ${
+          open ? "border-adm-gold ring-2 ring-adm-gold/40" : "border-adm-ink/10 hover:border-on-cream-muted"
         }`}
         data-testid={testId ? `${testId}-button` : "row-menu-button"}
       >
@@ -64,7 +64,7 @@ export function RowMenu({ label, children, testId, align = "end" }: { label: str
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a[href]")) setOpen(false);
         }}
-        className={`absolute top-full z-30 mt-1.5 min-w-52 rounded-xl border border-cream-line bg-[#fffdf8] p-1.5 text-sm shadow-[0_16px_40px_-18px_rgb(40_30_10/0.45)] ${
+        className={`absolute top-full z-30 mt-1.5 min-w-52 rounded-xl border border-adm-ink/10 bg-adm-card p-1.5 text-sm shadow-[0_16px_40px_-18px_rgb(40_30_10/0.45)] ${
           align === "end" ? "end-0" : "start-0"
         }`}
       >
@@ -80,14 +80,14 @@ export function MenuLink({ href, children, icon, external }: { href: string; chi
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start hover:bg-cream-2 focus-visible:bg-cream-2"
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start hover:bg-adm-ground focus-visible:bg-adm-ground"
     >
-      {icon ? <span aria-hidden="true" className="text-on-cream-muted">{icon}</span> : null}
+      {icon ? <span aria-hidden="true" className="text-adm-muted">{icon}</span> : null}
       <span className="flex-1">{children}</span>
     </a>
   );
 }
 
 export function MenuSeparator() {
-  return <hr className="my-1 border-cream-line" />;
+  return <hr className="my-1 border-adm-ink/10" />;
 }

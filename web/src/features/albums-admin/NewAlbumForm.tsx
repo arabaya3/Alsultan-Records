@@ -56,7 +56,7 @@ export function NewAlbumForm({ children }: { children: ReactNode }) {
           setDrag(false);
           setFiles((f) => [...f, ...Array.from(e.dataTransfer.files)]);
         }}
-        className={`rounded-md border-2 border-dashed p-3 ${drag ? "border-gold bg-gold/10" : "border-cream-line"}`}
+        className={`rounded-md border-2 border-dashed p-3 ${drag ? "border-adm-gold bg-adm-gold/10" : "border-adm-ink/10"}`}
       >
         <div className="block text-sm">
           <span className="mb-1 block font-medium">صور الألبوم (اختياري — بتقدر تضيف لاحقاً)</span>
@@ -68,11 +68,11 @@ export function NewAlbumForm({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center rounded-sm bg-gold px-5 text-sm font-medium text-ink hover:bg-gold-press disabled:opacity-50">
+        <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center rounded-sm bg-adm-gold px-5 text-sm font-medium text-ink hover:bg-adm-gold-hover disabled:opacity-50">
           {busy ? "جارٍ الإنشاء…" : files.length ? `إنشاء ورفع (${files.length})` : "إنشاء الألبوم"}
         </button>
         {msg ? (
-          <p role={msg.ok ? "status" : "alert"} data-testid="action-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-success" : "text-danger"}`}>
+          <p role={msg.ok ? "status" : "alert"} data-testid="action-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-adm-pub" : "text-adm-danger-text"}`}>
             {msg.text}
           </p>
         ) : null}

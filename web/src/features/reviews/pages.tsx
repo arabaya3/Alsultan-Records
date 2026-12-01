@@ -35,13 +35,13 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
           </div>
           <ul className="space-y-3">
             {data?.map((r) => (
-              <li key={r.id} className="rounded-md border border-cream-line bg-[#fffdf8] p-4 text-sm">
+              <li key={r.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="flex items-center gap-2 font-medium">
                     <input type="checkbox" name="ids" value={r.id} form="rev-bulk" aria-label="تحديد" />
                     {r.display_name ?? r.customers?.full_name ?? "عميل"} · <span dir="ltr">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
                   </label>
-                  <span className="flex items-center gap-2 text-on-cream-muted">
+                  <span className="flex items-center gap-2 text-adm-muted">
                     {r.events?.title ? `${r.events.title} · ` : ""}{fmtDate(r.created_at)}
                     <Badge tone={r.status === "approved" ? "success" : r.status === "rejected" ? "danger" : "gold"}>{REVIEW_STATUS[r.status]}</Badge>
                   </span>
@@ -61,7 +61,7 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
                 </div>
               </li>
             ))}
-            {!data?.length ? <li className="text-sm text-on-cream-muted">لا توجد تقييمات.</li> : null}
+            {!data?.length ? <li className="text-sm text-adm-muted">لا توجد تقييمات.</li> : null}
           </ul>
           <Pagination base="/admin/reviews" page={page} total={count ?? 0} size={PAGE_SIZE} params={params} />
         </>

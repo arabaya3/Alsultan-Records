@@ -10,8 +10,8 @@ export function EventProgress({ status }: { status: string }) {
     <ol className="grid grid-cols-4 gap-1.5" aria-label={`مرحلة المناسبة: ${EVENT_STATUS[status] ?? status}`}>
       {EVENT_STEPS.map((s, i) => (
         <li key={s} className="min-w-0">
-          <span aria-hidden="true" className={`block h-1 rounded-full ${i <= at ? "bg-gold" : "bg-cream-line"}`} />
-          <span className={`mt-1.5 block truncate text-xs ${i === at ? "font-semibold text-on-cream" : "text-on-cream-muted"}`}>
+          <span aria-hidden="true" className={`block h-1 rounded-full ${i <= at ? "bg-adm-gold" : "bg-adm-ink/10"}`} />
+          <span className={`mt-1.5 block truncate text-xs ${i === at ? "font-semibold text-adm-ink" : "text-adm-muted"}`}>
             {EVENT_STATUS[s]}
             {i === at ? <span className="sr-only"> (المرحلة الحالية)</span> : null}
           </span>
@@ -22,29 +22,29 @@ export function EventProgress({ status }: { status: string }) {
 }
 
 const STATUS_TONE: Record<string, string> = {
-  review: "bg-gold/25 text-on-cream",
-  revision_requested: "bg-danger/10 text-danger",
-  approved: "bg-success/10 text-success",
-  delivered: "bg-success/10 text-success",
-  in_progress: "bg-cream-2 text-on-cream-muted",
+  review: "bg-adm-gold/25 text-adm-ink",
+  revision_requested: "bg-adm-danger/10 text-adm-danger-text",
+  approved: "bg-adm-pub/10 text-adm-pub",
+  delivered: "bg-adm-pub/10 text-adm-pub",
+  in_progress: "bg-adm-ground text-adm-muted",
 };
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {
   return (
-    <span className={`inline-block rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_TONE[status] ?? "bg-cream-2"}`}>
+    <span className={`inline-block rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_TONE[status] ?? "bg-adm-ground"}`}>
       {label ?? DELIVERABLE_STATUS[status] ?? status}
     </span>
   );
 }
 
 export function DeliverableList({ items }: { items: DeliverableSummary[] }) {
-  if (!items.length) return <p className="text-sm text-on-cream-muted">لم تبدأ تجهيز الأعمال بعد.</p>;
+  if (!items.length) return <p className="text-sm text-adm-muted">لم تبدأ تجهيز الأعمال بعد.</p>;
   return (
     <ul className="divide-y divide-cream-line">
       {items.map((d) => (
         <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span className="min-w-0 truncate">
-            <span className="text-on-cream-muted">{DELIVERABLE_KIND[d.kind] ?? ""} · </span>
+            <span className="text-adm-muted">{DELIVERABLE_KIND[d.kind] ?? ""} · </span>
             {d.title}
           </span>
           <StatusPill status={d.status} />

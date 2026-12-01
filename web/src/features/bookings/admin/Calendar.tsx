@@ -95,9 +95,9 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p className="flex flex-wrap items-center gap-5 text-base">
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="size-2.5 rounded-full bg-gold" /> مناسبة
+            <span aria-hidden="true" className="size-2.5 rounded-full bg-adm-gold" /> مناسبة
           </span>
-          <span className="inline-flex items-center gap-2 text-on-cream-muted">
+          <span className="inline-flex items-center gap-2 text-adm-muted">
             <span aria-hidden="true" className="size-2.5 rounded-full bg-on-cream-muted/50" /> حجز مؤكد لم يتحوّل بعد
           </span>
         </p>
@@ -116,11 +116,11 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]">
         {/* Month */}
-        <section aria-labelledby="cal-month" className="rounded-2xl border border-cream-line bg-[#fffdf8] p-3 shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)] md:p-4">
-          <h2 id="cal-month" className="py-3 text-center font-display text-2xl font-bold md:text-3xl">
+        <section aria-labelledby="cal-month" className="rounded-2xl border border-adm-ink/10 bg-adm-card p-3 shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)] md:p-4">
+          <h2 id="cal-month" className="py-3 text-center text-2xl font-bold md:text-3xl">
             {MONTHS[m - 1]} {y}
           </h2>
-          <div className="grid grid-cols-7 overflow-hidden rounded-t-lg bg-cream-2 text-center text-xs font-semibold text-on-cream sm:text-sm">
+          <div className="grid grid-cols-7 overflow-hidden rounded-t-lg bg-adm-ground text-center text-xs font-semibold text-adm-ink sm:text-sm">
             {WEEKDAYS.map((d) => (
               <div key={d} className="px-1 py-2.5">
                 <span className="hidden sm:inline">{d}</span>
@@ -128,9 +128,9 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 border-s border-cream-line" data-testid="calendar-grid">
+          <div className="grid grid-cols-7 border-s border-adm-ink/10" data-testid="calendar-grid">
             {cells.map((d, i) => {
-              if (!d) return <div key={i} aria-hidden="true" className="min-h-14 border-e border-b border-cream-line bg-cream-2/60 sm:min-h-20" />;
+              if (!d) return <div key={i} aria-hidden="true" className="min-h-14 border-e border-b border-adm-ink/10 bg-adm-ground/60 sm:min-h-20" />;
               const items = byDay.get(d) ?? [];
               const isToday = d === todayInMonth;
               const isSel = d === day;
@@ -142,11 +142,11 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
                   aria-current={isSel ? "date" : undefined}
                   data-testid="calendar-day"
                   data-day={d}
-                  className={`relative flex min-h-14 flex-col items-end gap-1 border-e border-b border-cream-line p-1.5 transition-colors hover:bg-gold/10 sm:min-h-20 sm:p-2 ${isSel ? "bg-gold/10" : ""}`}
+                  className={`relative flex min-h-14 flex-col items-end gap-1 border-e border-b border-adm-ink/10 p-1.5 transition-colors hover:bg-adm-gold/10 sm:min-h-20 sm:p-2 ${isSel ? "bg-adm-gold/10" : ""}`}
                 >
                   <span
                     className={`inline-grid size-8 place-items-center rounded-full text-sm font-semibold sm:size-9 sm:text-base ${
-                      isToday ? "bg-gold text-ink" : isSel ? "ring-2 ring-gold" : "text-on-cream"
+                      isToday ? "bg-adm-gold text-ink" : isSel ? "ring-2 ring-adm-gold" : "text-adm-ink"
                     }`}
                   >
                     {d}
@@ -155,12 +155,12 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
                   {items.length ? (
                     <span className="flex flex-wrap justify-end gap-1" aria-hidden="true">
                       {items.slice(0, 3).map((it) => (
-                        <span key={it.kind + it.id} className={`size-2 rounded-full ${it.kind === "event" ? "bg-gold" : "bg-on-cream-muted/50"}`} />
+                        <span key={it.kind + it.id} className={`size-2 rounded-full ${it.kind === "event" ? "bg-adm-gold" : "bg-on-cream-muted/50"}`} />
                       ))}
                     </span>
                   ) : null}
                   {items[0] ? (
-                    <span className="hidden w-full truncate text-start text-xs text-on-cream-muted lg:block">{items[0].title}</span>
+                    <span className="hidden w-full truncate text-start text-xs text-adm-muted lg:block">{items[0].title}</span>
                   ) : null}
                 </Link>
               );
@@ -169,17 +169,17 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
         </section>
 
         {/* Chosen day */}
-        <section aria-labelledby="cal-day" className="flex flex-col overflow-hidden rounded-2xl border border-cream-line bg-[#fffdf8] shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]" data-testid="calendar-day-panel">
-          <h2 id="cal-day" className="flex items-center gap-3 border-b border-cream-line bg-cream-2/70 px-5 py-4 font-display text-xl font-bold md:text-2xl">
-            <span className="text-gold-press"><IconCalendar size={28} /></span>
+        <section aria-labelledby="cal-day" className="flex flex-col overflow-hidden rounded-2xl border border-adm-ink/10 bg-adm-card shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]" data-testid="calendar-day-panel">
+          <h2 id="cal-day" className="flex items-center gap-3 border-b border-adm-ink/10 bg-adm-ground/70 px-5 py-4 text-xl font-bold md:text-2xl">
+            <span className="text-adm-gold-deep"><IconCalendar size={28} /></span>
             {weekday} {arDigits(day)} {MONTHS[m - 1]}
           </h2>
           <div className="flex-1">
             {dayItems.length ? (
-              <ul className="divide-y divide-cream-line">
+              <ul className="divide-y divide-adm-ink/10">
                 {dayItems.map((it) => (
                   <li key={it.kind + it.id} className="flex items-center gap-3 px-5 py-3">
-                    <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${it.kind === "event" ? "bg-gold" : "bg-on-cream-muted/50"}`} />
+                    <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${it.kind === "event" ? "bg-adm-gold" : "bg-on-cream-muted/50"}`} />
                     <Link href={it.href} className="min-w-0 flex-1 font-medium break-words underline-offset-4 hover:underline">
                       {it.kind === "booking" ? "حجز: " : ""}
                       {it.title}
@@ -198,15 +198,15 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
               + مناسبة في هذا اليوم
             </Link>
           </div>
-          <div className="mx-4 flex flex-wrap items-center gap-2 border-t border-cream-line py-4 text-sm">
-            <Link href="/admin/events" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold/15 px-4 font-semibold hover:bg-gold/25">
-              <span className="text-gold-press"><IconList /></span> كل المناسبات ({(totals.count ?? 0).toLocaleString("en-US")})
+          <div className="mx-4 flex flex-wrap items-center gap-2 border-t border-adm-ink/10 py-4 text-sm">
+            <Link href="/admin/events" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-adm-gold/15 px-4 font-semibold hover:bg-adm-gold/25">
+              <span className="text-adm-gold-deep"><IconList /></span> كل المناسبات ({(totals.count ?? 0).toLocaleString("en-US")})
             </Link>
             <span className="ms-auto flex items-center">
               <Link href="/admin/events?status=archived" className="inline-flex min-h-11 items-center gap-2 px-3 hover:underline">
                 <IconArchive /> الأرشيف
               </Link>
-              <span aria-hidden="true" className="h-6 w-px bg-cream-line" />
+              <span aria-hidden="true" className="h-6 w-px bg-adm-ink/10" />
               <Link href="/admin/events?view=trash" className="inline-flex min-h-11 items-center gap-2 px-3 hover:underline">
                 <IconTrash /> المحذوفات
               </Link>

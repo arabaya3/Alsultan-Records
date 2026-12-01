@@ -56,7 +56,7 @@ export function LoginForm({ next }: { next: string }) {
   if (mode === "reset")
     return (
       <form action={rsAction} className="grid gap-5" aria-busy={rsPending}>
-        <p className="text-on-cream-muted">أدخل بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.</p>
+        <p className="text-adm-muted">أدخل بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.</p>
         <Field id="rs-email" name="email" label="البريد الإلكتروني" type="email" autoComplete="email" />
         <Message state={rsState} />
         <button className={submitCls} disabled={rsPending}>
@@ -112,7 +112,7 @@ export function MfaForm({ next, hasFactor }: { next: string; hasFactor: boolean 
     return (
       <div className="grid gap-4">
         <p>حسابك يتطلب التحقق بخطوتين. اربط تطبيق مصادقة (مثل Google Authenticator) للمتابعة.</p>
-        {enrollMsg ? <p role="alert" className="text-danger">{enrollMsg}</p> : null}
+        {enrollMsg ? <p role="alert" className="text-adm-danger-text">{enrollMsg}</p> : null}
         <button
           type="button"
           className={submitCls}

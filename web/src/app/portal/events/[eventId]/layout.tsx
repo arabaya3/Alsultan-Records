@@ -15,7 +15,7 @@ async function EventHeader({ params }: { params: Promise<{ eventId: string }> })
   return (
     <>
       <p className="text-sm text-muted">
-        <Link href="/portal" className="hover:text-gold">
+        <Link href="/portal" className="hover:text-adm-gold-deep">
           مناسباتي
         </Link>{" "}
         / {eventTypeLabel(e.event_type) ?? "مناسبة"}
@@ -23,7 +23,7 @@ async function EventHeader({ params }: { params: Promise<{ eventId: string }> })
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-bold md:text-4xl" data-testid="event-title">
           <bdi dir={bidiDir(e.title)}>{e.title}</bdi>
-          <span className="text-gold">.</span>
+          <span className="text-adm-gold-deep">.</span>
         </h1>
         <p className="text-muted">
           {[dateAr(e.event_date), e.venue, e.city].filter(Boolean).join(" · ")} ·{" "}

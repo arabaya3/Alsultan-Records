@@ -33,16 +33,16 @@ export async function NavSectionsPage() {
   return (
     <>
       <PageHeader title="القائمة العلوية" lead="رتّب روابط الموقع وعدّل أسماءها وظهورها." />
-      <div className="rounded-2xl border border-cream-line bg-[#fffdf8] p-4 shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)] md:p-6">
+      <div className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4 shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)] md:p-6">
         {retired.map((n) => (
           <p
             key={n.id}
             data-testid={`nav-retired-${n.target}`}
-            className="mb-3 flex items-center gap-3 rounded-xl bg-cream-2 px-4 py-3 text-sm text-on-cream-muted"
+            className="mb-3 flex items-center gap-3 rounded-xl bg-adm-ground px-4 py-3 text-sm text-adm-muted"
           >
             <IconLock size={20} />
             <span>
-              <span className="font-bold text-on-cream">{n.label}</span> — أزيلت من الموقع ولا يمكن تعديلها.
+              <span className="font-bold text-adm-ink">{n.label}</span> — أزيلت من الموقع ولا يمكن تعديلها.
             </span>
           </p>
         ))}
@@ -56,11 +56,11 @@ export async function NavSectionsPage() {
               id: n.id,
               content: (
                 <div data-testid={`nav-row-${n.target}`}>
-                  <p className="font-display text-base font-bold md:text-lg">{n.label}</p>
-                  <p className="text-sm text-on-cream-muted" dir="ltr" style={{ textAlign: "end" }}>
+                  <p className=" text-base font-bold md:text-lg">{n.label}</p>
+                  <p className="text-sm text-adm-muted" dir="ltr" style={{ textAlign: "end" }}>
                     {PAGE_TARGET_PATH(n.target as SiteTarget)}
                   </p>
-                  {n.target === "offers" ? <p className="text-xs text-on-cream-muted">يظهر عند وجود عرض ساري</p> : null}
+                  {n.target === "offers" ? <p className="text-xs text-adm-muted">يظهر عند وجود عرض ساري</p> : null}
                 </div>
               ),
               trailing: (
@@ -87,9 +87,9 @@ export async function NavSectionsPage() {
                         <IconEdit size={16} /> تعديل
                       </>
                     }
-                    triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-lg border border-cream-line bg-[#fffdf8] px-4 text-sm font-semibold hover:border-on-cream-muted"
+                    triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-lg border border-adm-ink/10 bg-adm-card px-4 text-sm font-semibold hover:border-on-cream-muted"
                   >
-                    <p className="mb-4 text-sm text-on-cream-muted">تعديل بيانات رابط «{n.label}».</p>
+                    <p className="mb-4 text-sm text-adm-muted">تعديل بيانات رابط «{n.label}».</p>
                     <CmsForm action={saveNavItem} testId={`nav-${n.target}`} intents={[{ intent: "save", label: "حفظ التغيير", kind: "primary" }]}>
                       <input type="hidden" name="id" value={n.id} />
                       <Field label="الاسم في القائمة" hint={`يفتح ${PAGE_TARGET_LABEL[n.target as SiteTarget]}`}>
@@ -98,17 +98,17 @@ export async function NavSectionsPage() {
                       <div className="text-sm">
                         <span className="mb-1 block font-medium">وجهة الرابط (المسار)</span>
                         <div className="relative">
-                          <input value={PAGE_TARGET_PATH(n.target as SiteTarget)} readOnly disabled dir="ltr" aria-label="وجهة الرابط (المسار)" className={`${inputCls} cursor-not-allowed bg-cream-2 !pr-11 text-on-cream-muted`} />
-                          <span aria-hidden="true" className="absolute inset-y-0 right-3 flex items-center text-on-cream-muted">
+                          <input value={PAGE_TARGET_PATH(n.target as SiteTarget)} readOnly disabled dir="ltr" aria-label="وجهة الرابط (المسار)" className={`${inputCls} cursor-not-allowed bg-adm-ground !pr-11 text-adm-muted`} />
+                          <span aria-hidden="true" className="absolute inset-y-0 right-3 flex items-center text-adm-muted">
                             <IconLock size={18} />
                           </span>
                         </div>
-                        <span className="mt-1 flex items-center gap-1.5 text-xs text-on-cream-muted">
+                        <span className="mt-1 flex items-center gap-1.5 text-xs text-adm-muted">
                           <IconInfo size={15} /> لا يمكن تغيير مسار الرابط.
                         </span>
                       </div>
                       <SwitchField name="is_visible" label="الظهور في القائمة" defaultChecked={n.is_visible} />
-                      {n.target === "offers" ? <p className="text-xs text-on-cream-muted">يظهر للزوار فقط عند وجود عرض ساري.</p> : null}
+                      {n.target === "offers" ? <p className="text-xs text-adm-muted">يظهر للزوار فقط عند وجود عرض ساري.</p> : null}
                     </CmsForm>
                   </Modal>
                 </div>
@@ -118,7 +118,7 @@ export async function NavSectionsPage() {
         ) : (
           <Notice>لا توجد روابط. يعرض الموقع القائمة الافتراضية.</Notice>
         )}
-        <p className="mt-2 text-xs text-on-cream-muted">صفحات الإدارة وتسجيل الدخول ليست ضمن القائمة ولا يمكن إضافتها هنا.</p>
+        <p className="mt-2 text-xs text-adm-muted">صفحات الإدارة وتسجيل الدخول ليست ضمن القائمة ولا يمكن إضافتها هنا.</p>
       </div>
     </>
   );
@@ -150,7 +150,7 @@ export async function loadHomeSections(): Promise<HomeSectionsData | { error: { 
 export function SectionsOrder({ sections }: { sections: HomeSection[] }) {
   return (
     <div>
-      <p className="mb-3 text-sm text-on-cream-muted">
+      <p className="mb-3 text-sm text-adm-muted">
         رتّب الأقسام وأظهرها أو أخفها: الصفحة الرئيسية تعرض الأقسام الظاهرة بهذا الترتيب تحت الواجهة. القسم بلا محتوى منشور لا يظهر حتى لو كان مفعّلاً.
       </p>
       <div className="mb-4" data-testid="poster-note">
@@ -167,8 +167,8 @@ export function SectionsOrder({ sections }: { sections: HomeSection[] }) {
           id: s.key,
           content: (
             <div className="flex flex-wrap items-center gap-2" data-testid="section-row" data-key={s.key}>
-              <span className="min-w-0 flex-1 font-display font-bold">{s.title || SECTION_LABEL[s.key]}</span>
-              <span className="text-xs text-on-cream-muted">{SECTION_LABEL[s.key]}</span>
+              <span className="min-w-0 flex-1 font-bold">{s.title || SECTION_LABEL[s.key]}</span>
+              <span className="text-xs text-adm-muted">{SECTION_LABEL[s.key]}</span>
             </div>
           ),
           trailing: (
@@ -195,21 +195,21 @@ export function SectionsOrder({ sections }: { sections: HomeSection[] }) {
 export function SectionForm({ s, opts }: { s: HomeSection; opts: HomeSectionsData["opts"] }) {
   const kind = SECTION_FEATURE[s.key];
   const uses = SECTION_FIELDS[s.key];
-  const off = "cursor-not-allowed bg-cream-2 text-on-cream-muted";
+  const off = "cursor-not-allowed bg-adm-ground text-adm-muted";
   return (
     <CmsForm action={saveSection} testId={`section-${s.key}`}>
       <input type="hidden" name="key" value={s.key} />
       <div className="grid gap-4">
         {uses.why ? (
-          <p className="rounded-md border border-cream-line bg-cream-2 px-3 py-2 text-sm text-on-cream-muted" data-testid="section-why">
+          <p className="rounded-md border border-adm-ink/10 bg-adm-ground px-3 py-2 text-sm text-adm-muted" data-testid="section-why">
             {uses.why}
           </p>
         ) : null}
         {uses.title ? (
-          <div className="flex items-center justify-between gap-4 rounded-xl bg-cream-2 px-5 py-6" aria-hidden="true" data-testid="section-title-preview">
-            <span className="h-px flex-1 bg-gold" />
-            <span className="font-display text-2xl font-bold">{s.title || SECTION_LABEL[s.key]}</span>
-            <span className="h-px flex-1 bg-gold" />
+          <div className="flex items-center justify-between gap-4 rounded-xl bg-adm-ground px-5 py-6" aria-hidden="true" data-testid="section-title-preview">
+            <span className="h-px flex-1 bg-adm-gold" />
+            <span className=" text-2xl font-bold">{s.title || SECTION_LABEL[s.key]}</span>
+            <span className="h-px flex-1 bg-adm-gold" />
           </div>
         ) : null}
         {uses.title ? (

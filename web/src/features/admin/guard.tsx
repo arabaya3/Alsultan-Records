@@ -28,10 +28,10 @@ export function Forbidden() {
     <div
       role="alert"
       data-testid="forbidden"
-      className="rounded-md border border-danger/40 bg-danger/5 px-6 py-12 text-center"
+      className="rounded-md border border-adm-danger/40 bg-adm-danger/5 px-6 py-12 text-center"
     >
-      <h1 className="font-display text-xl font-semibold">لا تملك صلاحية فتح هذه الصفحة</h1>
-      <p className="mx-auto mt-2 max-w-md text-on-cream-muted">
+      <h1 className=" text-xl font-semibold">لا تملك صلاحية فتح هذه الصفحة</h1>
+      <p className="mx-auto mt-2 max-w-md text-adm-muted">
         هذا القسم متاح لأدوار أخرى فقط. إن كنت تحتاجه فاطلب ذلك من المالك.
       </p>
     </div>
