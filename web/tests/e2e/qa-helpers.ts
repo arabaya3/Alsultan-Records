@@ -199,6 +199,7 @@ export async function refreshPublicCache(browser: Browser) {
       const form = await reveal(page, id);
       await form.getByRole("button", { name: "حفظ" }).click();
       await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+      if (id === "home-form") await publishHomeDraft(page); // the home editor saves a draft (0048)
     }
     await page.context().close();
   });

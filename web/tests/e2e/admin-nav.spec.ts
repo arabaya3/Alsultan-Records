@@ -139,7 +139,7 @@ test("N3: settings are one entry with role-filtered tabs; the studio details car
 test("N4: «اليوم» in the design: greeting and date, quick «+» buttons, «يحتاج انتباهك», this week, what visitors see", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin");
   await expect(page.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible();
-  await expect(page.getByTestId("today-date")).toHaveText(/^S+ d{1,2} S+( S+)? d{4}$/); // «الاثنين 30 تشرين الثاني 2026», Latin digits
+  await expect(page.getByTestId("today-date")).toHaveText(/^\S+ \d{1,2} \S+( \S+)? \d{4}$/); // «الاثنين 30 تشرين الثاني 2026», Latin digits
   const qa = page.getByTestId("quick-actions");
   for (const [label, href] of [["+ فيديو", "/admin/videos"], ["+ ألبوم صور", "/admin/albums/new"], ["+ عرض", "/admin/content/offers/new"], ["+ مناسبة", "/admin/events/new"]] as const)
     await expect(qa.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
