@@ -95,7 +95,7 @@ async function OfferView({ params }: { params: PageProps<"/offers/[slug]">["para
       {ld ? <JsonLd data={ld} /> : null}
       <JsonLd data={breadcrumbJsonLd([{ name: "الرئيسية", path: "/" }, { name: "العروض", path: "/offers" }, { name: o.title, path: offerPath(o.slug) }])} />
       <section data-page-head className="mx-auto max-w-[1280px] px-5 pt-8 pb-8 lg:px-10 lg:pt-[78px] lg:pb-[72px]">
-        <Link href="/offers" className="text-sm text-ivory-muted no-underline hover:text-gold">
+        <Link href="/offers" className="inline-flex min-h-6 items-center text-sm text-ivory-muted no-underline hover:text-gold">
           → العروض
         </Link>
         <div data-reveal="up" className="mt-5 flex items-center gap-2 text-sm text-gold">
