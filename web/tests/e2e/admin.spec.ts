@@ -282,7 +282,7 @@ test("owner backup run completes with counts", async ({ browser }) => {
   expect((data?.object_counts as Record<string, number>)["private-media"]).toBeGreaterThanOrEqual(6);
   expect(data?.location).toBe(`backups/${data!.id}/`);
   const files = await db.storage.from("backups").list(`${data!.id}/tables`, { limit: 100 });
-  expect(files.data?.length).toBe(55);
+  expect(files.data?.length).toBe(56);
   await page.screenshot({ path: path.join(SHOTS, "admin-backups-1440.png"), fullPage: true });
   await page.context().close();
 });
