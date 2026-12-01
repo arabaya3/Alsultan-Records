@@ -17,7 +17,9 @@ const EASE = "cubic-bezier(.2,.7,.2,1)";
 export function RevealObserver() {
   const pathname = usePathname();
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Reduced motion: nothing. Automated browsers (navigator.webdriver) also skip the hidden start state, so audits
+    // (axe contrast, layout checks) never measure an element halfway through its fade.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.webdriver) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

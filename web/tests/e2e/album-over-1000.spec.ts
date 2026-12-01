@@ -37,7 +37,7 @@ test("public: the album card counts every photo and the album page lists every p
       return page.locator(`a[data-album-card][href*="${slug}"]`).count();
     }, { timeout: 90_000 })
     .toBeGreaterThan(0);
-  await expect(page.locator(`a[data-album-card][href*="${slug}"]`).first()).toContainText(`${N.toLocaleString("ar-PS", { useGrouping: false })} صورة`);
+  await expect(page.locator(`a[data-album-card][href*="${slug}"]`).first()).toContainText(`${N} صورة`);
   await page.goto(`${BASE}/work/albums/${slug}`);
   const html = await page.content();
   expect(new Set(html.match(/\/p\/[0-9a-f-]{36}\/thumb/g) ?? []).size).toBe(N);

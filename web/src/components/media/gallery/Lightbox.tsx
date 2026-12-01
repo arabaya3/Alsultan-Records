@@ -194,7 +194,7 @@ export function Lightbox({
   const ratio = item.width && item.height ? `${item.width} / ${item.height}` : "3 / 2";
   const w = item.width && item.height ? item.width / item.height : 1.5;
   const navBtn =
-    "absolute top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full border border-hairline bg-night/70 text-ivory transition-colors hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-30 md:grid";
+    "absolute top-1/2 hidden size-[52px] -translate-y-1/2 place-items-center rounded-full border border-[rgb(236_226_208/0.3)] bg-transparent text-ivory transition-colors hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-30 md:grid";
 
   return (
     <div
@@ -206,7 +206,7 @@ export function Lightbox({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       data-state={closing ? "closing" : "open"}
-      className={`fixed inset-0 z-[100] flex flex-col bg-night-deep/97 text-ivory transition-opacity duration-200 ease-out starting:opacity-0 ${
+      className={`fixed inset-0 z-[100] flex flex-col bg-[rgb(5_8_15/0.97)] text-ivory transition-opacity duration-200 ease-out starting:opacity-0 ${
         closing ? "opacity-0" : "opacity-100"
       }`}
       data-testid="lightbox"
