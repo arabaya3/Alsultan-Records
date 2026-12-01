@@ -38,7 +38,7 @@ export const CONTRACT_STATUS: Record<string, string> = {
 export function money(minor: number | null | undefined, currency = "ILS") {
   const v = (minor ?? 0) / 100;
   try {
-    return new Intl.NumberFormat("ar-PS", { style: "currency", currency: currency.trim() || "ILS" }).format(v);
+    return new Intl.NumberFormat("ar-PS-u-nu-latn", { style: "currency", currency: currency.trim() || "ILS" }).format(v);
   } catch {
     return `${v.toFixed(2)} ${currency}`;
   }
@@ -48,7 +48,7 @@ export function dateAr(iso: string | null | undefined, withDay = true) {
   if (!iso) return null;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat("ar-PS", {
+  return new Intl.DateTimeFormat("ar-PS-u-nu-latn", {
     year: "numeric",
     month: "long",
     ...(withDay ? { day: "numeric" } : {}),

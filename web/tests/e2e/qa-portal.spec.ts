@@ -161,7 +161,7 @@ test("C7: accept quote, approve contract with exact hash; payments totals match 
   const a = await as("a");
   const { data: fin } = await a.rpc("event_financials", { p_event_id: EV.A1 });
   const t = fin![0];
-  const fmt = (minor: number) => new Intl.NumberFormat("ar-PS", { style: "currency", currency: t.currency.trim() }).format(minor / 100);
+  const fmt = (minor: number) => new Intl.NumberFormat("ar-PS-u-nu-latn", { style: "currency", currency: t.currency.trim() }).format(minor / 100);
   const dds = await page.getByTestId("financials").locator("dd").allInnerTexts();
   const norm = (s: string) => s.replace(/\s/g, "");
   expect(dds.map(norm)).toEqual([t.contracted, t.paid, t.refunded, t.balance].map((v: number) => norm(fmt(v))));
