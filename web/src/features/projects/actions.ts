@@ -53,11 +53,27 @@ function readEvent(fd: FormData) {
 }
 const SLUG_TAKEN = { "23505": "الرابط العام مستخدم لمناسبة أخرى." };
 
+const newCustomerSchema = z.object({
+  full_name: z.string().min(1, "اكتب اسم العميل الجديد").max(200),
+  phone: z.string().max(32).nullable(),
+  email: z.email("بريد العميل غير صالح").max(320).nullable(),
+});
+
 export async function createEvent(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const parsed = readEvent(fd);
+  // «+ عميل جديد» (migration 0049): the customer and the event are saved together, or neither is.
+  if (fd.get("customer_mode") === "new") {
+    const c = newCustomerSchema.safeParse({ full_name: str(fd, "new_full_name"), phone: optStr(fd, "new_phone"), email: optStr(fd, "new_email") });
+    if (!c.success) return fail(c.error.issues[0]?.message ?? "راجع بيانات العميل.");
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
+    const sb = await createClient();
+    const { data, error } = await sb.rpc("create_event_with_customer", { p_customer: c.data, p_event: parsed.data });
+    if (error || !data) return fail(dbMessage(error, SLUG_TAKEN));
+    redirect(`/admin/events/${data}`);
+  }
   const customerId = uuid(fd, "customer_id");
   if (!customerId) return fail("اختر العميل.");
-  const parsed = readEvent(fd);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
   const sb = await createClient();
   const { data, error } = await sb

@@ -22,7 +22,8 @@ function monthParam(v: string): { y: number; m: number } {
   return { y: Number(t.slice(0, 4)), m: Number(t.slice(5, 7)) };
 }
 const ym = (y: number, m: number) => `${y}-${String(m).padStart(2, "0")}`;
-const arDigits = (n: number) => n.toLocaleString("ar-EG");
+// Latin digits in the dashboard (design handoff).
+const arDigits = (n: number) => String(n);
 
 type Item = { id: string; title: string; href: string; kind: "event" | "booking"; status?: string };
 
@@ -188,8 +189,14 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
                 ))}
               </ul>
             ) : (
-              <EmptyState icon={<IconCalendar size={44} />} title="ما في مناسبات بهذا اليوم" body="يمكنك إضافة مناسبة جديدة من الزر العلوي ( + مناسبة جديدة )." />
+              <EmptyState icon={<IconCalendar size={44} />} title="لا مناسبات في هذا اليوم" body="اضغط «+ مناسبة في هذا اليوم» لإضافة واحدة بتاريخه." />
             )}
+          </div>
+          {/* Click a day, then add an event already dated on it (design handoff). */}
+          <div className="px-5 pb-4">
+            <Link href={`/admin/events/new?date=${ym(y, m)}-${String(day).padStart(2, "0")}`} className={btn("primary", "px-5")} data-testid="calendar-add-on-day">
+              + مناسبة في هذا اليوم
+            </Link>
           </div>
           <div className="mx-4 flex flex-wrap items-center gap-2 border-t border-cream-line py-4 text-sm">
             <Link href="/admin/events" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold/15 px-4 font-semibold hover:bg-gold/25">

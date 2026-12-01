@@ -1,3 +1,4 @@
+import { CustomerChoice } from "./CustomerChoice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -241,6 +242,8 @@ export async function EventNew({ searchParams }: { searchParams: SP }) {
   if (!(await guard(ADMIN_ROLES))) return <Forbidden />;
   const sp = await searchParams;
   const preset = one(sp.customer);
+  // «+ مناسبة في هذا اليوم» from the calendar passes the day.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(one(sp.date)) ? one(sp.date) : "";
   const sb = await createClient();
   const { data: customers } = await sb.from("customers").select("id, full_name, phone").order("created_at", { ascending: false }).limit(300);
   return (
@@ -248,15 +251,8 @@ export async function EventNew({ searchParams }: { searchParams: SP }) {
       <PageHeader title="مناسبة جديدة" back={{ href: "/admin/events", label: "المناسبات" }} />
       <Card>
         <ActionForm action={createEvent} submitLabel="إنشاء المناسبة" kind="primary">
-          <Field label="العميل" hint="لعميل غير موجود أضفه أولاً من صفحة العملاء.">
-            <select name="customer_id" required defaultValue={isUuid(preset) ? preset : ""} className={inputCls}>
-              <option value="" disabled>اختر العميل</option>
-              {customers?.map((c) => (
-                <option key={c.id} value={c.id}>{c.full_name}{c.phone ? ` · ${c.phone}` : ""}</option>
-              ))}
-            </select>
-          </Field>
-          <EventFields />
+          <CustomerChoice customers={customers ?? []} preset={isUuid(preset) ? preset : ""} />
+          <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} />
         </ActionForm>
       </Card>
     </>
