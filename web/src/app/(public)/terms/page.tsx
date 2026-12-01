@@ -1,5 +1,4 @@
-import { Section } from "@/components/ui/Layout";
-import { PageHero } from "@/components/ui/PageHero";
+import { PageHead } from "@/components/ui/PageHead";
 import { pageMetadata } from "@/features/public-content/seo";
 
 export const metadata = pageMetadata({
@@ -17,9 +16,10 @@ export const metadata = pageMetadata({
 export default function TermsPage() {
   return (
     <>
-      <PageHero title="الشروط والأحكام" />
-      <Section>
-        <div className="prose-ar mx-auto max-w-3xl text-lg leading-loose text-ivory/90 [&_h2]:text-ivory">
+      <PageHead title="الشروط والأحكام" />
+      {/* Redesign v2: not redrawn — the same text on a light stone body in a 760px column. */}
+      <section data-tone="ivory" className="bg-stone text-deep-ink">
+        <div className="prose-ar mx-auto max-w-[760px] px-5 pt-8 pb-14 text-lg leading-loose text-stone-body lg:pt-[72px] lg:pb-[140px] [&_h2]:font-amiri [&_h2]:text-2xl [&_h2]:text-deep-ink">
           <h2>طلبات الحجز</h2>
           <p>
             إرسال طلب عبر الموقع هو استفسار وليس حجزاً مؤكداً. يُثبَّت الحجز فقط بعد الاتفاق على التفاصيل
@@ -35,7 +35,7 @@ export default function TermsPage() {
             تُسلَّم الصور والفيديو لاستخدامك الشخصي. نشر الاستوديو لأي عمل على الموقع يكون فقط بموافقتك.
           </p>
         </div>
-      </Section>
+      </section>
     </>
   );
 }
