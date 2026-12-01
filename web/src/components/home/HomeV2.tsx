@@ -50,15 +50,15 @@ export function HomeHero({
     <section data-home-hero aria-labelledby="hero-title" className="relative overflow-hidden lg:min-h-[860px] lg:pb-[110px]">
       <div aria-hidden="true" className="v2-hero-glow absolute inset-0" />
       <HeroDrift />
-      <div className="relative mx-auto max-w-[1280px] px-5 pt-10 pb-12 lg:grid lg:grid-cols-[1fr_minmax(0,660px)] lg:items-start lg:gap-10 lg:px-10 lg:pt-[78px] lg:pb-0">
+      <div className="relative mx-auto max-w-[1280px] px-5 pt-10 pb-12 lg:grid lg:grid-cols-[1fr_540px] lg:items-start xl:grid-cols-[1fr_minmax(0,660px)] lg:gap-10 lg:px-10 lg:pt-[78px] lg:pb-0">
         <div className="lg:pt-[70px]">
           <p data-reveal="up" className="m-0 text-sm text-gold lg:text-[15px]">
             {label}
           </p>
-          <h1 id="hero-title" data-reveal="up" data-delay="120" className="mt-3 mb-0 font-amiri text-[48px] [text-wrap:wrap] leading-[1.25] font-bold lg:mt-6 lg:text-[96px] lg:leading-[1.22]">
+          <h1 id="hero-title" data-reveal="up" data-delay="120" className="mt-3 mb-0 font-amiri text-[48px] [text-wrap:wrap] leading-[1.25] font-bold lg:mt-6 lg:text-[56px] xl:text-[96px] lg:leading-[1.22]">
             {title}
           </h1>
-          <div data-reveal="up" data-delay="260" className="mt-11 hidden items-center gap-8 lg:flex">
+          <div data-reveal="up" data-delay="260" className="mt-11 hidden flex-wrap items-center gap-x-8 gap-y-4 whitespace-nowrap lg:flex">
             <Link href="/work" className="flex items-center gap-3.5 text-lg font-medium text-ivory no-underline hover:text-gold">
               <span className="flex size-14 items-center justify-center rounded-full border border-[rgb(236_226_208/0.5)]">
                 <span className="ml-[3px] flex">

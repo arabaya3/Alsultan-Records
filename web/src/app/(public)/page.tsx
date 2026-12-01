@@ -55,9 +55,8 @@ export default async function HomePage() {
     <>
       <span className="lg:whitespace-nowrap">وراء كل مناسبة</span>{" "}
       <br />
-      <span className="lg:whitespace-nowrap">
-        حكاية <span className="font-normal text-gold-light">تستحق أن تُروى</span>
-      </span>
+      {/* Not nowrap: at 96px this line is wider than the title column and ran under the hero frames. */}
+      حكاية <span className="font-normal text-gold-light">تستحق أن تُروى</span>
     </>
   );
   // Centre frame: the saved hero photo («الواجهة»: a chosen photo or the newest album's cover); the two small frames: the
