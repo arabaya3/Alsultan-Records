@@ -1,3 +1,4 @@
+import { money } from "../../src/features/portal/format";
 import { expect, test, type Page } from "@playwright/test";
 import path from "node:path";
 import { as, BASE, db, EV, newLoggedIn, psql, SHOTS } from "./qa-helpers";
@@ -84,7 +85,8 @@ test("A6: refund recorded by owner reduces net totals correctly", async ({ brows
 
   // customer sees the same totals in the portal
   const cust = await newLoggedIn(browser, "a", `/portal/events/${EV.A1}/payments`);
-  const fmt = (m: number) => new Intl.NumberFormat("ar-PS", { style: "currency", currency: "ILS" }).format(m / 100).replace(/\s/g, "");
+  // Portal amounts: «12,500 شيكل», Latin digits (design handoff) — the portal formatter itself.
+  const fmt = (m: number) => money(m, "ILS").replace(/\s/g, "");
   await expect(cust.getByTestId("financials").locator("dd")).toHaveCount(4);
   const dds = (await cust.getByTestId("financials").locator("dd").allInnerTexts()).map((s) => s.replace(/\s/g, ""));
   // Display follows balance_basis: agreed total = contract | accepted quote | "not agreed yet";
