@@ -26,6 +26,7 @@ export function RevealObserver() {
           if (!e.isIntersecting) continue;
           io.unobserve(e.target);
           const el = ((e.target as HTMLElement & { __reveal?: HTMLElement }).__reveal ?? e.target) as HTMLElement;
+          el.dataset.revealDone = "1";
           el.style.clipPath = "inset(0 0 0 0)";
           el.style.opacity = "1";
           el.style.transform = "none";
@@ -35,10 +36,21 @@ export function RevealObserver() {
       },
       { threshold: 0.12 },
     );
+    const watched = new WeakSet<HTMLElement>();
     const arm = () => {
       document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
-        if (el.dataset.revealArmed) return;
+        if (el.dataset.revealDone) return;
+        // Armed by an earlier route's observer (a page restored from the router cache on back/forward): that observer
+        // is gone, so observe it again here or it stays hidden.
+        if (el.dataset.revealArmed) {
+          if (watched.has(el)) return;
+          watched.add(el);
+          const t = el.dataset.reveal === "wipe" && el.parentElement ? el.parentElement : el;
+          requestAnimationFrame(() => io.observe(t));
+          return;
+        }
         el.dataset.revealArmed = "1";
+        watched.add(el);
         const kind = el.dataset.reveal;
         const d = Number(el.dataset.delay) || 0;
         if (kind === "wipe") el.style.clipPath = "inset(0 0 100% 0)";
