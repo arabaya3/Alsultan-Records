@@ -52,7 +52,7 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
     <article data-album-page={album.slug}>
       <JsonLd data={breadcrumbJsonLd([{ name: "الرئيسية", path: "/" }, { name: "أعمالنا", path: "/work" }, { name: album.title, path: `/work/albums/${album.slug}` }])} />
       <section data-page-head className="mx-auto max-w-[1280px] px-5 pt-10 lg:px-10 lg:pt-[78px]">
-        <Link href={ALBUMS} className="text-sm text-ivory-muted no-underline hover:text-gold">
+        <Link href={ALBUMS} className="inline-flex min-h-6 items-center text-sm text-ivory-muted no-underline hover:text-gold">
           → ألبومات الصور
         </Link>
         <div className="mt-5 grid gap-6 lg:grid-cols-[8fr_4fr] lg:items-end lg:gap-12">

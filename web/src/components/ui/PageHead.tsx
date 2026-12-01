@@ -45,7 +45,7 @@ export async function PageHead({
       ) : null}
       <div className={`mx-auto max-w-[1280px] px-5 pt-10 pb-8 lg:px-10 ${detail ? "lg:pt-[78px]" : "lg:pt-[98px]"} lg:pb-[72px]`}>
         {back ? (
-          <Link href={back.href} className="text-sm text-ivory-muted no-underline hover:text-gold">
+          <Link href={back.href} className="inline-flex min-h-6 items-center text-sm text-ivory-muted no-underline hover:text-gold">
             → {back.label}
           </Link>
         ) : null}

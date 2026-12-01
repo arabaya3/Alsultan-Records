@@ -21,6 +21,8 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("
  *   request), never a blank frame. A late load/error event of a photo that is no longer shown is ignored.
  * - Only the previous and next photos are preloaded (display variant), never the whole album.
  * - If the opener is gone when the viewer closes, focus goes to `fallbackFocus()` or the page's <main>.
+ * - Back (phone back button / browser Back) closes the viewer instead of leaving the page: opening pushes a history
+ *   entry (same URL), Back pops it; closing any other way removes that entry again.
  */
 export function Lightbox({
   items,
@@ -71,6 +73,23 @@ export function Lightbox({
     indexRef.current = index;
     fallbackFocusRef.current = fallbackFocus;
   });
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  useEffect(() => {
+    let popped = false;
+    window.history.pushState({ ...(window.history.state ?? {}), __lightbox: true }, "");
+    const onPop = () => {
+      popped = true;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (!popped && window.history.state?.__lightbox) window.history.back();
+    };
+  }, []);
   const [playing, setPlaying] = useState(slideshow && count > 1);
   const [closing, setClosing] = useState(false);
 
