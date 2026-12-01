@@ -51,3 +51,10 @@ create trigger content_status_sync before insert or update on public.photo_album
 
 create index showcase_videos_status_idx on public.showcase_videos (status);
 create index photo_albums_status_idx on public.photo_albums (status);
+
+-- Column grants mirror is_published (0013 / 0015): authenticated only (anon has no is_published either, so no new
+-- anonymous surface); writes are still limited to admins by the RLS policies that guard is_published.
+grant select (status) on public.showcase_videos to authenticated;
+grant insert (status), update (status) on public.showcase_videos to authenticated;
+grant select (status) on public.photo_albums to authenticated;
+grant insert (status), update (status) on public.photo_albums to authenticated;

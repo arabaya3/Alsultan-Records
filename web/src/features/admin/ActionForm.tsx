@@ -35,6 +35,10 @@ export function ActionForm({
   id,
   variant = "button",
   icon,
+  submitName,
+  submitValue,
+  secondary,
+  foot,
 }: {
   action: Action;
   children?: ReactNode;
@@ -50,6 +54,13 @@ export function ActionForm({
   /** "menu": a full-width row inside a RowMenu (icon + label), its result message under it. */
   variant?: "button" | "menu";
   icon?: ReactNode;
+  /** Sent with the main submit button (e.g. intent=publish). */
+  submitName?: string;
+  submitValue?: string;
+  /** A second submit button sending the same `submitName` with its own value (e.g. «حفظ كمسودة», intent=draft). */
+  secondary?: { label: string; value: string };
+  /** One line after the buttons (e.g. what «نشر» and «حفظ كمسودة» do). */
+  foot?: ReactNode;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -67,7 +78,9 @@ export function ActionForm({
   // form: on an error the user keeps what they typed.
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    // Keep which submit button was pressed (intent=publish | draft).
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const fd = new FormData(e.currentTarget, submitter?.form === e.currentTarget ? submitter : null);
     startTransition(() => formAction(fd));
   }
 
@@ -103,11 +116,17 @@ export function ActionForm({
             {label}
           </button>
         ) : (
-          <button type="submit" disabled={pending || disabled} className={btnCls}>
+          <button type="submit" name={submitName} value={submitValue} disabled={pending || disabled} className={btnCls}>
             {label}
           </button>
         )}
+        {secondary && !menu ? (
+          <button type="submit" name={submitName} value={secondary.value} disabled={pending || disabled} className={`${btnBase} ${KIND.secondary}`}>
+            {secondary.label}
+          </button>
+        ) : null}
         {menu ? null : <ModalCancel />}
+        {foot && !menu ? <span className="flex-[1_1_160px] text-[13px] text-adm-muted">{foot}</span> : null}
         {state.message ? (
           <p
             role={state.ok ? "status" : "alert"}

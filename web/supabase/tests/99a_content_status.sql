@@ -1,6 +1,6 @@
 -- 0047 One content state (draft | published | hidden) for videos and albums, kept in step with is_published.
 begin;
-select plan(16);
+select plan(20);
 
 delete from public.showcase_videos;
 insert into public.showcase_videos (id, youtube_id, source_url, title, category, status) values
@@ -43,6 +43,12 @@ set local role anon;
 select is((select count(*)::int from public.photo_albums where id = '00000000-0000-4000-8000-00000000c0b1'), 0, 'anon cannot see a hidden album');
 reset role;
 select is((select status from public.photo_albums where id = '00000000-0000-4000-8000-00000000c0b1'), 'hidden', 'album hidden');
+
+-- Grants: like is_published, never to anon.
+select ok(not has_column_privilege('anon', 'public.showcase_videos', 'status', 'select'), 'anon cannot read video status');
+select ok(not has_column_privilege('anon', 'public.photo_albums', 'status', 'select'), 'anon cannot read album status');
+select ok(has_column_privilege('authenticated', 'public.showcase_videos', 'status', 'update'), 'authenticated may update video status (RLS: admins only)');
+select ok(has_column_privilege('authenticated', 'public.photo_albums', 'status', 'update'), 'authenticated may update album status (RLS: admins only)');
 
 select * from finish();
 rollback;
