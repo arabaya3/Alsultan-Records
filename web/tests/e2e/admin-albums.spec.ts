@@ -74,7 +74,7 @@ test("A2: bulk upload with per-file results, variants, reorder, cover, hide, pub
   await page.getByTestId("album-upload-start").click();
   await expect(page.locator('[data-testid="album-upload-row"][data-state="ready"]')).toHaveCount(2, { timeout: 120_000 });
   await expect(page.locator('[data-testid="album-upload-row"][data-state="failed"]')).toHaveCount(1);
-  await expect(page.getByTestId("album-upload-summary")).toContainText("جاهز 2");
+  await expect(page.getByTestId("album-upload-summary")).toContainText("2 جاهزة");
 
   // duplicate in the same album (sha256) → skipped, nothing new stored
   const again = await jpeg(2400, 1600, "#b08d57");
@@ -115,7 +115,7 @@ test("A2: bulk upload with per-file results, variants, reorder, cover, hide, pub
 
   // cover
   await page.reload();
-  await page.locator(`[data-testid=album-photo][data-photo-id="${ps[0].id}"]`).getByRole("button", { name: "تعيين كغلاف" }).click();
+  await page.locator(`[data-testid=album-photo][data-photo-id="${ps[0].id}"]`).getByRole("button", { name: "اجعلها الغلاف" }).click();
   await expect.poll(async () => (await db.from("photo_albums").select("cover_photo_id").eq("id", a.id).single()).data!.cover_photo_id).toBe(ps[0].id);
 
   // publish (confirm)
@@ -130,7 +130,7 @@ test("A2: bulk upload with per-file results, variants, reorder, cover, hide, pub
 
   // hide one photo: its row and objects disappear for anon immediately
   await page.reload();
-  await page.locator(`[data-testid=album-photo][data-photo-id="${ps[0].id}"]`).getByRole("button", { name: "إخفاء" }).click();
+  await page.locator(`[data-testid=album-photo][data-photo-id="${ps[0].id}"]`).getByRole("button", { name: "أخفِها عن الزوار" }).click();
   await expect.poll(async () => (await anon().from("album_photos").select("id").eq("album_id", a.id)).data?.length).toBe(1);
   expect(await anonObject(v.thumb)).not.toBe(200);
 

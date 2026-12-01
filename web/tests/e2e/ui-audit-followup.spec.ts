@@ -317,7 +317,7 @@ test("UA6a a description typed before the page became interactive is counted and
   await db.from("album_photos").update({ alt_text: before }).eq("id", PHOTOS[2].id);
 });
 
-test("UA6 album photos: one list (details / order views), «الغلاف الحالي», bulk alt save with a partial failure keeps input, trash asks first", async ({ browser }) => {
+test("UA6 album photos: one list (details / order views), «غلاف الألبوم», bulk alt save with a partial failure keeps input, trash asks first", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, recordVideo: { dir: VIDEO, size: { width: 1280, height: 720 } } });
   const page = await ctx.newPage();
   const { uiLogin } = await import("./qa-helpers");
@@ -326,7 +326,7 @@ test("UA6 album photos: one list (details / order views), «الغلاف الح�
   // details view: no separate reorder grid at the same time
   await expect(page.getByTestId("album-photos")).toBeVisible();
   await expect(page.getByTestId("photo-reorder")).toBeHidden();
-  await expect(page.locator(`[data-testid=album-photo][data-photo-id="${PHOTOS[0].id}"] [data-testid=photo-cover-badge]`)).toHaveText("الغلاف الحالي");
+  await expect(page.locator(`[data-testid=album-photo][data-photo-id="${PHOTOS[0].id}"] [data-testid=photo-cover-badge]`)).toHaveText("غلاف الألبوم");
   // the user's own alt text is shown as is (never replaced)
   await expect(page.locator(`[data-testid=photo-alt][data-photo-id="${PHOTOS[0].id}"]`)).toHaveValue("وصف كتبه المستخدم");
   const alt1 = page.locator(`[data-testid=photo-alt][data-photo-id="${PHOTOS[1].id}"]`);
@@ -379,7 +379,7 @@ test("UA6 album photos: one list (details / order views), «الغلاف الح�
   await page.locator(`[data-testid=album-photo][data-photo-id="${PHOTOS[1].id}"]`).getByTestId("photo-trash").getByRole("button").click();
   await expect(page.locator("dialog[open]")).toContainText("نقل الصورة");
   expect((await db.from("album_photos").select("deleted_at").eq("id", PHOTOS[1].id).single()).data!.deleted_at).toBeNull();
-  await page.locator("dialog[open]").getByRole("button", { name: /إلغاء|تراجع/ }).click();
+  await page.locator("dialog[open]").getByRole("button", { name: /إلغاء|تراجع|ارجع/ }).click();
   expect((await db.from("album_photos").select("deleted_at").eq("id", PHOTOS[1].id).single()).data!.deleted_at).toBeNull();
   // order view: keyboard reorder + save
   await page.getByTestId("photo-view-order").click();

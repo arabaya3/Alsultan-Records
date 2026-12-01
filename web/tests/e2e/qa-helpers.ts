@@ -285,3 +285,10 @@ export async function openRowMenu(row: import("@playwright/test").Locator) {
 export async function setHiddenSlug(page: Page, slug: string) {
   await page.getByTestId("slug-auto").evaluate((el, v) => ((el as HTMLInputElement).value = v), slug);
 }
+
+/** The album upload panel lists only failed files; the rest sit under «كل الملفات». Open it (once) before acting on a row. */
+export async function showAllUploads(page: Page): Promise<void> {
+  const d = page.getByTestId("album-upload-details");
+  await d.waitFor();
+  if ((await d.getAttribute("open")) === null) await d.locator("summary").click();
+}

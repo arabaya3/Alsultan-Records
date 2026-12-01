@@ -13,6 +13,7 @@ import { isUuid } from "@/features/admin/result";
 import { one, pick, type IdParams, type SP } from "@/features/admin/query";
 import { AlbumGallery } from "@/components/media/gallery/AlbumGallery";
 import { AlbumUploader } from "./AlbumUploader";
+import { PublishGate } from "./PublishGate";
 import { NewAlbumForm } from "./NewAlbumForm";
 import { PhotoReorder } from "./PhotoReorder";
 import { albumStore } from "@/lib/album-storage";
@@ -423,6 +424,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
   const thumbOf = (p: Photo) => (p.variants?.thumb ? (urlByPath.get(p.variants.thumb) ?? null) : null);
   const visible = photos.filter((p) => p.is_published && p.upload_status === "ready").length;
   const notReady = photos.filter((p) => p.upload_status !== "ready").length;
+  const readyCount = photos.length - notReady;
   const locked = !!(a.archived_at || a.deleted_at);
 
   const stateForm = (op: string, label: string, kind: "ghost" | "danger" = "ghost", confirm?: { title: string; body: string; confirmLabel: string }) => (
@@ -439,10 +441,10 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
         back={{ href: "/admin/albums", label: "الألبومات" }}
         lead={
           <span className="flex flex-wrap items-center gap-2">
-            {albumState(a)} · {visible} صورة ظاهرة من {photos.length}
+            {albumState(a)} · {readyCount} صورة جاهزة · {visible} ظاهرة للزوار
             {notReady ? (
               <span className="text-xs text-gold-press" data-testid="album-not-ready">
-                · {notReady} صورة لسا مش جاهزة (رفع/تجهيز/فشل) — ما بتظهر بالموقع حتى تجهز
+                · {notReady} صورة غير جاهزة بعد، لا تظهر في الموقع حتى تجهز
               </span>
             ) : null}
           </span>
@@ -470,6 +472,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                 <input type="hidden" name="publish" value="0" />
               </ActionForm>
             ) : (
+              <PublishGate albumId={a.id} readyCount={readyCount}>
               <ActionForm
                 action={setAlbumPublished}
                 submitLabel="نشر الألبوم"
@@ -480,6 +483,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                 <input type="hidden" name="id" value={a.id} />
                 <input type="hidden" name="publish" value="1" />
               </ActionForm>
+              </PublishGate>
             )}
           </>
         }
@@ -487,7 +491,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
       <div className="space-y-4">
         {a.deleted_at ? <Notice tone="danger">هذا الألبوم في سلة المحذوفات ومخفي عن الموقع.</Notice> : a.archived_at ? <Notice>هذا الألبوم مؤرشف ومخفي عن الموقع.</Notice> : null}
         {a.deleted_at ? null : (
-          <Card title="رفع صور">
+          <Card title="أضف صوراً">
             <AlbumUploader albumId={a.id} />
           </Card>
         )}
@@ -515,7 +519,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                       <span className="text-xs text-on-cream-muted">#{i + 1}</span>
                       {isCover ? (
                         <span data-testid="photo-cover-badge">
-                          <Badge tone="gold">الغلاف الحالي</Badge>
+                          <Badge tone="gold">غلاف الألبوم</Badge>
                         </span>
                       ) : null}
                       {p.is_published ? <Badge tone="success">ظاهرة</Badge> : <Badge>مخفية</Badge>}
@@ -530,16 +534,16 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                     {p.upload_status === "failed" && p.last_error ? <p className="mt-1 text-xs text-danger" data-testid="photo-error">{photoErrorText(p.last_error)}</p> : null}
                     <div className="mt-2 flex flex-wrap gap-1">
                       {!isCover && p.upload_status === "ready" ? (
-                        <ActionForm action={setAlbumCover} submitLabel="تعيين كغلاف" kind="ghost" inline testId="photo-set-cover">
+                        <ActionForm action={setAlbumCover} submitLabel="اجعلها الغلاف" kind="ghost" inline testId="photo-set-cover">
                           <input type="hidden" name="id" value={p.id} />
                         </ActionForm>
                       ) : null}
-                      <ActionForm action={setPhotoPublished} submitLabel={p.is_published ? "إخفاء" : "إظهار"} kind="ghost" inline disabled={!p.is_published && p.upload_status !== "ready"}>
+                      <ActionForm action={setPhotoPublished} submitLabel={p.is_published ? "أخفِها عن الزوار" : "أظهرها"} kind="ghost" inline disabled={!p.is_published && p.upload_status !== "ready"}>
                         <input type="hidden" name="id" value={p.id} />
                         <input type="hidden" name="publish" value={p.is_published ? "0" : "1"} />
                       </ActionForm>
                       {p.upload_status === "failed" || p.upload_status === "pending" ? (
-                        <ActionForm action={retryAlbumVariants} submitLabel="إعادة المحاولة" kind="ghost" inline>
+                        <ActionForm action={retryAlbumVariants} submitLabel="أعد المحاولة" kind="ghost" inline>
                           <input type="hidden" name="id" value={p.id} />
                         </ActionForm>
                       ) : null}
@@ -549,7 +553,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
                     <div className="mt-3 flex justify-end border-t border-cream-line pt-2">
                       <ActionForm
                         action={trashPhoto}
-                        submitLabel="نقل إلى السلة"
+                        submitLabel="احذفها"
                         kind="danger"
                         inline
                         testId="photo-trash"
