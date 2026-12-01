@@ -13,8 +13,8 @@ export function scheduleState(r: Dated, today: string): ScheduleState {
 export type OfferStatus = "draft" | "published" | "archived";
 
 export function offerBadge(o: Dated & { status: OfferStatus }, today: string): { label: string; tone: Tone; key: string } {
-  if (o.status === "draft") return { label: "مسودة", tone: "neutral", key: "draft" };
-  if (o.status === "archived") return { label: "مؤرشف", tone: "neutral", key: "archived" };
+  if (o.status === "draft") return { label: "مسودة · لا يراها الزوار", tone: "gold", key: "draft" };
+  if (o.status === "archived") return { label: "مخفي", tone: "neutral", key: "archived" };
   const s = scheduleState(o, today);
   if (s === "scheduled") return { label: "مجدول", tone: "gold", key: s };
   if (s === "expired") return { label: "منتهي", tone: "danger", key: s };
@@ -33,5 +33,5 @@ export type PackageStatus = "draft" | "published" | "hidden";
 export function packageBadge(p: { status: PackageStatus }): { label: string; tone: Tone; key: PackageStatus } {
   if (p.status === "published") return { label: "منشور", tone: "success", key: "published" };
   if (p.status === "hidden") return { label: "مخفي", tone: "neutral", key: "hidden" };
-  return { label: "مسودة", tone: "neutral", key: "draft" };
+  return { label: "مسودة · لا يراها الزوار", tone: "gold", key: "draft" };
 }

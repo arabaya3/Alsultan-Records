@@ -55,7 +55,7 @@ test("PC2: a package saved while /packages is being rebuilt is on the page withi
   const form = admin.getByTestId("package-form");
   const save = async (text: string, wait = true) => {
     await form.locator('textarea[name="description"]').fill(text);
-    await form.getByRole("button", { name: "حفظ (منشور)" }).click();
+    await form.getByRole("button", { name: "نشر", exact: true }).click();
     if (wait) await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   };
   const stored = async () => (await db.from("packages").select("description").eq("id", pkg.id).single()).data!.description;
@@ -118,7 +118,7 @@ test("PC3: a video title saved while the home page is being rebuilt is on the ho
   const form = admin.getByTestId("video-edit");
   const save = async (text: string, wait = true) => {
     await form.locator('input[name="title"]').fill(text);
-    await form.getByRole("button", { name: "حفظ", exact: true }).click();
+    await form.getByRole("button", { name: "نشر", exact: true }).click();
     if (wait) await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   };
   const stored = async () => (await db.from("showcase_videos").select("title").eq("id", video.id).single()).data!.title;

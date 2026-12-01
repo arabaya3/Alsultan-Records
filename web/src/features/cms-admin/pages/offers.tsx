@@ -83,7 +83,7 @@ export async function OffersPage({ searchParams }: { searchParams: SP }) {
               { value: "scheduled", label: "مجدول" },
               { value: "expired", label: "منتهي" },
               { value: "draft", label: "مسودة" },
-              { value: "archived", label: "مؤرشف" },
+              { value: "archived", label: "مخفي" },
             ]}
           />
         </div>
@@ -164,6 +164,11 @@ function OfferRowView({ o, today }: { o: OfferDb; today: string }) {
         <span data-testid="offer-status">
           <StatusPill tone={b.tone} label={b.label} />
         </span>
+        {/* «نشر / إخفاء» right on the row (design handoff). «إخفاء» keeps the offer here (archived = مخفي). */}
+        <ActionForm action={setOfferStatus} submitLabel={o.status === "published" ? "إخفاء" : "نشر"} kind="secondary" inline className="[&_button]:!min-h-10" testId="offer-row-publish">
+          <input type="hidden" name="id" value={o.id} />
+          <input type="hidden" name="status" value={o.status === "published" ? "archived" : "published"} />
+        </ActionForm>
         {o.pinned_home ? <StatusPill tone="gold" label="مثبّت" icon={<IconPin size={14} />} /> : null}
       </span>
     </div>
@@ -235,10 +240,10 @@ export async function OfferEditPage({ params, searchParams }: { params: IdParams
           action={saveOffer}
           testId="offer-form"
           intents={[
-            { intent: "draft", label: "حفظ مسودة", kind: "ghost" },
+            { intent: "publish", label: "نشر", kind: "primary" },
+            { intent: "draft", label: "حفظ كمسودة", kind: "ghost" },
             { intent: "preview", label: "معاينة", kind: "ghost" },
-            { intent: "publish", label: o?.status === "published" ? "حفظ (منشور)" : "نشر", kind: "primary" },
-            ...(o && o.status !== "archived" ? [{ intent: "archive", label: "أرشفة", kind: "danger" as const }] : []),
+            ...(o && o.status !== "archived" ? [{ intent: "archive", label: "إخفاء", kind: "danger" as const }] : []),
           ]}
         >
           {o ? <input type="hidden" name="id" value={o.id} /> : null}

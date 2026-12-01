@@ -8,12 +8,13 @@ type Action = (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 export type Intent = { intent: string; label: string; kind?: "primary" | "secondary" | "ghost" | "danger" };
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-adm px-[18px] transition-[background,transform] duration-150 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50";
+// Design handoff: one gold primary («نشر»), dark-outline secondary («حفظ كمسودة»), text-only danger.
 const KIND = {
-  primary: "bg-gold text-ink hover:bg-gold-press",
-  secondary: "bg-ink text-on-dark hover:bg-ink-2",
-  ghost: "border border-cream-line bg-[#fffdf8] hover:border-on-cream-muted",
-  danger: "border border-danger/50 text-danger hover:bg-danger/10",
+  primary: "bg-adm-gold px-6 font-semibold text-adm-night hover:bg-adm-gold-hover",
+  secondary: "border border-adm-ink font-medium text-adm-ink hover:bg-adm-ink/5",
+  ghost: "border border-adm-ink font-medium text-adm-ink hover:bg-adm-ink/5",
+  danger: "text-adm-danger-text hover:bg-adm-danger-bg",
 } as const;
 
 // One module-level dirty registry so the in-app link guard covers every CmsForm on the page.

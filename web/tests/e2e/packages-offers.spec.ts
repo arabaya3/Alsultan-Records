@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { BASE, db, newLoggedIn, openRowMenu } from "./qa-helpers";
+import { BASE, db, newLoggedIn, openRowMenu, setHiddenSlug } from "./qa-helpers";
 
 /**
  * Packages (permanent bundles) vs offers (time-limited): separate admin + pages, optional offer→package link that
@@ -58,7 +58,7 @@ test("K1: admin creates a package (services, price, featured) → /packages, Wha
   await page.goto(`${BASE}/admin/content/packages/new`);
   const form = page.getByTestId("package-form");
   await form.locator('input[name="title"]').fill(PKG.title);
-  await page.getByTestId("slug-hint").fill(PKG.slug.replace(/-/g, " "));
+  await setHiddenSlug(page, PKG.slug);
   await form.locator('textarea[name="description"]').fill("وصف بكج الاختبار.");
   await form.locator('input[name="items"]').first().fill("تصوير فوتوغرافي");
   await form.getByRole("button", { name: "+ إضافة بند" }).click();
@@ -93,7 +93,7 @@ test("K2: offers ordered by target period across years, pinned first, future hid
     await page.goto(`${BASE}/admin/content/offers/new`);
     const form = page.getByTestId("offer-form");
     await form.locator('input[name="title"]').fill(o.title);
-    await page.getByTestId("slug-hint").fill(slugOf(o.key).replace(/-/g, " "));
+    await setHiddenSlug(page, slugOf(o.key));
     await form.locator('input[name="items"]').first().fill("بند");
     await form.getByTestId("offer-target-month").selectOption(o.month);
     await form.getByTestId("offer-target-year").fill(o.year);
@@ -131,7 +131,7 @@ test("K3: linked offer shows the package; editing and expiring the offer never c
   await form.locator('input[name="title"]').fill(`${OFFERS[1].title} معدّل`);
   await form.locator('input[name="starts_on"]').fill("");
   await form.locator('input[name="ends_on"]').fill(hebronDay(-1));
-  await form.getByRole("button", { name: "حفظ (منشور)" }).click();
+  await form.getByRole("button", { name: "نشر", exact: true }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   // Expired: gone from /offers and its page 404s, kept in the admin as «منتهي».
   await expect.poll(async () => (await html("/offers")).includes(slugOf("oct26")), { timeout: 15_000 }).toBe(false);

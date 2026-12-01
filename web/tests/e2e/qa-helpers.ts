@@ -279,3 +279,9 @@ export async function openRowMenu(row: import("@playwright/test").Locator) {
     await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
 }
+
+/** The page address (slug) is automatic and hidden in the redesigned forms; specs that look rows up by a known slug
+ *  set it on the hidden field before saving (the server still validates it like before). */
+export async function setHiddenSlug(page: Page, slug: string) {
+  await page.getByTestId("slug-auto").evaluate((el, v) => ((el as HTMLInputElement).value = v), slug);
+}

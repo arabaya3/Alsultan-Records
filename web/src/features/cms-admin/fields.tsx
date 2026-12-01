@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { suggestSlug } from "./schema";
 
 export type PickPhoto = { id: string; album: string };
 
@@ -86,49 +85,14 @@ export function PhotoPicker({ name, label, photos, defaultValue }: { name: strin
 }
 
 /** Slug with suggestion from a Latin hint (or the title when it is Latin). */
+/**
+ * The page address (slug) is made automatically and never shown (design handoff: no technical terms). An existing
+ * slug is kept as it is, so published links never change; a new item gets "<kind>-<8 random letters>".
+ */
 export function SlugField({ defaultValue, prefix }: { defaultValue?: string; prefix: string }) {
-  const [slug, setSlug] = useState(defaultValue ?? "");
-  const [hint, setHint] = useState("");
-  return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">اسم بالإنجليزي للرابط (اختياري)</span>
-        <input
-          value={hint}
-          dir="ltr"
-          maxLength={80}
-          onChange={(e) => {
-            setHint(e.target.value);
-            if (!defaultValue) setSlug(suggestSlug(e.target.value));
-          }}
-          placeholder="wedding photography"
-          className={fieldCls}
-          data-testid="slug-hint"
-        />
-        <span className="mt-1 block text-xs text-on-cream-muted">نقترح الرابط تلقائياً من الكلمات الإنجليزية.</span>
-      </label>
-      <label className="block text-sm">
-        <span className="mb-1 block font-medium">الرابط المختصر</span>
-        <input
-          name="slug"
-          required
-          dir="ltr"
-          value={slug}
-          onChange={(e) => setSlug(e.target.value.toLowerCase())}
-          pattern="[a-z0-9]+(-[a-z0-9]+)*"
-          minLength={2}
-          maxLength={60}
-          className={fieldCls}
-        />
-        <span className="mt-1 block text-xs text-on-cream-muted" dir="ltr">
-          {prefix}/{slug || "…"}
-        </span>
-        {defaultValue && slug !== defaultValue ? (
-          <span className="mt-1 block text-xs text-gold-press">سيُحوَّل الرابط القديم تلقائياً للجديد.</span>
-        ) : null}
-      </label>
-    </div>
-  );
+  const kind = prefix.includes("offer") ? "offer" : prefix.includes("package") ? "pkg" : "item";
+  const [slug] = useState(() => defaultValue || `${kind}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`);
+  return <input type="hidden" name="slug" value={slug} data-testid="slug-auto" />;
 }
 
 /** Editable list of short lines (offer items). Posts each as `items`. */

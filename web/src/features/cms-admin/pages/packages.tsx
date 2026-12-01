@@ -81,7 +81,7 @@ export async function PackagesPage({ searchParams }: { searchParams: SP }) {
         <>
           <div aria-hidden="true" className="mb-2 hidden items-center gap-3 rounded-xl bg-cream-2 px-4 py-3 text-sm font-semibold text-on-cream-muted md:flex">
             <span className="w-10 shrink-0" />
-            <span className="grid flex-1 grid-cols-[minmax(0,1fr)_7rem_9rem] gap-x-3">
+            <span className="grid flex-1 grid-cols-[minmax(0,1fr)_13rem_9rem] gap-x-3">
               <span>عنوان البكج</span>
               <span>الحالة</span>
               <span>ملاحظة</span>
@@ -129,7 +129,7 @@ export async function PackagesPage({ searchParams }: { searchParams: SP }) {
 function PackageRowView({ p }: { p: PackageDb }) {
   const b = packageBadge(p);
   return (
-    <div className="grid items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_7rem_9rem]" data-testid="package-row" data-slug={p.slug}>
+    <div className="grid items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_13rem_9rem]" data-testid="package-row" data-slug={p.slug}>
       <div className="min-w-0">
         <Link href={`/admin/content/packages/${p.id}`} className="font-display text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
           {p.title}
@@ -145,8 +145,13 @@ function PackageRowView({ p }: { p: PackageDb }) {
           </p>
         ) : null}
       </div>
-      <span data-testid="package-status">
+      <span data-testid="package-status" className="flex flex-wrap items-center gap-2">
         <StatusPill tone={b.tone} label={b.label} />
+        {/* «نشر / إخفاء» right on the row (design handoff); the «⋯» menu keeps edit and «تمييز». */}
+        <ActionForm action={setPackageStatus} submitLabel={p.status === "published" ? "إخفاء" : "نشر"} kind="secondary" inline className="[&_button]:!min-h-10" testId="package-row-publish">
+          <input type="hidden" name="id" value={p.id} />
+          <input type="hidden" name="status" value={p.status === "published" ? "hidden" : "published"} />
+        </ActionForm>
       </span>
       <span>
         {p.internal_note ? (
@@ -227,8 +232,8 @@ export async function PackageEditPage({ params, searchParams }: { params: IdPara
           action={savePackage}
           testId="package-form"
           intents={[
-            { intent: "draft", label: "حفظ مسودة", kind: "ghost" },
-            { intent: "publish", label: p?.status === "published" ? "حفظ (منشور)" : "نشر", kind: "primary" },
+            { intent: "publish", label: "نشر", kind: "primary" },
+            { intent: "draft", label: "حفظ كمسودة", kind: "ghost" },
             ...(p && p.status === "published" ? [{ intent: "hide", label: "إخفاء", kind: "danger" as const }] : []),
           ]}
         >
