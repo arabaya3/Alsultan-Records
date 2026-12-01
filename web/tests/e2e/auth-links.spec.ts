@@ -70,7 +70,7 @@ async function request(page: Page, kind: "magic" | "reset"): Promise<string> {
   lastRequest = Date.now();
   await clearMail(WHO.email);
   await page.goto("/login");
-  await page.getByRole("button", { name: kind === "magic" ? "الدخول برابط عبر البريد" : "نسيت كلمة المرور؟" }).click();
+  await page.getByRole("button", { name: kind === "magic" ? "أرسل لي رابط دخول على البريد" : "نسيت كلمة المرور؟" }).click();
   await page.getByLabel("البريد الإلكتروني").fill(WHO.email);
   await page.getByRole("button", { name: kind === "magic" ? "أرسل لي رابط الدخول" : "أرسل رابط إعادة التعيين" }).click();
   await expect(page.getByRole("status")).toBeVisible();
