@@ -37,7 +37,7 @@ export async function Footer() {
           <p data-reveal="up" data-delay="80" data-footer-tagline className="m-0 text-[15px] text-ivory-muted lg:mt-2 lg:text-[19px]">
             {line}
           </p>
-          <div data-reveal="up" data-delay="160" className="mt-5 flex flex-col items-stretch gap-7 lg:mt-9 lg:flex-row lg:items-center lg:justify-center">
+          <div className="mt-5 flex flex-col items-stretch gap-7 lg:mt-9 lg:flex-row lg:items-center lg:justify-center">
             {book ? (
               <a href={book} target="_blank" rel="noopener noreferrer" data-whatsapp-cta="" className="v2-btn lg:px-8">
                 تواصل عبر واتساب

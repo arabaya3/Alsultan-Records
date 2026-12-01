@@ -97,7 +97,7 @@ export function OfferCard({ offer, packageTitle, tone = "dark" }: { offer: Offer
                 </li>
               ))}
             </ul>
-            {preview.more ? <span data-offer-more className={`mt-3 block text-sm ${c.muted}`}>+ {preview.more.toLocaleString("ar-PS")} بنود أخرى في التفاصيل</span> : null}
+            {preview.more ? <span data-offer-more className={`mt-3 block text-sm ${c.muted}`}>+ {preview.more.toString()} بنود أخرى في التفاصيل</span> : null}
           </span>
         ) : offer.description ? (
           <span className={`mt-2 line-clamp-4 whitespace-pre-line break-words ${c.muted}`}>{offer.description}</span>

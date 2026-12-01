@@ -214,7 +214,7 @@ export function offerPriceLabel(o: Pick<OfferRow, "show_price" | "display_price_
   // Shekel prices read «1,300 شيكل» (owner's wording), not the ₪ symbol.
   if (o.currency === "ILS") return `${major.toLocaleString("en-US", { maximumFractionDigits: 2 })} شيكل`;
   try {
-    return new Intl.NumberFormat("ar-PS", { style: "currency", currency: o.currency, maximumFractionDigits: major % 1 ? 2 : 0 }).format(major);
+    return new Intl.NumberFormat("ar-PS-u-nu-latn", { style: "currency", currency: o.currency, maximumFractionDigits: major % 1 ? 2 : 0 }).format(major);
   } catch {
     return `${major} ${o.currency}`;
   }
@@ -233,7 +233,7 @@ export function packagePriceLine(p: Pick<OfferRow, "show_price" | "display_price
 /** "حتى ١٥ تشرين الثاني ٢٠٢٦" etc. Dates are calendar dates (no timezone shift). */
 export function formatDayAr(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("ar-PS", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  return new Intl.DateTimeFormat("ar-PS-u-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 export function offerDatesLabel(o: Pick<OfferRow, "starts_on" | "ends_on">): string | null {
   if (o.starts_on && o.ends_on) return `من ${formatDayAr(o.starts_on)} حتى ${formatDayAr(o.ends_on)}`;

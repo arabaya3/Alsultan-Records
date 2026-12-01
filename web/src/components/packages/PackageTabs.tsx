@@ -80,7 +80,7 @@ export function PackageTabs({ tabs }: { tabs: PackageTab[] }) {
                 >
                   {t.label}
                   <span aria-hidden="true" className={on ? "text-ink/70" : "text-on-cream-muted"}>
-                    {t.count.toLocaleString("ar-PS")}
+                    {t.count.toString()}
                   </span>
                 </button>
               );

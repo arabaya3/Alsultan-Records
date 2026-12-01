@@ -164,7 +164,7 @@ async function Videos({ q }: { q: WorkQuery }) {
                   className={chipCls(active?.slug === c.slug)}
                 >
                   {c.title}
-                  <span className="text-sm opacity-70">{c.count.toLocaleString("ar-PS")}</span>
+                  <span className="text-sm opacity-70">{c.count.toString()}</span>
                 </Link>
               </li>
             ))}
@@ -196,7 +196,7 @@ async function Videos({ q }: { q: WorkQuery }) {
           </Link>
         ) : null}
         <p role="status" className="text-sm text-ivory-muted" data-shown-count={shown.length}>
-          {total ? `عرض ${shown.length.toLocaleString("ar-PS")} من ${total.toLocaleString("ar-PS")}` : ""}
+          {total ? `عرض ${shown.length.toString()} من ${total.toString()}` : ""}
         </p>
         {channel ? (
           <IconLink href={channel} external label="المزيد على قناتنا في YouTube">
@@ -267,7 +267,7 @@ async function Albums({ cat }: { cat: string | null }) {
                   className={chipCls(active?.id === c.id)}
                 >
                   {c.title}
-                  <span className="text-sm opacity-70">{all.filter((a) => a.category_id === c.id).length.toLocaleString("ar-PS")}</span>
+                  <span className="text-sm opacity-70">{all.filter((a) => a.category_id === c.id).length.toString()}</span>
                 </Link>
               </li>
             ))}

@@ -115,7 +115,8 @@ test("HC3: photos: a photo published after the start adds one and hiding it take
   }
   expect((await counts()).photos).toBe(c0.photos);
   await db.from("business_settings").update({ hero_stat_photos_since: c0.photos }).eq("id", 1);
-  await refreshAlbumsCache(browser, album);
+  // A settings row written with the secret key: the business tag needs an admin save too (the home is fully cached).
+  await refreshPublicCache(browser);
   await expect.poll(async () => (await shown(browser)).photos, { timeout: 30_000 }).toBe("12,500+");
 });
 
