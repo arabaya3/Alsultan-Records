@@ -21,7 +21,7 @@ update public.showcase_videos set is_published = true where id = '00000000-0000-
 select is((select status from public.showcase_videos where id = '00000000-0000-4000-8000-00000000c0a1'), 'published', 'legacy is_published=true -> status published');
 update public.showcase_videos set is_published = false where id = '00000000-0000-4000-8000-00000000c0a1';
 select is((select status from public.showcase_videos where id = '00000000-0000-4000-8000-00000000c0a1'), 'hidden', 'legacy unpublish of a published row -> hidden');
-update public.showcase_videos set is_published = false, title = 'x' where id = '00000000-0000-4000-8000-00000000c0a3';
+update public.showcase_videos set is_published = false, title = 'عنوان آخر' where id = '00000000-0000-4000-8000-00000000c0a3';
 select is((select status from public.showcase_videos where id = '00000000-0000-4000-8000-00000000c0a3'), 'draft', 'a draft stays a draft on other edits');
 select throws_ok($$update public.showcase_videos set status = 'archived' where id = '00000000-0000-4000-8000-00000000c0a1'$$, '23514', null, 'unknown status rejected');
 
