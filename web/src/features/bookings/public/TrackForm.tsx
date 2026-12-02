@@ -38,7 +38,7 @@ export function TrackForm() {
         </div>
         <div className="grid gap-2">
           <label htmlFor="last4" className="font-medium">
-            آخر ٤ أرقام من هاتفك
+            آخر 4 أرقام من هاتفك
           </label>
           <input id="last4" name="last4" required dir="ltr" inputMode="numeric" pattern="\d{4}" maxLength={4} className="field text-end tracking-widest" />
         </div>

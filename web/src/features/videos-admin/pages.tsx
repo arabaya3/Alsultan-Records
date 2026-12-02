@@ -466,7 +466,7 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
                 ["العنوان الأصلي", d?.original_title ?? "—"],
                 ["وصف YouTube", d?.youtube_description ? <span className="whitespace-pre-line">{d.youtube_description}</span> : "—"],
                 ["المصدر", d?.source ?? "—"],
-                ["آخر مراجعة", d?.reviewed_at ? new Date(d.reviewed_at).toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" }) : "—"],
+                ["آخر مراجعة", d?.reviewed_at ? new Date(d.reviewed_at).toLocaleString("ar-PS-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }) : "—"],
                 ["ملاحظات التحقق", d?.verification_notes ? <span className="whitespace-pre-line">{d.verification_notes}</span> : "—"],
               ]}
             />

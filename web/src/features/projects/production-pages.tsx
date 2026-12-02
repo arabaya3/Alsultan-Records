@@ -37,7 +37,7 @@ export async function ProductionList({ searchParams }: { searchParams: SP }) {
         actions={
           <>
             <Link className={btn(dueSoon ? "secondary" : "ghost")} href={dueSoon ? "/admin/production" : "/admin/production?due=soon"}>
-              {dueSoon ? "عرض الكل" : "المستحق خلال ٣ أيام"}
+              {dueSoon ? "عرض الكل" : "المستحق خلال 3 أيام"}
             </Link>
             {session.role !== "staff" ? <Link className={btn("ghost")} href="/admin/production/albums">اختيارات الألبوم</Link> : null}
           </>
