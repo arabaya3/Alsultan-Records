@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AlbumActions, AlbumGallery } from "@/components/media/gallery/AlbumGallery";
+import { AlbumActions } from "@/components/media/gallery/AlbumGallery";
+import { AlbumBrowser } from "@/components/media/gallery/AlbumBrowser";
 import { photoCountLabel } from "@/components/media/gallery/AlbumCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Layout";
@@ -43,7 +44,7 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
     );
   }
   if (!res.data) notFound();
-  const { album, photos } = res.data;
+  const { album, photos, people } = res.data;
   const sourceUrl = safeHttp(album.source_url);
   const title = stripEmoji(album.title);
   const meta = [formatDateAr(album.event_date ?? album.published_at?.slice(0, 10) ?? album.created_at?.slice(0, 10) ?? null), photoCountLabel(photos.length)].filter(Boolean);
@@ -88,11 +89,18 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
         {photos.length === 0 ? (
           <EmptyState title="لا توجد صور منشورة في هذا الألبوم بعد" action={<ButtonLink href={ALBUMS} variant="outline">العودة للألبومات</ButtonLink>} />
         ) : (
-          <AlbumGallery
+          <AlbumBrowser
             albumTitle={album.title}
+            albumSlug={album.slug}
             sourceLabel={album.source_label}
             sourceUrl={sourceUrl}
-            actions={false}
+            people={people.map((p) => ({
+              id: p.id,
+              name: p.name,
+              coverPhotoId: p.cover_photo_id,
+              coverBox: p.cover_box ? ([p.cover_box[0], p.cover_box[1], p.cover_box[2], p.cover_box[3]] as const) : null,
+              photoIds: p.photo_ids,
+            }))}
             photos={photos.map((p) => ({
               id: p.id,
               thumb: photoUrl(p.id, "thumb"),

@@ -5,6 +5,7 @@ import { publicLife } from "./cache-life";
 import { TAGS } from "@/lib/cache-tags";
 import { getPublicClient } from "./client";
 import {
+  albumPersonRow,
   albumPhotoRow,
   buildGallery,
   albumHeroPhotos, latestAlbumHeroPhoto,
@@ -12,6 +13,7 @@ import {
   photoAlbumRow,
   videoCategoryLinkRow,
   videoCategoryRow,
+  type AlbumPersonRow,
   type AlbumPhoto,
   type PhotoAlbum,
   type VideoGallery,
@@ -119,11 +121,27 @@ export async function getPublishedAlbums(): Promise<Loaded<PhotoAlbum[]>> {
   );
 }
 
-export async function getAlbumBySlug(slug: string): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[] } | null>> {
+/**
+ * Published people of a public album (anon RPC; empty unless the album's «الأشخاص» view is on and the studio named
+ * and published them). A failure here never fails the album: the page simply has no «الأشخاص» view.
+ */
+async function albumPeople(sb: NonNullable<ReturnType<typeof getPublicClient>>, albumId: string, visible: Set<string>): Promise<AlbumPersonRow[]> {
+  try {
+    const { data, error } = await (sb as unknown as { rpc: (f: string, a: object) => PromiseLike<{ data: unknown; error: unknown }> }).rpc("album_people_public", { p_album_id: albumId });
+    if (error) return [];
+    return parseRows(albumPersonRow, data)
+      .map((p) => ({ ...p, photo_ids: p.photo_ids.filter((id) => visible.has(id)) }))
+      .filter((p) => p.photo_ids.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+export async function getAlbumBySlug(slug: string): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[]; people: AlbumPersonRow[] } | null>> {
   "use cache";
   cacheTag(TAGS.albums, `photo-album:${slug}`);
   return publicLife(
-    await (async (): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[] } | null>> => {
+    await (async (): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[]; people: AlbumPersonRow[] } | null>> => {
       const sb = getPublicClient();
       if (!sb) return { status: "unavailable" };
       try {
@@ -147,7 +165,8 @@ export async function getAlbumBySlug(slug: string): Promise<Loaded<{ album: Phot
         const photos = parseRows(albumPhotoRow, rows);
         const ids = photos.map((p) => p.id);
         const coverId = parsed.data.cover_photo_id && ids.includes(parsed.data.cover_photo_id) ? parsed.data.cover_photo_id : (ids[0] ?? null);
-        return { status: "ok", data: { album: { ...parsed.data, photoCount: photos.length, coverId }, photos } };
+        const people = photos.length ? await albumPeople(sb, parsed.data.id, new Set(ids)) : [];
+        return { status: "ok", data: { album: { ...parsed.data, photoCount: photos.length, coverId }, photos, people } };
       } catch {
         return { status: "unavailable" };
       }

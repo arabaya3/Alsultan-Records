@@ -454,6 +454,11 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
             <Link href={`/admin/albums/${a.id}/preview`} className={btn("ghost")} data-testid="album-preview-link">
               معاينة
             </Link>
+            {a.deleted_at ? null : (
+              <Link href={`/admin/albums/${a.id}/people`} className={btn("ghost")} data-testid="album-people-link">
+                الأشخاص
+              </Link>
+            )}
             {/* Facebook is its own action: publishing on the site and on the Page never imply each other. */}
             {locked || !canFacebook ? null : (
               <Link href={`/admin/albums/${a.id}/facebook`} className={btn("ghost")} data-testid="album-facebook-link">
