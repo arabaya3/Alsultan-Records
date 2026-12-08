@@ -19,7 +19,7 @@ export function PageHeader({
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3.5">
       <div className="min-w-0 flex-[1_1_280px]">
         {back ? (
-          <Link href={back.href} className="mb-4 inline-block text-sm text-adm-gold-deep no-underline hover:text-[#5e4512]">
+          <Link href={back.href} className="mb-4 inline-flex min-h-6 items-center text-sm text-adm-gold-deep no-underline hover:text-[#5e4512]">
             → {back.label}
           </Link>
         ) : null}

@@ -21,6 +21,8 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("
  *   request), never a blank frame. A late load/error event of a photo that is no longer shown is ignored.
  * - Only the previous and next photos are preloaded (display variant), never the whole album.
  * - If the opener is gone when the viewer closes, focus goes to `fallbackFocus()` or the page's <main>.
+ * - Back (phone back button / browser Back) closes the viewer instead of leaving the page: opening pushes a history
+ *   entry (same URL), Back pops it; closing any other way removes that entry again.
  */
 export function Lightbox({
   items,
@@ -71,6 +73,23 @@ export function Lightbox({
     indexRef.current = index;
     fallbackFocusRef.current = fallbackFocus;
   });
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  useEffect(() => {
+    let popped = false;
+    window.history.pushState({ ...(window.history.state ?? {}), __lightbox: true }, "");
+    const onPop = () => {
+      popped = true;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (!popped && window.history.state?.__lightbox) window.history.back();
+    };
+  }, []);
   const [playing, setPlaying] = useState(slideshow && count > 1);
   const [closing, setClosing] = useState(false);
 
@@ -194,7 +213,7 @@ export function Lightbox({
   const ratio = item.width && item.height ? `${item.width} / ${item.height}` : "3 / 2";
   const w = item.width && item.height ? item.width / item.height : 1.5;
   const navBtn =
-    "absolute top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full border border-hairline bg-night/70 text-ivory transition-colors hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-30 md:grid";
+    "absolute top-1/2 hidden size-[52px] -translate-y-1/2 place-items-center rounded-full border border-[rgb(236_226_208/0.3)] bg-transparent text-ivory transition-colors hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-30 md:grid";
 
   return (
     <div
@@ -206,7 +225,7 @@ export function Lightbox({
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       data-state={closing ? "closing" : "open"}
-      className={`fixed inset-0 z-[100] flex flex-col bg-night-deep/97 text-ivory transition-opacity duration-200 ease-out starting:opacity-0 ${
+      className={`fixed inset-0 z-[100] flex flex-col bg-[rgb(5_8_15/0.97)] text-ivory transition-opacity duration-200 ease-out starting:opacity-0 ${
         closing ? "opacity-0" : "opacity-100"
       }`}
       data-testid="lightbox"

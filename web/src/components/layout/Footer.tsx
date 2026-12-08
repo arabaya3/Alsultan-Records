@@ -1,82 +1,138 @@
 import Link from "next/link";
 import { activeLogoSrc, Logo } from "@/components/brand/Logo";
-import { Container } from "@/components/ui/Layout";
-import { FacebookIcon, PhoneIcon, YouTubeIcon } from "@/components/ui/SocialIcons";
-import { WhatsAppIcon } from "@/components/ui/WhatsAppCta";
-import { contactItems } from "@/features/public-content/contact";
+import { bookingHref, telHref } from "@/features/public-content/contact";
 import { getBusinessSettings } from "@/features/public-content/queries";
+import { getActiveOffers, getSiteNav } from "@/features/public-content/cms-queries";
+import { safeHttp } from "@/features/public-content/seo";
 
-// ≥44px touch targets everywhere (the footer test measures every link on mobile).
-const linkCls = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 transition-colors duration-200 hover:text-gold";
-
-const SOCIAL: Record<string, { label: string; icon: React.ReactNode }> = {
-  whatsapp: { label: "واتساب", icon: <WhatsAppIcon size={18} /> },
-  youtube: { label: "YouTube", icon: <YouTubeIcon /> },
-  facebook: { label: "Facebook", icon: <FacebookIcon /> },
-  phone: { label: "", icon: <PhoneIcon /> },
-};
+const DEFAULT_LINE = "نوثّق أجمل لحظاتكم بالصوت والصورة";
+const quiet = "text-ivory no-underline hover:text-gold";
+const faint = "text-ivory-muted no-underline hover:text-gold";
 
 /**
- * Compact footer, as in the references: one dark band.
- *   Row 1: © copyright (start) · original logo (center) · WhatsApp / YouTube / Facebook / phone (end).
- *   Row 2: CMS footer links + privacy/terms, small and quiet.
- * No booking band here (no huge CTA on every page). Height comes from content only.
+ * Redesign v2 footer: a warm glow from the top; «فرحتك إلها حكاية.», the owner's line (admin «الهوية» tagline, else the
+ * design's), the primary WhatsApp button and the phone; then one line with the logo, place, Facebook, YouTube,
+ * «تواصل معنا», privacy, terms and ©. Phones: the nav and channels in two columns, © and the legal links last.
+ * Every contact value comes from business_settings; a missing one is simply not shown.
  */
 export async function Footer() {
-  const settings = await getBusinessSettings();
+  const [settings, nav, offers] = await Promise.all([getBusinessSettings(), getSiteNav(), getActiveOffers()]);
   const s = settings.status === "ok" ? settings.data : null;
-  const contacts = contactItems(s).filter((c) => c.href && c.key in SOCIAL);
-  const legal = [
-    // One click to the contact page from every footer, whatever the CMS nav and contact settings are.
-    { href: "/contact", label: "تواصل معنا" },
-    { href: "/privacy", label: "الخصوصية" },
-    { href: "/terms", label: "الشروط" },
-  ];
+  const book = bookingHref(s);
+  const facebook = safeHttp(s?.facebook ?? null) ? s!.facebook! : null;
+  const youtube = safeHttp(s?.youtube_url ?? null) ? s!.youtube_url! : null;
+  const phone = s?.phone ?? null;
+  const noOffers = offers.status === "ok" && offers.data.length === 0;
+  const pages = nav.header.filter((l) => !(noOffers && l.target === "offers"));
+  const line = s?.tagline?.trim() || DEFAULT_LINE;
 
   return (
-    <footer data-site-footer className="site-footer-flow bg-night-deep text-ivory">
-      <Container className="grid items-center justify-items-center gap-x-8 gap-y-3 py-6 md:justify-items-stretch md:grid-cols-[1fr_auto_1fr] md:py-5">
-        {/* Site pages live in the header nav; only the legal links stay here, inline with the copyright. */}
-        <nav aria-label="روابط الصفحة" className="order-3 flex flex-wrap items-center justify-center gap-x-4 text-sm text-ivory-muted md:order-1 md:justify-self-start">
-          <span>© جميع الحقوق محفوظة</span>
-          {legal.map((l) => (
-            <Link key={l.href} href={l.href} className={linkCls}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="order-1 flex flex-col items-center gap-1 md:order-2 md:justify-self-center">
-          <Logo height={64} src={activeLogoSrc(s?.active_logo_id)} />
-          {/* Owner-editable tagline (admin «الهوية»): the only public place it appears. */}
-          {s?.tagline ? <p data-footer-tagline className="max-w-xs text-center text-sm text-ivory-muted">{s.tagline}</p> : null}
+    <footer data-site-footer className="relative overflow-hidden text-ivory">
+      <div aria-hidden="true" className="v2-glow-footer absolute inset-0" />
+      <div className="relative mx-auto max-w-[1280px] px-5 pt-12 pb-7 lg:px-10 lg:pt-[130px] lg:pb-10">
+        <div className="lg:text-center">
+          <p data-reveal="up" className="m-0 font-amiri text-[28px] leading-[1.2] font-bold lg:text-[88px]">
+            فرحتك إلها حكاية.
+          </p>
+          <p data-reveal="up" data-delay="80" data-footer-tagline className="m-0 text-[15px] text-ivory-muted lg:mt-2 lg:text-[19px]">
+            {line}
+          </p>
+          <div className="mt-5 flex flex-col items-stretch gap-7 lg:mt-9 lg:flex-row lg:items-center lg:justify-center">
+            {book ? (
+              <a href={book} target="_blank" rel="noopener noreferrer" data-whatsapp-cta="" className="v2-btn lg:px-8">
+                تواصل عبر واتساب
+              </a>
+            ) : null}
+            {phone ? (
+              <a href={telHref(phone)} dir="ltr" className={`hidden text-lg lg:inline ${quiet}`}>
+                {phone}
+              </a>
+            ) : null}
+          </div>
         </div>
 
-        <ul aria-label="تواصل" className="order-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-0 text-sm md:order-3 md:justify-self-end">
-          {contacts.map((c) => (
-              <li key={c.key}>
-                <a
-                  href={c.href!}
-                  className={linkCls}
-                  {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  // With the header button gone, this is the WhatsApp booking link on every page.
-                  {...(c.key === "whatsapp" ? { "data-whatsapp-cta": "" } : {})}
-                >
-                  {SOCIAL[c.key].icon}
-                  {c.key === "phone" ? (
-                    <>
-                      <span className="sr-only">{c.name}: </span>
-                      <span dir="ltr">{c.label}</span>
-                    </>
-                  ) : (
-                    <span>{SOCIAL[c.key].label}</span>
-                  )}
+        {/* Desktop: one line. */}
+        <div className="mt-[110px] hidden items-center gap-9 border-t border-[rgb(236_226_208/0.12)] pt-7 text-sm text-ivory-muted lg:flex">
+          <Logo height={56} src={activeLogoSrc(s?.active_logo_id)} />
+          <span>ميثلون — جنين</span>
+          <div className="flex-1" />
+          {facebook ? (
+            <a href={facebook} target="_blank" rel="noopener noreferrer" className={quiet}>
+              Facebook
+            </a>
+          ) : null}
+          {youtube ? (
+            <a href={youtube} target="_blank" rel="noopener noreferrer" className={quiet}>
+              YouTube
+            </a>
+          ) : null}
+          <nav aria-label="روابط الصفحة" className="contents">
+            <Link href="/contact" className={quiet}>
+              تواصل معنا
+            </Link>
+            <Link href="/privacy" className={faint}>
+              الخصوصية
+            </Link>
+            <Link href="/terms" className={faint}>
+              الشروط
+            </Link>
+          </nav>
+          <span>© جميع الحقوق محفوظة</span>
+        </div>
+
+        {/* Phones: pages | channels, then © and the legal links. */}
+        <div className="mt-8 grid grid-cols-2 gap-3 border-t border-[rgb(237_230_214/0.1)] pt-6 text-[15px] lg:hidden">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {pages.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={`inline-flex min-h-11 items-center ${quiet}`}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {facebook ? (
+              <li>
+                <a href={facebook} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center ${quiet}`}>
+                  Facebook
                 </a>
               </li>
-          ))}
-        </ul>
-      </Container>
-
+            ) : null}
+            {youtube ? (
+              <li>
+                <a href={youtube} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-11 items-center ${quiet}`}>
+                  YouTube
+                </a>
+              </li>
+            ) : null}
+            {phone ? (
+              <li>
+                <a href={telHref(phone)} dir="ltr" className={`inline-flex min-h-11 items-center ${quiet}`}>
+                  {phone}
+                </a>
+              </li>
+            ) : null}
+            <li>
+              <Link href="/contact" className={`inline-flex min-h-11 items-center ${quiet}`}>
+                تواصل معنا
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <div className="mt-6 flex justify-between text-xs text-ivory-muted lg:hidden">
+          <span>© جميع الحقوق محفوظة</span>
+          <span>
+            <Link href="/privacy" className={`inline-flex min-h-11 items-center ${faint}`}>
+              الخصوصية
+            </Link>
+            {" · "}
+            <Link href="/terms" className={`inline-flex min-h-11 items-center ${faint}`}>
+              الشروط
+            </Link>
+          </span>
+        </div>
+      </div>
     </footer>
   );
 }

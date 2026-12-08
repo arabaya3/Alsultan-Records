@@ -291,9 +291,10 @@ test("public mobile menu dialog: role, aria-modal, label, trap, Esc", async ({ b
 test("RTL: directional chevrons and bidi isolation of Latin user content", async ({ browser }) => {
   const page = await newPage(browser);
   await page.goto(`${BASE}/work`);
-  // "See all"/details arrows (round IconLink buttons) point left — forward in RTL: shaft 19→5, head opening to the left.
-  const arrows = await page.locator('main svg path[d="M19 12H5M11 6l-6 6 6 6"]').count();
-  expect(arrows).toBeGreaterThan(0);
+  // Redesign v2: forward links are text links ending in «←» (left = forward in RTL), never «→».
+  const forward = await page.locator("main a").evaluateAll((as) => as.map((a) => a.textContent?.trim() ?? "").filter((t) => /[←→]$/.test(t)));
+  expect(forward.length).toBeGreaterThan(0);
+  for (const t of forward) expect(t.endsWith("←"), t).toBe(true);
   // The published project title is LTR seed text: it must be isolated (<bdi>/dir=auto) wherever shown.
   for (const url of ["/", "/work", "/work/dev-sample-published-project"]) {
     await page.goto(`${BASE}${url}`);

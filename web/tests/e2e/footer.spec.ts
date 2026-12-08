@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 
 /**
- * Compact footer (cinematic redesign: the booking band was removed by design), overflow, touch targets, screenshots.
+ * Footer (redesign v2 «الكادر»): closing line, primary WhatsApp button, one links line on desktop, two columns on phones;
+ * overflow, touch targets, screenshots.
  *   BASE_URL=http://localhost:3600 npx playwright test tests/e2e/footer.spec.ts --project=chromium
  */
 const SHOTS = path.resolve(__dirname, "../../../docs/screenshots/before-after");
@@ -10,18 +11,19 @@ const WIDTHS = [360, 390, 768, 1440, 1920];
 
 test.describe.configure({ mode: "serial" });
 
-test("footer is compact on desktop", async ({ browser }) => {
+test("footer: closing line, one primary WhatsApp button, desktop links line", async ({ browser }) => {
   for (const width of [1440, 1920]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto("/", { waitUntil: "networkidle" });
-    const footer = await page.locator("[data-site-footer]").boundingBox();
-    test.info().annotations.push({ type: `footer@${width}`, description: `footer=${footer?.height}px` });
-    // Compact footer (one band + links row); still a real footer, not a sliver.
-    expect(footer!.height).toBeGreaterThanOrEqual(120);
-    expect(footer!.height).toBeLessThanOrEqual(340);
-    await expect(page.locator("[data-booking-band]")).toHaveCount(0); // no big booking CTA on every page
-    // Full-width background, content in the container.
-    expect(footer!.width).toBe(width);
+    const f = page.locator("[data-site-footer]");
+    await expect(f).toContainText("فرحتك إلها حكاية.");
+    await expect(f.locator("a[data-whatsapp-cta]")).toHaveCount(1);
+    await expect(f.locator("a[data-whatsapp-cta]")).toHaveText("تواصل عبر واتساب");
+    const links = await f.locator("a:visible").evaluateAll((as) => as.map((a) => a.textContent?.trim()));
+    for (const t of ["Facebook", "YouTube", "تواصل معنا", "الخصوصية", "الشروط"]) expect(links).toContain(t);
+    await expect(f).toContainText("© جميع الحقوق محفوظة");
+    const footer = await f.boundingBox();
+    expect(footer!.width).toBe(width); // full-width background, content in the container
     await page.close();
   }
 });
@@ -36,7 +38,7 @@ test("no horizontal overflow; footer links are >=44px tall on mobile", async ({ 
     }
     if (width < 768) {
       const heights = await page
-        .locator("[data-site-footer] a")
+        .locator("[data-site-footer] a:visible")
         .evaluateAll((as) => as.map((a) => [a.textContent?.trim(), a.getBoundingClientRect().height] as const));
       for (const [label, h] of heights) expect(h, `touch target "${label}" @${width}`).toBeGreaterThanOrEqual(44);
       const footer = await page.locator("[data-site-footer]").boundingBox();
@@ -46,14 +48,16 @@ test("no horizontal overflow; footer links are >=44px tall on mobile", async ({ 
   }
 });
 
-test("footer content: groups, ltr phone, no duplicates, no portal/track", async ({ page }) => {
+test("footer content: ltr phone, no duplicates on screen, no portal/track", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const f = page.locator("[data-site-footer]");
-  await expect(f.locator('a[href^="tel:"] [dir="ltr"]')).toHaveText("+970598677477");
-  const hrefs = await f.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  await expect(f.locator('a[href^="tel:"]:visible')).toHaveAttribute("dir", "ltr");
+  await expect(f.locator('a[href^="tel:"]:visible')).toHaveText("+970598677477");
+  const hrefs = await f.locator("a:visible").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(new Set(hrefs).size).toBe(hrefs.length);
-  // Site pages are in the header nav only; the footer keeps the legal links next to the copyright.
-  for (const h of ["/privacy", "/terms"]) expect(hrefs).toContain(h);
+  // Desktop: site pages are in the header nav; the footer line keeps contact and the legal links.
+  for (const h of ["/contact", "/privacy", "/terms"]) expect(hrefs).toContain(h);
   for (const h of ["/work", "/services", "/about", "/packages", "/offers"]) expect(hrefs).not.toContain(h);
   const header = await page.locator("header nav[aria-label='القائمة الرئيسية'] a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   for (const h of ["/work", "/packages", "/about"]) expect(header).toContain(h);

@@ -1,3 +1,4 @@
+import { stripEmoji } from "../../src/lib/strip-emoji";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import path from "node:path";
@@ -118,25 +119,9 @@ test("titles are the original DB titles (display-only separator cleanup); long t
     const db = vids.find((v) => v.youtube_id === id)!;
     const title = cards.nth(i).locator("[data-card-title]");
     await expect(title).toHaveAttribute("title", cleanVideoTitle(db.title));
-    expect(await title.locator("bdi").textContent()).toBe(cleanVideoTitle(db.title));
+    expect(await title.locator("bdi").textContent()).toBe(stripEmoji(cleanVideoTitle(db.title))); // v2: emoji not shown
   }
-  // Rows of 3: every card in a row has the same height, and its footer starts at the same y.
-  const boxes = await cards.evaluateAll((els) =>
-    els.map((e) => {
-      const r = e.getBoundingClientRect();
-      const f = e.querySelector("[data-card-footer]")!.getBoundingClientRect();
-      const t = e.querySelector("[data-card-title]") as HTMLElement;
-      return { top: Math.round(r.top), h: Math.round(r.height), footer: Math.round(f.top), lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) };
-    }),
-  );
-  const rows = new Map<number, typeof boxes>();
-  for (const b of boxes) rows.set(b.top, [...(rows.get(b.top) ?? []), b]);
-  for (const row of rows.values()) {
-    expect(new Set(row.map((b) => b.h)).size, JSON.stringify(row)).toBe(1);
-    expect(new Set(row.map((b) => b.footer)).size, JSON.stringify(row)).toBe(1);
-  }
-  expect(Math.max(...boxes.map((b) => b.lines))).toBeLessThanOrEqual(3);
-  test.info().annotations.push({ type: "card-geometry", description: JSON.stringify(boxes) });
+  // Redesign v2: cards keep their natural height (the first one spans 2×2), so rows are not equalised.
 });
 
 test("dialog: plays in-page, shows title + category links + video page link", async ({ browser }) => {

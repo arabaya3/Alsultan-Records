@@ -92,11 +92,12 @@ test("/book is a WhatsApp page, not a form", async ({ page }) => {
   await expect(page.locator("main a[data-whatsapp-cta]")).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
 });
 
-test("desktop header has no WhatsApp/contact button (owner request); login stays; the phone menu keeps its booking button", async ({ browser }) => {
+test("desktop header (redesign v2): login and the outlined WhatsApp button (shown on inner pages; on home after scrolling); the phone menu keeps its booking button", async ({ browser }) => {
   const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await desk.goto(`${BASE}/`);
-  const header = desk.locator("header.site-header-flow");
-  await expect(header.locator("a[data-whatsapp-cta]:visible, a[href='/contact']:visible")).toHaveCount(0);
+  await desk.goto(`${BASE}/packages`);
+  const header = desk.locator("[data-site-header]");
+  await expect(header.locator("a[data-whatsapp-cta]:visible")).toHaveCount(1);
+  await expect(header.locator("a[href='/contact']:visible")).toHaveCount(0);
   await expect(header.locator("[data-login-link]:visible")).toHaveCount(1);
   await desk.close();
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });

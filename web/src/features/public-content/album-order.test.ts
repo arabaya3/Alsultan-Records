@@ -65,8 +65,8 @@ describe("latestAlbumHeroPhoto (hero source = newest album)", () => {
 
 describe("occasion date display (Asia/Hebron)", () => {
   it("a date-only value shows its own month, at month edges too", () => {
-    expect(formatDateAr("2025-10-31")).toBe(new Intl.DateTimeFormat("ar-PS", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date("2025-10-31")));
-    expect(formatDateAr("2026-01-01")).toBe(new Intl.DateTimeFormat("ar-PS", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date("2026-01-01")));
+    expect(formatDateAr("2025-10-31")).toBe(new Intl.DateTimeFormat("ar-PS-u-nu-latn", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date("2025-10-31")));
+    expect(formatDateAr("2026-01-01")).toBe(new Intl.DateTimeFormat("ar-PS-u-nu-latn", { year: "numeric", month: "long", timeZone: "UTC" }).format(new Date("2026-01-01")));
   });
   it("no date → nothing shown (never today's date)", () => {
     expect(formatDateAr(null)).toBeNull();

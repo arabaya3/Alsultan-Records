@@ -88,7 +88,7 @@ test("OD2 deliveries/gifts set apart; coverage in two columns on desktop, one on
   expect(desk[0].y).toBe(desk[1].y); // first two services side by side
   expect(desk[0].x).toBeGreaterThan(desk[1].x); // RTL: the first one on the right
   const page1440 = await page.locator("[data-offer-description]").evaluate((e) => e.getBoundingClientRect().width);
-  expect(page1440).toBeGreaterThan(1440 * 0.8); // the description uses the width (no reserved column for a missing image)
+  expect(page1440).toBeGreaterThan(1440 * 0.5); // v2: the description fills the 8fr column beside the sticky summary
   await expect(page.locator("[data-offer-price]")).toHaveCount(0); // show_price=false stays hidden
   await page.setViewportSize({ width: 390, height: 844 });
   const phone = await boxes();
@@ -106,14 +106,12 @@ test("OD3 free text (paragraphs, bullets, long words, emoji) stays plain, comple
   await expect(page.getByRole("link", { name: /اسأل عن العرض على واتساب/ }).first()).toBeVisible();
 });
 
-test("OD6 owner design: one WhatsApp question (in the header, with the offer in its message), ivory details band, package link last", async ({ page }) => {
+test("OD6 redesign v2: one WhatsApp question on screen (sticky summary on desktop, bottom bar on phones), offer in its message, details on the stone band", async ({ page }) => {
   await open(page, SILVER.slug, 1440);
-  const wa = page.locator("main [data-whatsapp-cta]");
-  await expect(wa).toHaveCount(1); // the bottom button is gone
-  await expect(page.locator("main section[data-tone='ivory'] [data-whatsapp-cta]")).toHaveCount(0);
+  const wa = page.locator("main [data-whatsapp-cta]:visible");
+  await expect(wa).toHaveCount(1);
   expect(decodeURIComponent((await wa.getAttribute("href"))!)).toContain(SILVER.title);
-  const heroBottom = await page.locator("h1").evaluate((e) => e.closest(".hero-flow")!.getBoundingClientRect().bottom);
-  expect((await wa.boundingBox())!.y).toBeLessThan(heroBottom);
+  expect(await wa.evaluate((e) => !!e.closest("aside"))).toBe(true); // in the sticky summary
   await expect(page.locator("main section[data-tone='ivory'] [data-offer-description]")).toBeVisible();
   for (const w of [390, 768]) {
     await page.setViewportSize({ width: w, height: 900 });
@@ -185,9 +183,9 @@ test("OD5 price × image: no empty column, image/text/actions whole on phone and
           expect(ib.x + ib.width).toBeLessThanOrEqual(w + 0.5); // the whole picture inside the page
           if (w >= 1024) expect(desc!.width).toBeGreaterThan(w * 0.4); // two filled columns: text + picture
         } else {
-          expect(desc!.width).toBeGreaterThan(w * (w >= 1024 ? 0.8 : 0.85)); // no reserved empty column
+          expect(desc!.width).toBeGreaterThan(w * (w >= 1024 ? 0.5 : 0.85)); // v2: the 8fr column beside the summary; full width on phones
         }
-        for (const a of await page.getByRole("link", { name: /اسأل عن العرض على واتساب/ }).all()) {
+        for (const a of await page.locator("main a[data-whatsapp-cta]:visible").all()) {
           const b = (await a.boundingBox())!;
           expect(b.height).toBeGreaterThanOrEqual(44);
           expect(b.x + b.width).toBeLessThanOrEqual(w + 0.5);

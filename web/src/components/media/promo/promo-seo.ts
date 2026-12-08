@@ -4,7 +4,7 @@ import { PROMO_ASSETS } from "./promo-assets";
 
 const SECONDS = PROMO_ASSETS.landscape.durationSeconds;
 
-/** «فيديو تعريفي · ٢٨ ث» */
+/** «فيديو تعريفي · 28 ث» */
 export const PROMO_CAPTION = `فيديو تعريفي · ${arNum(SECONDS)} ث`;
 
 /** schema.org VideoObject for the self-hosted promo (absolute URLs). */

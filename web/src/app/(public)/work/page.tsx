@@ -9,8 +9,7 @@ import { YouTubeCard } from "@/components/media/youtube/YouTubeCard";
 import { FadeRise } from "@/components/motion/Reveal";
 import { buttonClasses } from "@/components/ui/Button";
 import { Section, SectionHeading } from "@/components/ui/Layout";
-import { PageHero } from "@/components/ui/PageHero";
-import { YouTubeIcon } from "@/components/ui/SocialIcons";
+import { PageHead } from "@/components/ui/PageHead";
 import { EmptyState, ErrorState, Skeleton, TileGridSkeleton } from "@/components/ui/States";
 import { WhatsAppCta } from "@/components/ui/WhatsAppCta";
 import { getAlbumCategories } from "@/features/public-content/cms-queries";
@@ -19,7 +18,6 @@ import { getPublishedAlbums, getReelFiles, getVideoGallery } from "@/features/pu
 import { durationLabel, eventTypeLabel, formatDateAr } from "@/features/public-content/labels";
 import { getBusinessSettings, getPublishedProjects } from "@/features/public-content/queries";
 import { bookingHref } from "@/features/public-content/contact";
-import { IconLink } from "@/components/ui/IconLink";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { pageMetadata, safeHttp } from "@/features/public-content/seo";
 
@@ -29,70 +27,38 @@ export const metadata = pageMetadata({
   path: "/work",
 });
 
-// Lead per tab: guidance only where it applies (categories and clips belong to videos, not to albums or promos).
-const LEAD: Record<WorkQuery["tab"], string> = {
-  videos: "فيديوهات من أعراس ومناسبات وثّقناها. اختر تصنيفاً، واضغط على أي مقطع لمشاهدته هنا.",
-  photos: "ألبومات صور من أعراس ومناسبات وثّقناها. افتح أي ألبوم لتصفّح صوره كاملة.",
-  promos: "فيديوهات تعريفية قصيرة بستوديو وتسجيلات السلطان.",
-};
 const LEAD_GENERIC = "فيديوهات وصور من أعراس ومناسبات وثّقناها.";
 
-/* Segmented tabs (gold = active) and category chips. Each is a real, shareable URL (server-rendered). */
+/* v2 tabs (18/500, a 2px gold underline that grows from the right) and filter chips (40px, gold when selected).
+   Each is a real, shareable URL (server-rendered). */
 const tabCls = (active: boolean) =>
-  `flex min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-sm font-semibold transition-colors duration-200 sm:gap-2 sm:px-7 sm:text-base ${
-    active ? "bg-gold text-ink" : "text-ivory-muted hover:bg-surface-2 hover:text-ivory"
-  }`;
+  `relative inline-flex min-h-11 items-center pb-4 text-lg font-medium no-underline transition-colors ${active ? "text-ivory" : "text-ivory-muted hover:text-ivory"}`;
+const tabLine = (active: boolean) =>
+  `absolute inset-x-0 -bottom-px h-0.5 origin-right bg-gold transition-transform duration-[240ms] ease-[cubic-bezier(.2,.7,.2,1)] ${active ? "scale-x-100" : "scale-x-0"}`;
 const chipCls = (active: boolean) =>
-  `inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base transition-colors duration-200 ${
-    active ? "border-gold bg-gold text-ink" : "border-hairline bg-surface text-ivory hover:border-gold/70 hover:text-gold"
+  `inline-flex h-10 min-h-10 items-center rounded-full border px-[18px] text-[15px] whitespace-nowrap no-underline transition-colors ${
+    active ? "border-gold bg-gold text-night hover:text-night" : "border-[rgb(236_226_208/0.22)] text-ivory hover:border-gold hover:text-gold"
   }`;
 const linkCls = buttonClasses({ variant: "link" });
 /** Smooth swap when the category / page changes: the keyed list fades and rises in (CSS @starting-style;
  *  neutralized by prefers-reduced-motion in globals.css). */
 const swapCls = "transition-[opacity,translate] duration-500 ease-out starting:translate-y-2 starting:opacity-0";
 
-function VideoIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-      <rect x="3" y="5" width="14" height="14" rx="2" />
-      <path d="M17 10l4-2.5v9L17 14" />
-    </svg>
-  );
-}
-function PhotoIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <circle cx="9" cy="10" r="2" />
-      <path d="M21 16l-5-5-9 9" />
-    </svg>
-  );
-}
-
 function Tabs({ tab, promos }: { tab: WorkQuery["tab"]; promos: boolean }) {
+  const item = (t: WorkQuery["tab"], label: string) => (
+    <li>
+      <Link href={workHref({ tab: t })} aria-current={tab === t ? "page" : undefined} data-work-tab={t} className={tabCls(tab === t)}>
+        {label}
+        <span aria-hidden="true" className={tabLine(tab === t)} />
+      </Link>
+    </li>
+  );
   return (
-    <nav aria-label="نوع الأعمال" className="mb-8 flex justify-center">
-      <ul className="grid w-full max-w-xl auto-cols-fr grid-flow-col gap-1 rounded-full border border-hairline bg-surface p-1 sm:inline-flex sm:w-auto sm:max-w-none">
-        {/* Owner order: photo albums, then videos, then promos. */}
-        <li>
-          <Link href={workHref({ tab: "photos" })} aria-current={tab === "photos" ? "page" : undefined} data-work-tab="photos" className={tabCls(tab === "photos")}>
-            <span className="hidden sm:inline"><PhotoIcon /></span>
-            ألبومات الصور
-          </Link>
-        </li>
-        <li>
-          <Link href={workHref({ tab: "videos" })} aria-current={tab === "videos" ? "page" : undefined} data-work-tab="videos" className={tabCls(tab === "videos")}>
-            <span className="hidden sm:inline"><VideoIcon /></span>
-            الفيديوهات
-          </Link>
-        </li>
-        {promos || tab === "promos" ? (
-          <li>
-            <Link href={workHref({ tab: "promos" })} aria-current={tab === "promos" ? "page" : undefined} data-work-tab="promos" className={tabCls(tab === "promos")}>
-              البروموهات
-            </Link>
-          </li>
-        ) : null}
+    <nav aria-label="نوع الأعمال" className="mb-7">
+      <ul className="m-0 flex list-none gap-7 border-b border-[rgb(236_226_208/0.14)] p-0 lg:gap-10">
+        {item("videos", "الفيديوهات")}
+        {item("photos", "ألبومات الصور")}
+        {promos || tab === "promos" ? item("promos", "البروموهات") : null}
       </ul>
     </nav>
   );
@@ -147,7 +113,7 @@ async function Videos({ q }: { q: WorkQuery }) {
   return (
     <>
       {g.categories.length ? (
-        <nav aria-label="تصنيفات الفيديو" className="mb-10">
+        <nav aria-label="تصنيفات الفيديو" className="mb-12">
           <ChipScroller>
             <li>
               <Link href={workHref({})} scroll={false} aria-current={!q.cat ? "page" : undefined} data-cat-chip="" className={chipCls(!q.cat)}>
@@ -164,7 +130,6 @@ async function Videos({ q }: { q: WorkQuery }) {
                   className={chipCls(active?.slug === c.slug)}
                 >
                   {c.title}
-                  <span className="text-sm opacity-70">{c.count.toLocaleString("ar-PS")}</span>
                 </Link>
               </li>
             ))}
@@ -177,32 +142,44 @@ async function Videos({ q }: { q: WorkQuery }) {
       <h2 className="sr-only">{active ? `فيديوهات: ${active.title}` : "كل الفيديوهات"}</h2>
       <div key={`${active?.slug ?? "all"}-${page}`} className={swapCls}>
         {shown.length === 0 ? (
-          <EmptyState title="لا توجد فيديوهات في هذا التصنيف" body="جرّب تصنيفاً آخر أو اعرض كل الأعمال." action={<Link href="/work" className={linkCls}>عرض الكل</Link>} />
+          <div className="py-24 text-center">
+            <p className="m-0 font-amiri text-[36px] font-bold">لا توجد فيديوهات في هذا التصنيف بعد</p>
+            <Link href="/work" className="mt-3 inline-block text-gold no-underline">عرض كل الفيديوهات ←</Link>
+          </div>
         ) : (
-          <ul data-video-grid className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((v, i) => (
-              <li key={v.id} className="h-full">
-                <YouTubeCard video={toCardVideo(v, durationLabel(v.duration_seconds))} priority={page === 1 && i < 3} reelHref={reelsOn ? withReel(base, v.id) : undefined} />
-              </li>
-            ))}
+          <ul data-video-grid className="m-0 grid list-none items-start gap-x-6 gap-y-12 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((v, i) => {
+              const large = !active && page === 1 && i === 0 && shown.length > 2;
+              return (
+                <li key={v.id} className={large ? "lg:col-span-2 lg:row-span-2" : ""} data-large={large ? "1" : undefined}>
+                  <YouTubeCard video={toCardVideo(v, durationLabel(v.duration_seconds))} priority={page === 1 && i < 3} large={large} reelHref={reelsOn ? withReel(base, v.id) : undefined} />
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
-      <div className="mt-12 flex flex-col items-center gap-4">
+      <div className="mt-[72px] flex flex-col items-center gap-3">
         {hasMore ? (
-          <Link href={workHref({ cat: active?.slug ?? null, page: page + 1 })} scroll={false} data-load-more className={buttonClasses({ variant: "outline" })}>
+          <Link
+            href={workHref({ cat: active?.slug ?? null, page: page + 1 })}
+            scroll={false}
+            data-load-more
+            className="flex h-[52px] w-full items-center justify-center rounded-[2px] border border-[rgb(237_230_214/0.3)] px-8 text-ivory no-underline hover:border-gold hover:text-gold sm:w-auto"
+          >
             تحميل المزيد
           </Link>
         ) : null}
-        <p role="status" className="text-sm text-ivory-muted" data-shown-count={shown.length}>
-          {total ? `عرض ${shown.length.toLocaleString("ar-PS")} من ${total.toLocaleString("ar-PS")}` : ""}
+        <p role="status" className="m-0 text-center text-sm text-ivory-muted" data-shown-count={shown.length}>
+          {total ? `عرض ${shown.length} من ${total}` : ""}
+          {total && channel ? " · " : ""}
+          {channel ? (
+            <a href={channel} target="_blank" rel="noopener noreferrer" className="text-gold no-underline">
+              المزيد على قناتنا في YouTube ←
+            </a>
+          ) : null}
         </p>
-        {channel ? (
-          <IconLink href={channel} external label="المزيد على قناتنا في YouTube">
-            <YouTubeIcon size={18} />
-          </IconLink>
-        ) : null}
       </div>
     </>
   );
@@ -250,7 +227,7 @@ async function Albums({ cat }: { cat: string | null }) {
   return (
     <>
       {used.length ? (
-        <nav aria-label="تصنيفات الألبومات" className="mb-10">
+        <nav aria-label="تصنيفات الألبومات" className="mb-2">
           <ChipScroller>
             <li>
               <Link href={workHref({ tab: "photos" })} scroll={false} aria-current={!cat ? "page" : undefined} data-album-cat-chip="" className={chipCls(!cat)}>
@@ -267,7 +244,6 @@ async function Albums({ cat }: { cat: string | null }) {
                   className={chipCls(active?.id === c.id)}
                 >
                   {c.title}
-                  <span className="text-sm opacity-70">{all.filter((a) => a.category_id === c.id).length.toLocaleString("ar-PS")}</span>
                 </Link>
               </li>
             ))}
@@ -283,10 +259,10 @@ async function Albums({ cat }: { cat: string | null }) {
             action={<Link href={workHref({ tab: "photos" })} className={linkCls}>عرض الكل</Link>}
           />
         ) : null}
-        <ul data-album-grid className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+        <ul data-album-grid className="m-0 mt-14 grid list-none grid-cols-2 items-start gap-x-3.5 gap-y-6 p-0 sm:gap-x-6 lg:grid-cols-4">
           {albums.map((a, i) => (
-            <li key={a.id} className="h-full">
-              <AlbumCard album={a} priority={i < 4} />
+            <li key={a.id} className={i % 2 ? "lg:mt-[72px]" : ""}>
+              <AlbumCard album={a} priority={i < 4} delay={(i % 4) * 120} />
             </li>
           ))}
         </ul>
@@ -362,23 +338,15 @@ async function Projects() {
   );
 }
 
-/** Hero with the fixed site hero photo (getPageHeroPhotoId), else the ink texture. */
-async function WorkHero({ searchParams }: { searchParams: PageProps<"/work">["searchParams"] }) {
-  const sp = await searchParams;
-  return <PageHero title="أعمالنا" lead={LEAD[parseWorkQuery(sp).tab]} />;
-}
-
 export default function WorkPage(props: PageProps<"/work">) {
   return (
     <>
-      <Suspense fallback={<PageHero title="أعمالنا" lead={LEAD_GENERIC} titleAs="p" />}>
-        <WorkHero searchParams={props.searchParams} />
-      </Suspense>
-      <Section className="pt-10! md:pt-12!">
+      <PageHead title="أعمالنا" lead={LEAD_GENERIC} />
+      <section aria-label="الأعمال" className="mx-auto max-w-[1280px] px-5 pb-14 lg:px-10 lg:pb-[140px]">
         <Suspense fallback={<GridSkeleton />}>
           <WorkBody searchParams={props.searchParams} />
         </Suspense>
-      </Section>
+      </section>
       {/* Published + consented event case studies; hidden when there are none. */}
       <Suspense
         fallback={

@@ -300,6 +300,11 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
           {header}
           {draftBar}
           {tabs}
+          <div data-testid="home-v2-note" className="mb-4">
+            <Notice tone="gold">
+              الصفحة الرئيسية بالتصميم الجديد («الكادر») ترتيبها وعناوينها ثابتة حسب التصميم: الواجهة، من نحن، الأعمال (الفيديوهات والألبومات)، ثم العرض الحالي والبكجات. إظهار الأقسام وترتيبها وعناوينها هنا لا يغيّر الرئيسية حالياً. يبقى فعّالاً: نصوص الواجهة وصورتها وأرقامها، واختيار فيديوهات «من أعمالنا».
+            </Notice>
+          </div>
           <div className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4 md:p-6" id="home-sections">
             <h2 className=" text-xl font-bold">أقسام الصفحة</h2>
             <span aria-hidden="true" className="mt-2 mb-4 block h-0.5 w-12 rounded-full bg-adm-gold" />
@@ -315,6 +320,11 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
         {header}
         {draftBar}
         {tabs}
+        <div data-testid="home-v2-note" className="mb-4">
+          <Notice tone="gold">
+            الصفحة الرئيسية بالتصميم الجديد («الكادر») ترتيبها وعناوينها ثابتة حسب التصميم: الواجهة، من نحن، الأعمال (الفيديوهات والألبومات)، ثم العرض الحالي والبكجات. إظهار الأقسام وترتيبها وعناوينها هنا لا يغيّر الرئيسية حالياً. يبقى فعّالاً: نصوص الواجهة وصورتها وأرقامها، واختيار فيديوهات «من أعمالنا».
+          </Notice>
+        </div>
         <div className="grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <nav aria-label="أقسام الصفحة الرئيسية" className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4" data-testid="home-content-sections">
             <h2 className=" text-lg font-bold">الأقسام في الصفحة الرئيسية</h2>

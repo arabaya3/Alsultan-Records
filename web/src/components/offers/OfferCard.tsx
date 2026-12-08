@@ -4,7 +4,15 @@ import { photoUrl } from "@/features/public-content/gallery-model";
 import { offerPath } from "@/lib/site-targets";
 import { listPreview } from "@/lib/text-blocks";
 import { bidiDir } from "@/lib/bidi";
-import { CheckIcon } from "@/components/packages/PackageCard";
+
+function CheckIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" className="mt-0.5 shrink-0 text-gold">
+      <circle cx="12" cy="12" r="10" fill="currentColor" />
+      <path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="var(--color-ink)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function CalendarIcon() {
   return (
@@ -97,7 +105,7 @@ export function OfferCard({ offer, packageTitle, tone = "dark" }: { offer: Offer
                 </li>
               ))}
             </ul>
-            {preview.more ? <span data-offer-more className={`mt-3 block text-sm ${c.muted}`}>+ {preview.more.toLocaleString("ar-PS")} بنود أخرى في التفاصيل</span> : null}
+            {preview.more ? <span data-offer-more className={`mt-3 block text-sm ${c.muted}`}>+ {preview.more.toString()} بنود أخرى في التفاصيل</span> : null}
           </span>
         ) : offer.description ? (
           <span className={`mt-2 line-clamp-4 whitespace-pre-line break-words ${c.muted}`}>{offer.description}</span>

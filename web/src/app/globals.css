@@ -390,3 +390,92 @@ html[data-site-intro="on"] .site-intro {
 .home-after-banner {
   background: linear-gradient(to bottom, #1b2133 0%, #a08a62 1.25rem, #e9dcc2 2.5rem, var(--color-ivory-band) 4rem);
 }
+
+/* ================================================================ Redesign v2 «الكادر» (design_handoff_sultan_v2)
+   Public pages only (.site-public). Tokens from the handoff README; the admin keeps its own palette and fonts. */
+@theme {
+  --color-stone: #f3ecdf; /* light sections */
+  --color-paper: #faf5ea; /* row hover on light */
+  --color-deep-ink: #161b29; /* text on light */
+  --color-stone-muted: #5e6170; /* muted on light */
+  --color-stone-body: #3b4152; /* body on light */
+  --color-gold-deep: #7a5c1e; /* links / accents on light */
+  --color-gold-light: #e3c894; /* hero title second half */
+  --color-henna: #9e4b32; /* «جارٍ الآن» dot on light */
+  --color-henna-dark: #c8703f; /* «جارٍ الآن» dot on dark */
+  --color-night-2: #111727; /* dark panels, image placeholders */
+  --color-ivory-2: #d6cdbc; /* secondary text on dark */
+  --font-amiri: var(--font-amiri-face), serif;
+  --ease-v2: cubic-bezier(.2, .7, .2, 1);
+}
+.site-public {
+  --color-night: #0a0e1a;
+  --color-night-deep: #0a0e1a;
+  --color-navy: #0a0e1a;
+  --color-navy-deep: #0a0e1a;
+  --color-surface: #111727;
+  --color-surface-2: #18223a;
+  --color-ivory: #ece2d0;
+  --color-ivory-muted: #a7a9b4;
+  --color-gold: #c8a45c;
+  --color-gold-press: #ddbe7e;
+  --color-hairline: rgb(236 226 208 / 0.12);
+  --color-hairline-gold: rgb(200 164 92 / 0.6);
+  --header-h: 64px;
+  font-size: 17px;
+  line-height: 1.75;
+}
+@media (min-width: 1024px) { .site-public { --header-h: 72px; } }
+.site-public :focus-visible { outline: 2px solid #c8a45c; outline-offset: 3px; box-shadow: none; }
+.site-public a { transition: color 160ms; }
+
+/* Header: transparent over the first scene, solid after 60px (HeaderShell sets data-scrolled). */
+.v2-header__bg { opacity: 0; transition: opacity 240ms ease; }
+.v2-header[data-scrolled="1"] .v2-header__bg { opacity: 1; }
+.v2-header__cta { transition: opacity 240ms, background-color 160ms, color 160ms; }
+.v2-header[data-home="1"]:not([data-scrolled="1"]) .v2-header__cta { opacity: 0; pointer-events: none; visibility: hidden; }
+
+@layer components {
+/* Primary button (gold fill). */
+.v2-btn { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding-inline: 30px; border-radius: 2px;
+  background: #c8a45c; color: #0a0e1a; font-size: 17px; font-weight: 600; text-decoration: none;
+  transition: background-color 160ms, transform 160ms; }
+.v2-btn:hover { background: #ddbe7e; color: #0a0e1a; }
+.v2-btn:active { transform: scale(.98); }
+@media (max-width: 767.98px) { .v2-btn { height: 52px; font-size: 16px; } }
+}
+
+/* Warm glow (no shadows anywhere). */
+.v2-glow-footer { background: radial-gradient(46% 80% at 50% 0%, rgb(196 128 66 / .16), rgb(10 14 26 / 0) 70%); }
+
+/* Page cut (PageCut.tsx): a night panel wipes up over the page, holds, then wipes away upwards. */
+.v2-cut { position: fixed; inset: 0; z-index: 60; background: #0a0e1a; pointer-events: none; display: none; }
+
+/* Reveals (Reveal.tsx sets the hidden state from JS, so content stays visible without scripts). */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+}
+
+/* Frame corner marks (v2): 22px × 1px gold corners drawn by 8 background gradients on one element outside the image.
+   Only on the hero centre frame and the «من نحن» image. */
+.v2-marks {
+  position: absolute; pointer-events: none;
+  background:
+    linear-gradient(#c8a45c, #c8a45c) 0 0 / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 0 0 / 1px 22px no-repeat,
+    linear-gradient(#c8a45c, #c8a45c) 100% 0 / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 100% 0 / 1px 22px no-repeat,
+    linear-gradient(#c8a45c, #c8a45c) 0 100% / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 0 100% / 1px 22px no-repeat,
+    linear-gradient(#c8a45c, #c8a45c) 100% 100% / 22px 1px no-repeat, linear-gradient(#c8a45c, #c8a45c) 100% 100% / 1px 22px no-repeat;
+}
+/* Image hover inside a fixed frame (v2): scale 1.04 over 600ms. */
+.v2-zoom img { transition: transform 600ms cubic-bezier(.2,.7,.2,1); }
+.v2-zoom:hover img, .v2-zoom:focus-visible img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .v2-zoom:hover img, .v2-zoom:focus-visible img { transform: none; } }
+.v2-row { transition: background-color 240ms; }
+.v2-row:hover { background: #faf5ea; }
+.v2-hero-glow { background: radial-gradient(90% 46% at 50% 62%, rgb(196 128 66 / .22), rgb(10 14 26 / 0) 72%); }
+@media (min-width: 1024px) { .v2-hero-glow { background: radial-gradient(52% 62% at 26% 48%, rgb(196 128 66 / .24), rgb(10 14 26 / 0) 72%); } }
+.v2-works-glow { background: radial-gradient(40% 60% at 80% 30%, rgb(196 128 66 / .14), rgb(10 14 26 / 0) 70%); }
+.v2-noscroll { scrollbar-width: none; }
+.v2-noscroll::-webkit-scrollbar { display: none; }
+/* Offer page on phones: the sticky WhatsApp bar never covers the end of the footer. */
+@media (max-width: 1023.98px) { body:has(article[data-offer]) [data-site-footer] { padding-bottom: 96px; } }
