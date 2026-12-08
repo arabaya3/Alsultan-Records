@@ -148,11 +148,11 @@ function OfferRowView({ o, today }: { o: OfferDb; today: string }) {
         {o.pinned_home ? <IconDiamond /> : <IconLayers />}
       </span>
       <div className="min-w-0 flex-1 basis-56">
-        <Link href={`/admin/content/offers/${o.id}`} className=" text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
+        <Link href={`/admin/content/offers/${o.id}`} className=" text-base font-semibold break-words underline-offset-4 hover:underline md:text-lg">
           {o.title}
         </Link>
         {offerPeriodLabel(o) ? (
-          <p className="text-xs text-adm-muted" data-testid="offer-period">
+          <p className="text-[13px] text-adm-muted" data-testid="offer-period">
             {offerPeriodLabel(o)}
           </p>
         ) : null}
@@ -280,7 +280,7 @@ export async function OfferEditPage({ params, searchParams }: { params: IdParams
             <Field label="ينتهي في (اختياري)">
               <input type="date" name="ends_on" defaultValue={o?.ends_on ?? ""} className={inputCls} />
             </Field>
-            <p className="text-xs text-adm-muted sm:col-span-2">
+            <p className="text-[13px] text-adm-muted sm:col-span-2">
               {DATE_HELP} {todayLine(today)}. العرض المستقبلي لا يظهر قبل تاريخ البداية، والمنتهي يختفي من الموقع ويبقى هنا.
             </p>
             <Field label="الشهر المستهدف (اختياري)" hint="يحدد ترتيب العروض: الأحدث أولاً. لا نقرأ الشهر من العنوان.">
@@ -384,7 +384,7 @@ export async function OfferPreviewPage({ params }: { params: IdParams }) {
           ) : (
             <p className="text-sm text-adm-muted">بدون بنود.</p>
           )}
-          {o.terms ? <p className="mt-3 whitespace-pre-line text-xs text-adm-muted">{o.terms}</p> : null}
+          {o.terms ? <p className="mt-3 whitespace-pre-line text-[13px] text-adm-muted">{o.terms}</p> : null}
           <p className="mt-3 text-sm">
             رسالة واتساب: <q>{offerWhatsappText(o)}</q>
           </p>
@@ -530,7 +530,7 @@ export async function AnnouncementEditPage({ params, searchParams }: { params: I
                   <input type="date" name="ends_on" defaultValue={a?.ends_on ?? ""} className={inputCls} />
                 </Field>
               </div>
-              <p className="text-xs text-adm-muted">{DATE_HELP} إذا كان العرض المرتبط منتهياً يظهر الإعلان بدون رابط.</p>
+              <p className="text-[13px] text-adm-muted">{DATE_HELP} إذا كان العرض المرتبط منتهياً يظهر الإعلان بدون رابط.</p>
               <label className="flex min-h-10 items-center gap-2 text-sm">
                 <input type="checkbox" name="dismissible" defaultChecked={a?.dismissible ?? true} /> يمكن للزائر إغلاقه
               </label>
@@ -541,7 +541,7 @@ export async function AnnouncementEditPage({ params, searchParams }: { params: I
           {a ? (
             <Card title="معاينة">
               <AnnPreview a={a} />
-              <p className="mt-2 text-xs text-adm-muted">المعاينة بآخر نسخة محفوظة.</p>
+              <p className="mt-2 text-[13px] text-adm-muted">المعاينة بآخر نسخة محفوظة.</p>
             </Card>
           ) : null}
           {a ? (

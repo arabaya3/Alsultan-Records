@@ -62,7 +62,7 @@ export async function CustomersList({ searchParams }: { searchParams: SP }) {
               {data.map((c) => (
                 <li key={c.id} className={`grid items-center gap-x-3 gap-y-2 px-5 py-3 ${cols}`} data-testid="customer-row">
                   <span className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-adm-gold/30 text-lg font-bold text-adm-gold-deep">
+                    <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-adm-gold/30 text-lg font-semibold text-adm-gold-deep">
                       {initial(c.full_name)}
                     </span>
                     <RowLink href={`/admin/customers/${c.id}`}>{c.full_name}</RowLink>
@@ -100,10 +100,10 @@ export async function CustomersList({ searchParams }: { searchParams: SP }) {
                       triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-lg border border-adm-ink/10 bg-adm-card px-3 text-sm font-semibold hover:border-on-cream-muted"
                     >
                       <div className="flex flex-col items-center text-center">
-                        <span aria-hidden="true" className="inline-flex size-16 items-center justify-center rounded-full bg-adm-gold/30 text-2xl font-bold text-adm-gold-deep">
+                        <span aria-hidden="true" className="inline-flex size-16 items-center justify-center rounded-full bg-adm-gold/30 text-2xl font-semibold text-adm-gold-deep">
                           {initial(c.full_name)}
                         </span>
-                        <p className="mt-2 text-xl font-bold">{c.full_name}</p>
+                        <p className="mt-2 text-xl font-semibold">{c.full_name}</p>
                       </div>
                       <dl className="mt-4 divide-y divide-adm-ink/10 rounded-xl border border-adm-ink/10 bg-adm-card text-sm">
                         <Detail icon={<IconPhone />} label="الهاتف" value={c.phone ? <span dir="ltr">{c.phone}</span> : "—"} />
@@ -211,7 +211,7 @@ export async function CustomerDetail({ params }: { params: IdParams }) {
             <input type="hidden" name="id" value={cust.id} />
             <label className="sr-only" htmlFor="cust-notes">ملاحظات</label>
             <textarea id="cust-notes" name="notes" rows={6} defaultValue={notes.data?.notes ?? ""} className={inputCls} />
-            <p className="text-xs text-adm-muted">تظهر للإدارة والطاقم المكلّف فقط، ولا تظهر للعميل.</p>
+            <p className="text-[13px] text-adm-muted">تظهر للإدارة والطاقم المكلّف فقط، ولا تظهر للعميل.</p>
           </ActionForm>
         </Card>
         <Card title="المناسبات">

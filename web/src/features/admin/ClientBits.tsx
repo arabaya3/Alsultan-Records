@@ -22,7 +22,7 @@ export function CopyButton({ text, label, icon }: { text: string; label: string;
     >
       {icon ? <span aria-hidden="true" className="text-adm-muted">{icon}</span> : null}
       <span className="flex-1">{label}</span>
-      <span role="status" className="text-xs text-adm-pub">
+      <span role="status" className="text-[13px] text-adm-pub">
         {done === "ok" ? "نُسخ" : done === "fail" ? "تعذّر النسخ" : ""}
       </span>
     </button>

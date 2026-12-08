@@ -13,7 +13,7 @@ async function Gallery({ params }: { params: Promise<{ eventId: string }> }) {
   if (!first) return <Unavailable retryHref={path} />;
   return (
     <>
-      <h2 className="mb-6 text-2xl font-bold">
+      <h2 className="mb-6 text-2xl font-semibold">
         المعرض <span className="text-base font-normal text-adm-muted">({first.total} صورة)</span>
       </h2>
       <EventGallery eventId={eventId} initial={first} mode="view" />

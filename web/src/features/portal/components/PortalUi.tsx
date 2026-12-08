@@ -11,7 +11,7 @@ export function EventProgress({ status }: { status: string }) {
       {EVENT_STEPS.map((s, i) => (
         <li key={s} className="min-w-0">
           <span aria-hidden="true" className={`block h-1 rounded-full ${i <= at ? "bg-adm-gold" : "bg-adm-ink/10"}`} />
-          <span className={`mt-1.5 block truncate text-xs ${i === at ? "font-semibold text-adm-ink" : "text-adm-muted"}`}>
+          <span className={`mt-1.5 block truncate text-[13px] ${i === at ? "font-semibold text-adm-ink" : "text-adm-muted"}`}>
             {EVENT_STATUS[s]}
             {i === at ? <span className="sr-only"> (المرحلة الحالية)</span> : null}
           </span>
@@ -31,7 +31,7 @@ const STATUS_TONE: Record<string, string> = {
 
 export function StatusPill({ status, label }: { status: string; label?: string }) {
   return (
-    <span className={`inline-block rounded-sm px-2 py-0.5 text-xs font-medium ${STATUS_TONE[status] ?? "bg-adm-ground"}`}>
+    <span className={`inline-block rounded-sm px-2 py-0.5 text-[13px] font-medium ${STATUS_TONE[status] ?? "bg-adm-ground"}`}>
       {label ?? DELIVERABLE_STATUS[status] ?? status}
     </span>
   );

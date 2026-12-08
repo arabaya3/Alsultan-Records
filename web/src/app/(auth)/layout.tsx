@@ -13,7 +13,7 @@ const amiri = Amiri({ weight: "700", subsets: ["arabic"], display: "swap" });
 /** Login and account pages (design handoff): night brand panel naming both audiences, then the form. */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-wrap bg-adm-ground text-adm-ink">
+    <div className="adm-ui flex min-h-dvh flex-wrap bg-adm-ground text-adm-ink">
       <aside className="flex flex-[1_1_320px] flex-col items-center justify-center gap-4 bg-adm-night px-8 py-12 text-center text-adm-side-text">
         <Logo height={110} priority />
         <p className={`${amiri.className} text-[34px] leading-[1.3]`}>ستوديو وتسجيلات السلطان</p>

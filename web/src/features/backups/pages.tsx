@@ -39,15 +39,15 @@ export async function BackupsPage() {
                 <p className="mt-1 text-adm-muted">
                   {Object.keys(tables).length} جدولاً · {rows} سجل · ملفات: {Object.entries(objects).map(([b, n]) => `${b} ${n}`).join("، ") || "—"}
                 </p>
-                <p className="mt-1 text-xs text-adm-muted" dir="ltr">{r.location ?? ""}</p>
+                <p className="mt-1 text-[13px] text-adm-muted" dir="ltr">{r.location ?? ""}</p>
                 {errs.length ? (
-                  <ul className="mt-2 list-disc ps-5 text-xs text-adm-danger-text">
+                  <ul className="mt-2 list-disc ps-5 text-[13px] text-adm-danger-text">
                     {errs.map((e, i) => <li key={i} dir="ltr">{e.scope}: {e.message}</li>)}
                   </ul>
                 ) : null}
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs">عدد السجلات لكل جدول</summary>
-                  <ul className="mt-1 grid grid-cols-2 gap-x-4 text-xs sm:grid-cols-3" dir="ltr">
+                  <summary className="cursor-pointer text-[13px]">عدد السجلات لكل جدول</summary>
+                  <ul className="mt-1 grid grid-cols-2 gap-x-4 text-[13px] sm:grid-cols-3" dir="ltr">
                     {Object.entries(tables).map(([t, n]) => <li key={t}>{t}: {n}</li>)}
                   </ul>
                 </details>

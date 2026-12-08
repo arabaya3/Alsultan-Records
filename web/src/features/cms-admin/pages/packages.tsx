@@ -131,7 +131,7 @@ function PackageRowView({ p }: { p: PackageDb }) {
   return (
     <div className="grid items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_13rem_9rem]" data-testid="package-row" data-slug={p.slug}>
       <div className="min-w-0">
-        <Link href={`/admin/content/packages/${p.id}`} className=" text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
+        <Link href={`/admin/content/packages/${p.id}`} className=" text-base font-semibold break-words underline-offset-4 hover:underline md:text-lg">
           {p.title}
         </Link>
         {p.featured ? (
@@ -155,7 +155,7 @@ function PackageRowView({ p }: { p: PackageDb }) {
       </span>
       <span>
         {p.internal_note ? (
-          <span title={p.internal_note} className="inline-flex items-center gap-1.5 rounded-lg border border-adm-gold/50 bg-adm-gold/15 px-2.5 py-1 text-xs font-medium">
+          <span title={p.internal_note} className="inline-flex items-center gap-1.5 rounded-lg border border-adm-gold/50 bg-adm-gold/15 px-2.5 py-1 text-[13px] font-medium">
             <IconNote size={15} /> ملاحظة داخلية
           </span>
         ) : (
@@ -304,7 +304,7 @@ export async function PackageEditPage({ params, searchParams }: { params: IdPara
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-adm-muted">العروض تشير للبكج فقط؛ تعديلها أو انتهاؤها لا يغيّر البكج.</p>
+              <p className="mt-2 text-[13px] text-adm-muted">العروض تشير للبكج فقط؛ تعديلها أو انتهاؤها لا يغيّر البكج.</p>
             </Card>
           ) : null}
           <Card title="حذف">

@@ -43,7 +43,7 @@ export function AdminShell({
     <nav aria-label="أقسام لوحة الإدارة" className={sheet ? "" : "flex-1"}>
       {groups.map((g, gi) => (
         <div key={g.title || `g${gi}`} className={sheet ? "mb-3" : "mt-3.5"}>
-          {g.title ? <p className="px-2.5 pb-1 text-xs text-adm-side-muted">{g.title}</p> : null}
+          {g.title ? <p className="px-2.5 pb-1 text-[13px] text-adm-side-muted">{g.title}</p> : null}
           <ul>
             {g.items.map((i) => {
               const on = i.href === current;
@@ -93,7 +93,7 @@ export function AdminShell({
   ].filter(Boolean) as { href: string; label: string; on: boolean }[];
 
   return (
-    <div className="flex min-h-dvh bg-adm-ground font-sans text-base leading-[1.65] text-adm-ink">
+    <div className="adm-ui flex min-h-dvh bg-adm-ground font-sans text-base leading-[1.65] text-adm-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-adm focus:bg-adm-gold focus:px-4 focus:py-2 focus:text-adm-night"

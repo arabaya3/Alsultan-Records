@@ -29,9 +29,9 @@ async function Events() {
                 <p className="text-sm text-adm-muted">
                   {[eventTypeLabel(e.event_type), dateAr(e.event_date), e.city].filter(Boolean).join(" · ")}
                 </p>
-                <h2 className="mt-1 text-2xl font-bold"><bdi dir={bidiDir(e.title)}>{e.title}</bdi></h2>
+                <h2 className="mt-1 text-2xl font-semibold"><bdi dir={bidiDir(e.title)}>{e.title}</bdi></h2>
               </div>
-              <span className="shrink-0 rounded-sm bg-ink px-2.5 py-1 text-xs text-on-dark">{EVENT_STATUS[e.status] ?? e.status}</span>
+              <span className="shrink-0 rounded-sm bg-ink px-2.5 py-1 text-[13px] text-on-dark">{EVENT_STATUS[e.status] ?? e.status}</span>
             </div>
             <EventProgress status={e.status} />
             <div className="mt-5 flex-1">
@@ -56,7 +56,7 @@ async function Events() {
 export default function PortalHome() {
   return (
     <Container className="py-10 md:py-14">
-      <h1 className="mb-8 text-3xl font-bold md:text-4xl">
+      <h1 className="mb-8 text-3xl font-semibold md:text-4xl">
         مناسباتي<span className="text-adm-gold-deep">.</span>
       </h1>
       <Suspense

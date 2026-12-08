@@ -22,7 +22,7 @@ async function Overview({ params }: { params: Promise<{ eventId: string }> }) {
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
       <section aria-labelledby="sec-h">
-        <h2 id="sec-h" className="mb-4 text-2xl font-bold">
+        <h2 id="sec-h" className="mb-4 text-2xl font-semibold">
           ماذا يمكنك أن تفعل الآن
         </h2>
         {cards.length ? (

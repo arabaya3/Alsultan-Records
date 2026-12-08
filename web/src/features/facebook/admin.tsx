@@ -77,7 +77,7 @@ export async function FacebookSettingsPage({ result }: { result?: string } = {})
               <td className="px-3 py-2">
                 <Badge tone={STATUS[p.status]?.tone}>{STATUS[p.status]?.label ?? p.status}</Badge>
               </td>
-              <td className="px-3 py-2 text-xs">{p.last_error ?? (p.status === "published" && p.meta_post_id ? `منشور فيسبوك: ${p.meta_post_id}` : "")}</td>
+              <td className="px-3 py-2 text-[13px]">{p.last_error ?? (p.status === "published" && p.meta_post_id ? `منشور فيسبوك: ${p.meta_post_id}` : "")}</td>
             </tr>
           ))}
         </Table>

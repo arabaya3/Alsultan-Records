@@ -42,7 +42,7 @@ export async function NavSectionsPage() {
           >
             <IconLock size={20} />
             <span>
-              <span className="font-bold text-adm-ink">{n.label}</span> — أزيلت من الموقع ولا يمكن تعديلها.
+              <span className="font-semibold text-adm-ink">{n.label}</span> — أزيلت من الموقع ولا يمكن تعديلها.
             </span>
           </p>
         ))}
@@ -56,11 +56,11 @@ export async function NavSectionsPage() {
               id: n.id,
               content: (
                 <div data-testid={`nav-row-${n.target}`}>
-                  <p className=" text-base font-bold md:text-lg">{n.label}</p>
+                  <p className=" text-base font-semibold md:text-lg">{n.label}</p>
                   <p className="text-sm text-adm-muted" dir="ltr" style={{ textAlign: "end" }}>
                     {PAGE_TARGET_PATH(n.target as SiteTarget)}
                   </p>
-                  {n.target === "offers" ? <p className="text-xs text-adm-muted">يظهر عند وجود عرض ساري</p> : null}
+                  {n.target === "offers" ? <p className="text-[13px] text-adm-muted">يظهر عند وجود عرض ساري</p> : null}
                 </div>
               ),
               trailing: (
@@ -103,12 +103,12 @@ export async function NavSectionsPage() {
                             <IconLock size={18} />
                           </span>
                         </div>
-                        <span className="mt-1 flex items-center gap-1.5 text-xs text-adm-muted">
+                        <span className="mt-1 flex items-center gap-1.5 text-[13px] text-adm-muted">
                           <IconInfo size={15} /> لا يمكن تغيير مسار الرابط.
                         </span>
                       </div>
                       <SwitchField name="is_visible" label="الظهور في القائمة" defaultChecked={n.is_visible} />
-                      {n.target === "offers" ? <p className="text-xs text-adm-muted">يظهر للزوار فقط عند وجود عرض ساري.</p> : null}
+                      {n.target === "offers" ? <p className="text-[13px] text-adm-muted">يظهر للزوار فقط عند وجود عرض ساري.</p> : null}
                     </CmsForm>
                   </Modal>
                 </div>
@@ -118,7 +118,7 @@ export async function NavSectionsPage() {
         ) : (
           <Notice>لا توجد روابط. يعرض الموقع القائمة الافتراضية.</Notice>
         )}
-        <p className="mt-2 text-xs text-adm-muted">صفحات الإدارة وتسجيل الدخول ليست ضمن القائمة ولا يمكن إضافتها هنا.</p>
+        <p className="mt-2 text-[13px] text-adm-muted">صفحات الإدارة وتسجيل الدخول ليست ضمن القائمة ولا يمكن إضافتها هنا.</p>
       </div>
     </>
   );
@@ -167,8 +167,8 @@ export function SectionsOrder({ sections }: { sections: HomeSection[] }) {
           id: s.key,
           content: (
             <div className="flex flex-wrap items-center gap-2" data-testid="section-row" data-key={s.key}>
-              <span className="min-w-0 flex-1 font-bold">{s.title || SECTION_LABEL[s.key]}</span>
-              <span className="text-xs text-adm-muted">{SECTION_LABEL[s.key]}</span>
+              <span className="min-w-0 flex-1 font-semibold">{s.title || SECTION_LABEL[s.key]}</span>
+              <span className="text-[13px] text-adm-muted">{SECTION_LABEL[s.key]}</span>
             </div>
           ),
           trailing: (
@@ -208,7 +208,7 @@ export function SectionForm({ s, opts }: { s: HomeSection; opts: HomeSectionsDat
         {uses.title ? (
           <div className="flex items-center justify-between gap-4 rounded-xl bg-adm-ground px-5 py-6" aria-hidden="true" data-testid="section-title-preview">
             <span className="h-px flex-1 bg-adm-gold" />
-            <span className=" text-2xl font-bold">{s.title || SECTION_LABEL[s.key]}</span>
+            <span className=" text-2xl font-semibold">{s.title || SECTION_LABEL[s.key]}</span>
             <span className="h-px flex-1 bg-adm-gold" />
           </div>
         ) : null}

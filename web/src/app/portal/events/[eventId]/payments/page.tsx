@@ -30,12 +30,12 @@ async function Payments({ params }: { params: Promise<{ eventId: string }> }) {
         {cards.map(([label, value]) => (
           <div key={label} className="rounded-md border border-adm-ink/10 bg-adm-card p-4">
             <dt className="text-sm text-adm-muted">{label}</dt>
-            <dd className="mt-1 font-display text-xl font-semibold">{value}</dd>
+            <dd className="mt-1 text-xl font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
       <section aria-labelledby="p-h">
-        <h2 id="p-h" className="mb-4 text-2xl font-bold">سجل الدفعات</h2>
+        <h2 id="p-h" className="mb-4 text-2xl font-semibold">سجل الدفعات</h2>
         {res.payments.length ? (
           <ul className="divide-y divide-cream-line rounded-md border border-adm-ink/10 bg-adm-card">
             {res.payments.map((p) => (

@@ -29,7 +29,7 @@ async function Files({ params }: { params: Promise<{ eventId: string }> }) {
     <div className="grid gap-10">
       {deliv.length ? (
         <section aria-labelledby="d-h">
-          <h2 id="d-h" className="mb-4 text-2xl font-bold">الأعمال</h2>
+          <h2 id="d-h" className="mb-4 text-2xl font-semibold">الأعمال</h2>
           <ul className="grid gap-4">
             {deliv.map((d) => (
               <li key={d.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-5">
@@ -57,7 +57,7 @@ async function Files({ params }: { params: Promise<{ eventId: string }> }) {
       ) : null}
       {files.length ? (
         <section aria-labelledby="f-h">
-          <h2 id="f-h" className="mb-4 text-2xl font-bold">ملفات للتنزيل</h2>
+          <h2 id="f-h" className="mb-4 text-2xl font-semibold">ملفات للتنزيل</h2>
           <ul className="divide-y divide-cream-line rounded-md border border-adm-ink/10 bg-adm-card">
             {files.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-3 p-4" data-testid="file-row">

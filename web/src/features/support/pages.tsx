@@ -65,7 +65,7 @@ export async function SupportDetail({ params }: { params: IdParams }) {
             {msgs.data?.map((m) => (
               <li key={m.id} className={`max-w-[85%] rounded-md p-3 text-sm ${m.is_staff_reply ? "ms-auto bg-ink text-on-dark" : "bg-adm-ground"}`}>
                 <p className="whitespace-pre-wrap">{m.body}</p>
-                <p className="mt-1 text-xs opacity-70">{m.is_staff_reply ? "الفريق" : "العميل"} · {fmtDateTime(m.created_at)}</p>
+                <p className="mt-1 text-[13px] opacity-70">{m.is_staff_reply ? "الفريق" : "العميل"} · {fmtDateTime(m.created_at)}</p>
               </li>
             ))}
           </ol>
@@ -80,7 +80,7 @@ export async function SupportDetail({ params }: { params: IdParams }) {
               </select>
             </Field>
           </ActionForm>
-          {!req.customer_id ? <p className="mt-2 text-xs text-adm-muted">الطلب من زائر بلا حساب: تواصل معه هاتفياً أيضاً، فهو يرى الحالة فقط عبر رمز المتابعة.</p> : null}
+          {!req.customer_id ? <p className="mt-2 text-[13px] text-adm-muted">الطلب من زائر بلا حساب: تواصل معه هاتفياً أيضاً، فهو يرى الحالة فقط عبر رمز المتابعة.</p> : null}
         </Card>
         <Card title="التفاصيل">
           <DL items={[["الرمز", <span key="c" dir="ltr">{req.tracking_code}</span>], ["الاسم", req.customers?.full_name ?? req.contact_name ?? "—"], ["الهاتف", <span key="p" dir="ltr">{req.contact_phone ?? "—"}</span>], ["البريد", req.contact_email ?? "—"], ["وصل", fmtDateTime(req.created_at)]]} />

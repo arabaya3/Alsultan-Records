@@ -21,7 +21,7 @@ async function EventHeader({ params }: { params: Promise<{ eventId: string }> })
         / {eventTypeLabel(e.event_type) ?? "مناسبة"}
       </p>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-bold md:text-4xl" data-testid="event-title">
+        <h1 className="text-3xl font-semibold md:text-4xl" data-testid="event-title">
           <bdi dir={bidiDir(e.title)}>{e.title}</bdi>
           <span className="text-adm-gold-deep">.</span>
         </h1>

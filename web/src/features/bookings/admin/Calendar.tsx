@@ -117,10 +117,10 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,1fr)]">
         {/* Month */}
         <section aria-labelledby="cal-month" className="rounded-2xl border border-adm-ink/10 bg-adm-card p-3 shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)] md:p-4">
-          <h2 id="cal-month" className="py-3 text-center text-2xl font-bold md:text-3xl">
+          <h2 id="cal-month" className="py-3 text-center text-2xl font-semibold md:text-3xl">
             {MONTHS[m - 1]} {y}
           </h2>
-          <div className="grid grid-cols-7 overflow-hidden rounded-t-lg bg-adm-ground text-center text-xs font-semibold text-adm-ink sm:text-sm">
+          <div className="grid grid-cols-7 overflow-hidden rounded-t-lg bg-adm-ground text-center text-[13px] font-semibold text-adm-ink sm:text-sm">
             {WEEKDAYS.map((d) => (
               <div key={d} className="px-1 py-2.5">
                 <span className="hidden sm:inline">{d}</span>
@@ -160,7 +160,7 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
                     </span>
                   ) : null}
                   {items[0] ? (
-                    <span className="hidden w-full truncate text-start text-xs text-adm-muted lg:block">{items[0].title}</span>
+                    <span className="hidden w-full truncate text-start text-[13px] text-adm-muted lg:block">{items[0].title}</span>
                   ) : null}
                 </Link>
               );
@@ -170,7 +170,7 @@ export async function CalendarView({ searchParams }: { searchParams: SP }) {
 
         {/* Chosen day */}
         <section aria-labelledby="cal-day" className="flex flex-col overflow-hidden rounded-2xl border border-adm-ink/10 bg-adm-card shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]" data-testid="calendar-day-panel">
-          <h2 id="cal-day" className="flex items-center gap-3 border-b border-adm-ink/10 bg-adm-ground/70 px-5 py-4 text-xl font-bold md:text-2xl">
+          <h2 id="cal-day" className="flex items-center gap-3 border-b border-adm-ink/10 bg-adm-ground/70 px-5 py-4 text-xl font-semibold md:text-2xl">
             <span className="text-adm-gold-deep"><IconCalendar size={28} /></span>
             {weekday} {arDigits(day)} {MONTHS[m - 1]}
           </h2>

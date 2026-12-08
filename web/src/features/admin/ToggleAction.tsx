@@ -59,7 +59,7 @@ export function ToggleAction({
         />
       </button>
       {!state.ok && state.message ? (
-        <span role="alert" className="text-xs text-adm-danger-text" data-testid="action-msg" data-ok="0">
+        <span role="alert" className="text-[13px] text-adm-danger-text" data-testid="action-msg" data-ok="0">
           {state.message}
         </span>
       ) : null}

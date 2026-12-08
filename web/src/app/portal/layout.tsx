@@ -33,7 +33,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="flex-1 bg-adm-ground text-adm-ink">
+      <main id="main" tabIndex={-1} className="adm-ui flex-1 bg-adm-ground text-adm-ink">
         {children}
       </main>
     </>

@@ -114,7 +114,7 @@ export async function AlbumFacebookPage({ params }: { params: IdParams }) {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             {thumb ? <img src={thumb} alt={p.alt_text ?? ""} className="size-full object-contain" loading="lazy" /> : null}
                           </span>
-                          <span className="mt-1 flex min-h-11 items-center gap-2 text-xs">
+                          <span className="mt-1 flex min-h-11 items-center gap-2 text-[13px]">
                             {selectable ? (
                               <input type="checkbox" name="photo" value={p.id} defaultChecked={preselected.has(p.id)} className="size-5" data-testid="fb-album-photo" />
                             ) : (

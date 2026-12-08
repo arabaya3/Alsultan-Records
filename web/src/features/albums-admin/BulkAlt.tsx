@@ -147,7 +147,7 @@ export function AltField({ photoId, initial, index }: { photoId: string; initial
   return (
     <div className="mt-2 text-sm">
       <label htmlFor={id} className="mb-1 block font-medium">
-        وصف الصورة {index} (نص بديل){dirty ? <span className="ms-2 text-xs text-adm-gold-deep">· غير محفوظ</span> : null}
+        وصف الصورة {index} (نص بديل){dirty ? <span className="ms-2 text-[13px] text-adm-gold-deep">· غير محفوظ</span> : null}
       </label>
       <input
         ref={input}
@@ -165,7 +165,7 @@ export function AltField({ photoId, initial, index }: { photoId: string; initial
         className={`${inputCls} w-full ${error ? "!border-adm-danger" : ""}`}
       />
       {error ? (
-        <div id={`${id}-err`} role="alert" data-testid="photo-alt-error" className="mt-1 text-xs text-adm-danger-text">
+        <div id={`${id}-err`} role="alert" data-testid="photo-alt-error" className="mt-1 text-[13px] text-adm-danger-text">
           <p>{error}</p>
           {conflict !== undefined ? (
             <p data-testid="photo-alt-conflict" className="mt-1 rounded-sm bg-adm-ground p-2 text-adm-ink">
@@ -174,7 +174,7 @@ export function AltField({ photoId, initial, index }: { photoId: string; initial
           ) : null}
         </div>
       ) : (
-        <p id={`${id}-help`} className="mt-1 text-xs text-adm-muted">
+        <p id={`${id}-help`} className="mt-1 text-[13px] text-adm-muted">
           وصف قصير لما في الصورة لمن لا يراها. يُحفظ مع «حفظ الأوصاف».
         </p>
       )}

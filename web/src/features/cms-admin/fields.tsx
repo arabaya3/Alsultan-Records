@@ -21,7 +21,7 @@ export function PhotoPicker({ name, label, photos, defaultValue }: { name: strin
           // eslint-disable-next-line @next/next/no-img-element
           <img src={`/p/${value}/thumb`} alt="الصورة المختارة" className="h-20 w-28 rounded-sm border border-adm-ink/10 object-cover" />
         ) : (
-          <span className="flex h-20 w-28 items-center justify-center rounded-sm border border-dashed border-adm-ink/10 text-xs text-adm-muted">بدون صورة</span>
+          <span className="flex h-20 w-28 items-center justify-center rounded-sm border border-dashed border-adm-ink/10 text-[13px] text-adm-muted">بدون صورة</span>
         )}
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="min-h-10 rounded-sm border border-adm-ink/10 bg-adm-card px-3">
           {open ? "إغلاق" : "اختيار صورة"}

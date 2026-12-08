@@ -105,7 +105,7 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
     <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2" data-testid="album-upload-row" data-state={r.state} data-photo-id={r.photoId}>
       <span className="min-w-0 truncate" dir="auto" data-file-name={r.name}>
         {r.name}
-        {r.size ? <span className="ms-2 text-xs text-adm-muted">{mb(r.size)} MB</span> : null}
+        {r.size ? <span className="ms-2 text-[13px] text-adm-muted">{mb(r.size)} MB</span> : null}
       </span>
       <span className="flex flex-wrap items-center gap-2">
         {r.state === "uploading" ? <progress max={r.size || 1} value={r.sent} className="h-2 w-28" aria-label={`تقدّم رفع ${r.name}`} /> : null}
@@ -115,7 +115,7 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
           {r.message ? ` · ${r.message}` : ""}
         </span>
         {r.warning ? (
-          <span className="text-xs text-adm-gold-deep" data-testid="album-upload-warning">
+          <span className="text-[13px] text-adm-gold-deep" data-testid="album-upload-warning">
             {r.warning}
           </span>
         ) : null}
@@ -193,7 +193,7 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
           {total > 0 ? (
             <div data-testid="album-upload-total">
               <progress max={total} value={sent} className="h-2.5 w-full accent-adm-gold" aria-label="التقدّم الإجمالي للرفع" />
-              <p className="text-xs text-adm-muted">
+              <p className="text-[13px] text-adm-muted">
                 {mb(sent)} من {mb(total)} MB
               </p>
             </div>

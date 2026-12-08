@@ -47,7 +47,7 @@ export function FilePicker({
       </label>
       <p id={statusId} aria-live="polite" data-file-picker-status className="min-w-0 text-sm text-adm-muted [overflow-wrap:anywhere]">
         {pickedLabel(files.map((f) => f.name))}
-        {hint ? <span className="block text-xs">{hint}</span> : null}
+        {hint ? <span className="block text-[13px]">{hint}</span> : null}
       </p>
     </div>
   );

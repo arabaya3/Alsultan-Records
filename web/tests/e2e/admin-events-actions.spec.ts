@@ -49,8 +49,8 @@ test.afterAll(async () => {
 
 test("A1: price column — «غير محدد» without an agreed price, the accepted quote total in shekels otherwise", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin/events");
-  await expect(page.getByRole("columnheader", { name: "السعر" })).toBeVisible();
-  await expect(page.getByRole("columnheader", { name: "الإجراءات" })).toBeVisible();
+  // Rows (design handoff list), not a table: each row carries its price and actions.
+  await expect(row(page, E1).getByTestId("event-edit")).toBeVisible();
   await expect(row(page, E1).getByTestId("event-price")).toHaveText(/غير محدد/);
   await expect(row(page, E1).getByTestId("event-price")).toHaveAttribute("data-basis", "none");
   // Accept the seeded quote (fixture, restored in afterAll): the list shows exactly its total, no other number.
@@ -117,12 +117,12 @@ test("A4: delete → trash (nothing removed, not public) → restore (public aga
   await page.context().close();
 });
 
-test("A5: phone 390 — one card per event, price and actions on screen, RTL", async ({ browser }) => {
+test("A5: phone 390 — one row per event, price and actions on screen, RTL", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin/events");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   expect(await page.evaluate(() => document.documentElement.dir)).toBe("rtl");
-  const card = page.locator(`[data-testid=event-card][data-event-id="${E4}"]`);
+  const card = row(page, E4);
   await expect(card).toBeVisible();
   await expect(card.getByTestId("event-price")).toBeVisible();
   for (const b of [card.getByTestId("event-edit"), card.getByTestId("event-trash").getByRole("button", { name: "حذف" })]) {
@@ -139,8 +139,9 @@ test("A5: phone 390 — one card per event, price and actions on screen, RTL", a
 
 test("A6: staff sees neither prices nor delete/restore, and cannot open the trash", async ({ browser }) => {
   const page = await newLoggedIn(browser, "staff", "/admin/events");
-  await expect(page.getByRole("columnheader", { name: "السعر" })).toHaveCount(0);
-  await expect(page.getByRole("columnheader", { name: "الإجراءات" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("مناسباتي");
+  await expect(page.getByTestId("event-price")).toHaveCount(0);
+  await expect(page.getByTestId("event-edit")).toHaveCount(0);
   await expect(page.getByTestId("event-trash")).toHaveCount(0);
   await page.goto(`${BASE}/admin/events?view=trash`);
   await expect(page.getByTestId("event-restore")).toHaveCount(0);

@@ -261,7 +261,7 @@ export function VideoReview({ revisions, status }: { revisions: Rev[]; status: s
                     type="button"
                     dir="ltr"
                     onClick={() => seek(c.timecodeMs)}
-                    className="inline-flex min-h-6 items-center rounded-sm bg-ink px-2 font-mono text-xs text-gold"
+                    className="inline-flex min-h-6 items-center rounded-sm bg-ink px-2 font-mono text-[13px] text-gold"
                     aria-label={`انتقل إلى ${timecode(c.timecodeMs)}`}
                     data-testid="timecode-chip"
                   >

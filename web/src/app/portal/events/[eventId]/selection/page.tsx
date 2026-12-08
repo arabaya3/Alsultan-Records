@@ -18,7 +18,7 @@ async function Selection({ params }: { params: Promise<{ eventId: string }> }) {
   return (
     <>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold">اختيار صور الألبوم</h2>
+        <h2 className="text-2xl font-semibold">اختيار صور الألبوم</h2>
         {submitted ? (
           <p role="status" className="mt-3 rounded-sm border border-adm-pub/40 bg-adm-pub/5 px-4 py-3" data-testid="snapshot-status">
             {sel.status === "locked" ? "اعتمد الاستوديو اختيارك وبدأ العمل على الألبوم." : "تم إرسال اختيارك إلى الاستوديو"}

@@ -156,7 +156,7 @@ export async function EventMedia({ params, searchParams }: { params: Promise<{ i
               const hasVariants = !!(a.variants as Record<string, unknown> | null)?.display;
               const publicId = publicBySource.get(a.id);
               return (
-                <li key={a.id} className="overflow-hidden rounded-md border border-adm-ink/10 text-xs" data-testid="media-item" data-variants={hasVariants ? "1" : "0"}>
+                <li key={a.id} className="overflow-hidden rounded-md border border-adm-ink/10 text-[13px]" data-testid="media-item" data-variants={hasVariants ? "1" : "0"}>
                   {url ? (
                     // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
                     <img src={url} alt="" loading="lazy" className="aspect-[4/3] w-full bg-adm-ground object-cover" />
@@ -207,7 +207,7 @@ export async function EventMedia({ params, searchParams }: { params: Promise<{ i
         )}
         <Pagination base={`/admin/events/${id}/media`} page={page} total={assets.count ?? 0} size={MEDIA_PAGE} params={{}} />
       </Card>
-      <p className="mt-4 text-xs text-adm-muted">
+      <p className="mt-4 text-[13px] text-adm-muted">
         الفيديو يُحفظ كملف أصلي خاص. البث للعامة يتم عبر مزوّد بث خارجي (انظر توثيق النسخ الاحتياطي والوسائط). <Link className="underline" href="/admin/production">الإنتاج والتسليم</Link>
       </p>
     </>
