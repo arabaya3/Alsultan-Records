@@ -105,12 +105,9 @@ export function Modal({
     };
   }, [close, closeOnSave]);
 
-  const width =
-    size === "sm"
-      ? "w-[min(94vw,32rem)]"
-      : size === "lg"
-        ? "w-[min(96vw,60rem)]"
-        : "w-[min(94vw,44rem)]";
+  // Form drawer (design handoff): 560px on the left edge, full width on phones; «lg» keeps a wider panel for the
+  // few editors that need it (e.g. the album photo picker).
+  const width = size === "lg" ? "w-[min(100vw,60rem)]" : "w-[min(100vw,560px)]";
 
   return (
     <ModalCtx.Provider value={{ close }}>
@@ -138,27 +135,20 @@ export function Modal({
                 setDirty(true);
               }}
               onSubmit={(e) => e.stopPropagation()}
-              className={`m-auto ${width} max-h-[92dvh] overflow-hidden rounded-2xl border border-cream-line bg-cream p-0 text-on-cream shadow-[0_30px_80px_-30px_rgb(10_15_30/0.55)] backdrop:bg-navy/60`}
+              className={`fixed inset-y-0 end-0 start-auto m-0 h-dvh max-h-dvh ${width} max-w-full overflow-hidden border-0 bg-adm-card p-0 text-adm-ink shadow-[0_0_0_1px_rgb(22_27_41/0.12)] backdrop:bg-adm-night/50`}
             >
-              <div className="flex max-h-[92dvh] flex-col">
-                <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
-                  <div>
-                    <h2
-                      id={titleId}
-                      className="font-display text-xl font-bold md:text-2xl"
-                    >
+              <div className="flex h-dvh flex-col">
+                <div className="flex items-center justify-between gap-3 border-b border-adm-ink/10 px-[22px] py-4">
+                  <div className="flex-1">
+                    <h2 id={titleId} className="text-[21px] font-semibold">
                       {title}
                     </h2>
-                    <span
-                      aria-hidden="true"
-                      className="mt-2 block h-0.5 w-12 rounded-full bg-gold"
-                    />
                   </div>
                   <button
                     type="button"
                     onClick={close}
                     aria-label="إغلاق"
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-on-cream-muted hover:bg-cream-2 hover:text-on-cream"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-adm border border-adm-ink/20 bg-transparent text-adm-ink hover:border-adm-ink/40"
                   >
                     <svg
                       aria-hidden="true"
@@ -178,7 +168,7 @@ export function Modal({
                   <div
                     role="alertdialog"
                     aria-live="assertive"
-                    className="mx-6 mb-3 flex flex-wrap items-center gap-3 rounded-md border border-gold/60 bg-gold/15 px-4 py-3 text-sm"
+                    className="mx-[22px] mt-3 flex flex-wrap items-center gap-3 rounded-adm bg-adm-draft-bg px-3.5 py-3 text-adm-draft"
                   >
                     <span className="flex-1 font-medium">
                       لديك تغييرات غير محفوظة. إغلاق دون حفظ؟
@@ -186,7 +176,7 @@ export function Modal({
                     <button
                       type="button"
                       onClick={discard}
-                      className="min-h-10 rounded-sm bg-danger px-3 text-white"
+                      className="min-h-11 rounded-adm bg-adm-danger px-3.5 text-white"
                       data-testid="modal-discard"
                     >
                       إغلاق دون حفظ
@@ -194,13 +184,13 @@ export function Modal({
                     <button
                       type="button"
                       onClick={() => setAsking(false)}
-                      className="min-h-10 rounded-sm border border-cream-line bg-[#fffdf8] px-3"
+                      className="min-h-11 rounded-adm border border-adm-ink px-3.5 text-adm-ink"
                     >
                       متابعة التعديل
                     </button>
                   </div>
                 ) : null}
-                <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+                <div className="min-h-0 flex-1 overflow-y-auto px-[22px] py-[18px]">
                   {children}
                 </div>
               </div>
@@ -220,7 +210,7 @@ export function ModalCancel({ label = "إلغاء" }: { label?: string }) {
     <button
       type="button"
       onClick={m.close}
-      className="inline-flex min-h-11 items-center justify-center rounded-sm border border-cream-line bg-[#fffdf8] px-5 text-sm font-medium hover:border-on-cream-muted"
+      className="inline-flex min-h-12 items-center justify-center rounded-adm bg-transparent px-3.5 text-adm-ink hover:bg-adm-ink/5"
     >
       {label}
     </button>

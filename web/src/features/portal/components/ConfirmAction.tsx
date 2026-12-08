@@ -31,7 +31,7 @@ export function ConfirmAction({
   };
   if (step === "done")
     return (
-      <p role="status" tabIndex={-1} ref={focusOnMount} className="text-success">
+      <p role="status" tabIndex={-1} ref={focusOnMount} className="text-adm-pub">
         {done || doneText}
       </p>
     );
@@ -44,7 +44,7 @@ export function ConfirmAction({
             type="button"
             disabled={step === "saving"}
             ref={focusOnMount}
-            className="min-h-11 rounded-sm bg-gold px-6 font-medium text-ink hover:bg-gold-press disabled:opacity-60"
+            className="min-h-11 rounded-sm bg-adm-gold px-6 font-medium text-ink hover:bg-adm-gold-hover disabled:opacity-60"
             onClick={async () => {
               setStep("saving");
               const res = await run().catch(() => null);
@@ -71,7 +71,7 @@ export function ConfirmAction({
       ) : (
         <button
           type="button"
-          className="min-h-11 rounded-sm bg-gold px-6 font-medium text-ink hover:bg-gold-press"
+          className="min-h-11 rounded-sm bg-adm-gold px-6 font-medium text-ink hover:bg-adm-gold-hover"
           ref={focusOnMount}
           onClick={() => {
             focusNext.current = true;
@@ -82,7 +82,7 @@ export function ConfirmAction({
         </button>
       )}
       {step === "error" ? (
-        <p role="alert" className="w-full text-sm text-danger">
+        <p role="alert" className="w-full text-sm text-adm-danger-text">
           {msg}
         </p>
       ) : null}

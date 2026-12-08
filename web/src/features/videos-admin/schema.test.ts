@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { readCategoryForm, readVideoForm, whatsappLinkUrl, youtubeChannelUrl } from "./schema";
+import { readCategoryForm, readVideoForm, videoFormSchema, whatsappLinkUrl, youtubeChannelUrl } from "./schema";
 
 function fd(over: Record<string, string> = {}) {
   const f = new FormData();
-  const base = { youtube: "https://youtu.be/A7Bby0aFuz0", title: "حفل زفاف", sort_order: "3", is_published: "on", ...over };
+  const base = { youtube: "https://youtu.be/A7Bby0aFuz0", title: "حفل زفاف", sort_order: "3", intent: "publish", ...over };
   for (const [k, v] of Object.entries(base)) f.set(k, v);
   return f;
 }
@@ -12,7 +12,20 @@ describe("readVideoForm", () => {
   it("accepts a YouTube URL and keeps only the ID", () => {
     const r = readVideoForm(fd());
     expect(r.success).toBe(true);
-    expect(r.data).toMatchObject({ youtube_id: "A7Bby0aFuz0", sort_order: 3, is_published: true, is_promo: false, description: null });
+    expect(r.data).toMatchObject({ youtube_id: "A7Bby0aFuz0", sort_order: 3, status: "published", is_promo: false, description: null });
+  });
+  it("maps the pressed button to the state: «حفظ كمسودة» → draft, none → keep", () => {
+    expect(readVideoForm(fd({ intent: "draft" })).data?.status).toBe("draft");
+    const f = fd();
+    f.delete("intent");
+    expect(readVideoForm(f).data?.status).toBeNull();
+  });
+  it("the chosen category is always among the linked ones and is the primary", () => {
+    const f = fd({ primary_category: "00000000-0000-4000-8000-000000000001" });
+    f.append("category_ids", "00000000-0000-4000-8000-000000000002");
+    const r = readVideoForm(f);
+    expect(r.data?.primary_category).toBe("00000000-0000-4000-8000-000000000001");
+    expect(r.data?.category_ids.sort()).toEqual(["00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"]);
   });
   it("accepts a bare ID", () => {
     expect(readVideoForm(fd({ youtube: "A7Bby0aFuz0" })).data?.youtube_id).toBe("A7Bby0aFuz0");
@@ -48,10 +61,13 @@ describe("video categories in the form", () => {
     expect(r.success).toBe(true);
     expect(r.data).toMatchObject({ category_ids: [A, B], primary_category: B, needs_review: true });
   });
-  it("rejects a primary that is not selected, and non-uuid ids", () => {
+  it("links the chosen category even when only the others are listed; rejects non-uuid ids", () => {
+    // The form now shows one choice (radio); the chosen category is added to the links, never rejected.
     const f = fd({ primary_category: B });
     f.append("category_ids", A);
-    expect(readVideoForm(f).success).toBe(false);
+    expect(readVideoForm(f).data?.category_ids.sort()).toEqual([A, B].sort());
+    // The schema itself still refuses a primary outside the links.
+    expect(videoFormSchema.safeParse({ ...readVideoForm(fd()).data, category_ids: [A], primary_category: B }).success).toBe(false);
     const g = fd();
     g.append("category_ids", "1 or 1=1");
     expect(readVideoForm(g).success).toBe(false);

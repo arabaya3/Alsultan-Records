@@ -30,7 +30,7 @@ export function EventTabs({ eventId, tabs }: { eventId: string; tabs: Tabs }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex min-h-12 items-center border-b-2 px-4 text-[0.95rem] transition-colors ${
-                  active ? "border-gold text-on-dark" : "border-transparent text-muted hover:text-on-dark"
+                  active ? "border-adm-gold text-on-dark" : "border-transparent text-muted hover:text-on-dark"
                 }`}
               >
                 {t.label}

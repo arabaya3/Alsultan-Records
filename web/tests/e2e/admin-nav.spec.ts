@@ -16,16 +16,17 @@ async function setModules(mods: string[]) {
 test.beforeAll(() => setModules(DEFAULTS));
 test.afterAll(() => setModules(DEFAULTS));
 
-test("N1: admin sees four groups (home, site, customers & events, settings); sub-pages are in-page tabs", async ({ browser }) => {
+test("N1: admin sees the groups (اليوم، الموقع، الزبائن، الإعدادات); sub-pages are in-page tabs", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin");
   const nav = page.getByRole("navigation", { name: NAV });
-  for (const g of ["الرئيسية", "الموقع", "الزبائن والمناسبات"]) await expect(nav.getByText(g, { exact: true })).toBeVisible();
-  // «الزبائن والمناسبات» is shown open like the other groups (owner design), no disclosure to click.
-  await expect(nav.getByTestId("nav-group-collapsible")).toHaveCount(0);
-  for (const l of ["نظرة عامة", "الصفحة الرئيسية", "الفيديوهات", "ألبومات الموقع", "البكجات", "العروض", "الإعلانات", "القائمة العلوية", "الإعدادات"])
+  for (const g of ["الموقع", "الزبائن"]) await expect(nav.getByText(g, { exact: true })).toBeVisible();
+  // «الإدارة» lists only switched-on modules: none by default, so the group is not shown.
+  await expect(nav.getByText("الإدارة", { exact: true })).toHaveCount(0);
+  for (const l of ["اليوم", "الصفحة الرئيسية", "الفيديوهات", "الألبومات", "البكجات", "العروض", "الإعلانات", "الإعدادات"])
     await expect(nav.getByRole("link", { name: l, exact: true })).toHaveCount(1);
   // Moved inside a page: process steps (from «الصفحة الرئيسية»), studio details, account, users, backups (settings tabs).
-  for (const gone of ["الخدمات وطريقة الشغل", "كل المحتوى", "تصنيفات الفيديو", "طريقة شغلنا", "طريقة الشغل", "الهوية ومعلومات النشاط", "القائمة والأقسام", "إعدادات اللوحة", "حسابي وكلمة السر", "النسخ الاحتياطي", "المستخدمون والصلاحيات", "العروض والإعلانات", "ألبومات الصور"])
+  // «القائمة العلوية» moved into the settings tabs (design handoff).
+  for (const gone of ["نظرة عامة", "ألبومات الموقع", "القائمة العلوية", "الخدمات وطريقة الشغل", "كل المحتوى", "تصنيفات الفيديو", "طريقة شغلنا", "طريقة الشغل", "الهوية ومعلومات النشاط", "القائمة والأقسام", "إعدادات اللوحة", "حسابي وكلمة السر", "النسخ الاحتياطي", "المستخدمون والصلاحيات", "العروض والإعلانات", "ألبومات الصور"])
     await expect(nav.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
   // Default modules: customers/events/calendar only.
   for (const l of ["العملاء", "المناسبات", "التقويم"]) await expect(nav.getByRole("link", { name: l, exact: true })).toBeVisible();
@@ -69,7 +70,7 @@ test("N2: owner enables finance; admin and staff menus follow the flags", async 
   expect([...(data?.enabled_modules ?? [])].sort()).toEqual(["calendar", "customers", "events", "finance", "media"]);
   // Users & permissions is an owner-only settings tab now (not a sidebar entry).
   await owner.goto(`${BASE}/admin/users`);
-  await expect(owner.getByTestId("page-tabs").getByRole("link", { name: "المستخدمون والصلاحيات" })).toHaveAttribute("aria-current", "page");
+  await expect(owner.getByTestId("page-tabs").getByRole("link", { name: "المستخدمون", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(owner.getByRole("navigation", { name: NAV }).getByRole("link", { name: "الإعدادات", exact: true })).toHaveAttribute("aria-current", "page");
   await owner.context().close();
 
@@ -81,15 +82,16 @@ test("N2: owner enables finance; admin and staff menus follow the flags", async 
   const staff = await newLoggedIn(browser, "staff", "/admin");
   const nav = staff.getByRole("navigation", { name: NAV });
   await expect(nav.getByRole("link", { name: "الوسائط", exact: true })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "المناسبات", exact: true })).toBeVisible();
+  // Staff see their assigned events only, labelled «مناسباتي».
+  await expect(nav.getByRole("link", { name: "مناسباتي", exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "الإنتاج والتسليم", exact: true })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "المالية", exact: true })).toHaveCount(0);
   await staff.context().close();
 });
 
 test("N3: settings are one entry with role-filtered tabs; the studio details card is not repeated; home sections live on «الصفحة الرئيسية»", async ({ browser }) => {
-  // Settings inner menu (admin redesign): grouped, «هوية النشاط» first.
-  const TABS_ALL = ["هوية النشاط", "القائمة والأقسام", "حسابي", "المستخدمون والصلاحيات", "فيسبوك", "النسخ الاحتياطي"];
+  // Settings tabs in one row (design handoff), «هوية النشاط» first, «أقسام اللوحة» last.
+  const TABS_ALL = ["هوية النشاط", "القائمة العلوية", "المستخدمون", "فيسبوك", "النسخ الاحتياطي", "حسابي", "أقسام اللوحة"];
   const owner = await newLoggedIn(browser, "owner", "/admin/settings");
   await expect(owner.getByTestId("page-tabs").getByRole("link")).toHaveText(TABS_ALL);
   await expect(owner.getByTestId("settings-business-summary")).toHaveCount(0); // edited only in «هوية النشاط»
@@ -104,7 +106,7 @@ test("N3: settings are one entry with role-filtered tabs; the studio details car
   await owner.context().close();
 
   const admin = await newLoggedIn(browser, "admin", "/admin/settings");
-  await expect(admin.getByTestId("page-tabs").getByRole("link")).toHaveText(["هوية النشاط", "القائمة والأقسام", "حسابي"]);
+  await expect(admin.getByTestId("page-tabs").getByRole("link")).toHaveText(["هوية النشاط", "القائمة العلوية", "حسابي", "أقسام اللوحة"]);
   // Home: one editor with tabs — the hero, the sections list, each section's content, the booking steps; the nav page
   // keeps the header links only.
   await admin.goto(`${BASE}/admin/content/home`);
@@ -126,34 +128,37 @@ test("N3: settings are one entry with role-filtered tabs; the studio details car
   await expect(admin.getByRole("navigation", { name: NAV }).getByRole("link", { name: "الصفحة الرئيسية", exact: true })).toHaveAttribute("aria-current", "page");
   await admin.context().close();
 
-  // Staff: no settings page; their account is their only setting (no tabs, sidebar entry «حسابي وكلمة السر»).
+  // Staff: no settings page; their account is their only setting (no tabs, sidebar entry «حسابي»).
   const staff = await newLoggedIn(browser, "staff", "/admin/account");
-  await expect(staff.getByRole("navigation", { name: NAV }).getByRole("link", { name: "حسابي وكلمة السر", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(staff.getByRole("navigation", { name: NAV }).getByRole("link", { name: "حسابي", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(staff.getByRole("navigation", { name: NAV }).getByRole("link", { name: "الإعدادات", exact: true })).toHaveCount(0);
   await expect(staff.getByTestId("page-tabs")).toHaveCount(0);
   await staff.context().close();
 });
 
-test("N4: overview in the owner's design: open-site link, navy shortcuts with «تعديل الموقع» menu, three live numbers, follow-up and latest", async ({ browser }) => {
+test("N4: «اليوم» in the design: greeting and date, quick «+» buttons, «يحتاج انتباهك», this week, what visitors see", async ({ browser }) => {
   const page = await newLoggedIn(browser, "admin", "/admin");
-  await expect(page.getByRole("heading", { level: 1, name: "نظرة عامة" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /فتح الموقع/ })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible();
+  await expect(page.getByTestId("today-date")).toHaveText(/^\S+ \d{1,2} \S+( \S+)? \d{4}$/); // «الاثنين 30 تشرين الثاني 2026», Latin digits
   const qa = page.getByTestId("quick-actions");
-  for (const [label, href] of [["أضف ألبوم", "/admin/albums"], ["أضف فيديو", "/admin/videos"], ["أضف عرض", "/admin/content/offers/new"]] as const)
+  for (const [label, href] of [["+ فيديو", "/admin/videos"], ["+ ألبوم صور", "/admin/albums/new"], ["+ عرض", "/admin/content/offers/new"], ["+ مناسبة", "/admin/events/new"]] as const)
     await expect(qa.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
-  const menu = page.getByTestId("edit-site-menu");
-  await menu.locator("summary").click();
-  await expect(menu.getByRole("link", { name: "تعديل الرئيسية" })).toHaveAttribute("href", "/admin/content/home");
-  await expect(menu.getByRole("link", { name: "تعديل البكجات" })).toHaveAttribute("href", "/admin/content/packages");
+  await expect(page.getByRole("heading", { level: 2, name: "يحتاج انتباهك" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "مناسبات هذا الأسبوع" })).toBeVisible();
   const stats = page.getByTestId("site-status").getByRole("link");
-  await expect(stats).toHaveCount(3);
-  await expect(stats.nth(0)).toContainText("عروض فعّالة");
-  await expect(stats.nth(1)).toContainText("ألبومات منشورة");
-  await expect(stats.nth(2)).toContainText("فيديو منشور");
-  await expect(page.getByRole("heading", { level: 2, name: "يحتاج متابعة" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "آخر ما نُشر" })).toBeVisible();
+  await expect(stats).toHaveCount(4);
+  for (const [i, label] of ["عروض جارية", "ألبومات منشورة", "فيديو منشور", "بكجات منشورة"].entries()) await expect(stats.nth(i)).toContainText(label);
+  // The top bar keeps «افتح الموقع ↗».
+  await expect(page.getByRole("link", { name: /افتح الموقع/ })).toHaveAttribute("href", "/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await page.context().close();
+
+  // Staff: their own week, no site numbers and no quick add.
+  const staff = await newLoggedIn(browser, "staff", "/admin");
+  await expect(staff.getByRole("heading", { level: 2, name: "مناسباتي هذا الأسبوع" })).toBeVisible();
+  await expect(staff.getByTestId("site-status")).toHaveCount(0);
+  await expect(staff.getByTestId("quick-actions")).toHaveCount(0);
+  await staff.context().close();
 });

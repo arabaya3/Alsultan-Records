@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { expect, test, type Page } from "@playwright/test";
-import { db, newLoggedIn, psql, USERS } from "./qa-helpers";
+import { db, newLoggedIn, psql, USERS, showAllUploads } from "./qa-helpers";
 
 /**
  * Album upload v2 (docs/album-upload-release.md): create + upload from one screen, resumable direct uploads,
@@ -144,6 +144,7 @@ test("V3: cancel one file mid-upload; dropped connection resumes; permission rem
   await page.getByTestId("album-upload-start").click();
   // cancel med-03 while it uploads
   await expect(row(page, "med-03.jpg")).toHaveAttribute("data-state", "uploading", { timeout: 60_000 });
+  await showAllUploads(page);
   await row(page, "med-03.jpg").getByTestId("album-upload-cancel").click();
   await expect(row(page, "med-03.jpg")).toHaveAttribute("data-state", "canceled");
   // drop the connection for 6 s while med-02 uploads, then restore: TUS retries and resumes from its offset
@@ -304,6 +305,7 @@ test("V6: cancelling active uploads frees their slots — 6 files, cancel 1 of 3
   const uploading = page.locator('[data-testid="album-upload-row"][data-state="uploading"]');
   const canceled = page.locator('[data-testid="album-upload-row"][data-state="canceled"]');
   await expect(uploading).toHaveCount(3, { timeout: 60_000 });
+  await showAllUploads(page);
   await uploading.first().getByTestId("album-upload-cancel").click();
   await expect(canceled).toHaveCount(1);
   await expect(uploading).toHaveCount(3, { timeout: 60_000 }); // the 4th file took the freed slot
@@ -337,6 +339,7 @@ test("V7: cancel while the reservation is in flight — the late reservation is 
   await page.getByTestId("album-upload-start").click();
   await expect(row(page, "med-02.jpg")).toHaveAttribute("data-state", "checking");
   await page.waitForTimeout(1500); // hash done, reservation held
+  await showAllUploads(page);
   await row(page, "med-02.jpg").getByTestId("album-upload-cancel").click();
   await expect(row(page, "med-02.jpg")).toHaveAttribute("data-state", "canceled");
   await page.getByTestId("album-upload-input").setInputFiles([path.join(FIX, "med-03.jpg")]);

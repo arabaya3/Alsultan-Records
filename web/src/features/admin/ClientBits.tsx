@@ -18,11 +18,11 @@ export function CopyButton({ text, label, icon }: { text: string; label: string;
         }
         setTimeout(() => setDone(""), 2000);
       }}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start hover:bg-cream-2 focus-visible:bg-cream-2"
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start hover:bg-adm-ground focus-visible:bg-adm-ground"
     >
-      {icon ? <span aria-hidden="true" className="text-on-cream-muted">{icon}</span> : null}
+      {icon ? <span aria-hidden="true" className="text-adm-muted">{icon}</span> : null}
       <span className="flex-1">{label}</span>
-      <span role="status" className="text-xs text-success">
+      <span role="status" className="text-xs text-adm-pub">
         {done === "ok" ? "نُسخ" : done === "fail" ? "تعذّر النسخ" : ""}
       </span>
     </button>

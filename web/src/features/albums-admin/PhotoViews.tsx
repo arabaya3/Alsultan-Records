@@ -33,7 +33,7 @@ export function PhotoViews({ initial, details, order }: { initial: "details" | "
               aria-pressed={view === v}
               onClick={() => pick(v)}
               data-testid={`photo-view-${v}`}
-              className={`inline-flex min-h-11 items-center rounded-sm border px-4 text-sm font-medium ${view === v ? "border-gold bg-gold text-ink" : "border-cream-line hover:border-gold"}`}
+              className={`inline-flex min-h-11 items-center rounded-sm border px-4 text-sm font-medium ${view === v ? "border-adm-gold bg-adm-gold text-ink" : "border-adm-ink/10 hover:border-adm-gold"}`}
             >
               {label}
             </button>

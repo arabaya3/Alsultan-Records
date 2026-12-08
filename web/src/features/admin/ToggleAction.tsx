@@ -40,7 +40,7 @@ export function ToggleAction({
       data-testid={testId}
     >
       {fields}
-      <span className={`text-sm ${on ? "text-on-cream" : "text-on-cream-muted"}`} aria-hidden="true">
+      <span className={`text-sm ${on ? "text-adm-ink" : "text-adm-muted"}`} aria-hidden="true">
         {on ? onText : offText}
       </span>
       <button
@@ -50,7 +50,7 @@ export function ToggleAction({
         aria-label={label}
         disabled={pending}
         className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors disabled:opacity-60 ${
-          on ? "border-gold-press bg-gold" : "border-cream-line bg-cream-2"
+          on ? "border-adm-gold-deep bg-adm-gold" : "border-adm-ink/10 bg-adm-ground"
         }`}
       >
         <span
@@ -59,7 +59,7 @@ export function ToggleAction({
         />
       </button>
       {!state.ok && state.message ? (
-        <span role="alert" className="text-xs text-danger" data-testid="action-msg" data-ok="0">
+        <span role="alert" className="text-xs text-adm-danger-text" data-testid="action-msg" data-ok="0">
           {state.message}
         </span>
       ) : null}

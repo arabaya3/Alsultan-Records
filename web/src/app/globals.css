@@ -68,6 +68,34 @@
   /* Layout rhythm. Utilities: py-section, mt-stack, gap-stack … */
   --spacing-section: clamp(3.5rem, 2.5rem + 4.5vw, 6.5rem);
   --spacing-stack: clamp(2rem, 1.5rem + 2vw, 3rem);
+
+  /* Admin, login and portal (design handoff 2026-11-30). Utilities: bg-adm-night, text-adm-muted … */
+  --color-adm-night: #0e1424; /* sidebar, dark buttons and toasts */
+  --color-adm-ground: #f6f2eb;
+  --color-adm-card: #fffdf8;
+  --color-adm-ink: #161b29;
+  --color-adm-muted: #5e6170;
+  --color-adm-side-muted: #8e93a3; /* group titles on the night sidebar */
+  --color-adm-side-text: #ece2d0;
+  --color-adm-side-on: #e3c894;
+  --color-adm-gold: #c8a45c; /* primary action */
+  --color-adm-gold-hover: #d6b56f;
+  --color-adm-gold-deep: #7a5c1e; /* links */
+  --color-adm-pub: #2f6b4f;
+  --color-adm-pub-bg: #e4f0e8;
+  --color-adm-draft: #8a5a12;
+  --color-adm-draft-bg: #f6e9cc;
+  --color-adm-hidden: #5e6170;
+  --color-adm-hidden-bg: #ece7dc;
+  --color-adm-danger: #a63a2b;
+  --color-adm-danger-text: #8e2f22;
+  --color-adm-danger-bg: #f7e1dc;
+  --color-adm-off: #e1dacb; /* disabled primary */
+  --radius-adm: 10px;
+  --radius-adm-card: 16px;
+  --shadow-adm-card: 0 1px 2px rgb(22 27 41 / 0.04), 0 10px 28px -14px rgb(22 27 41 / 0.12);
+  --breakpoint-adm-wide: 1100px; /* sidebar shown */
+  --breakpoint-adm-mid: 760px; /* below: bottom bar */
 }
 
 @layer base {

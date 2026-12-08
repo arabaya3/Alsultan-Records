@@ -13,6 +13,8 @@ import { readCategoryForm, readVideoForm } from "./schema";
 const DUP = { "23505": "هذا الفيديو مضاف مسبقاً." };
 const PROMO_FAIL = "حُفظ الفيديو، لكن تعذّر تعيينه كفيديو تعريفي. أعد المحاولة من القائمة.";
 const LINKS_FAIL = "حُفظ الفيديو، لكن تعذّر حفظ التصنيفات. أعد المحاولة.";
+/** Shared wording (design handoff, «قاموس الكلمات»). */
+const SAVED_MSG = { published: "نُشر. يظهر للزوار خلال دقيقة.", draft: "حُفظ كمسودة. الزوار لا يرونه حتى تضغط «نشر».", hidden: "أُخفي عن الزوار. بياناته محفوظة هنا." } as const;
 
 type SB = Awaited<ReturnType<typeof createClient>>;
 
@@ -59,13 +61,15 @@ export async function createVideo(_p: ActionResult, fd: FormData): Promise<Actio
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
   const parsed = readVideoForm(fd);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
-  const { is_promo, category_ids, primary_category, ...rest } = parsed.data;
+  const { is_promo, category_ids, primary_category, status: picked, ...rest } = parsed.data;
   // The main promo is always shown as a promo too.
   const v = { ...rest, role: is_promo && rest.role === "work" ? ("both" as const) : rest.role };
+  // A new video starts as a draft unless «نشر» was pressed.
+  const status = picked ?? "draft";
   const sb = await createClient();
   const { data, error } = await sb
     .from("showcase_videos")
-    .insert({ ...v, title_source: "manual", source_url: youTubeWatchUrl(v.youtube_id), source: "admin", is_promo: false })
+    .insert({ ...v, status, title_source: "manual", source_url: youTubeWatchUrl(v.youtube_id), source: "admin", is_promo: false })
     .select("id")
     .single();
   if (error || !data) return fail(dbMessage(error, DUP));
@@ -81,7 +85,7 @@ export async function createVideo(_p: ActionResult, fd: FormData): Promise<Actio
     }
   }
   invalidate();
-  return ok("أُضيف الفيديو.");
+  return ok(SAVED_MSG[status]);
 }
 
 export async function updateVideo(_p: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -90,9 +94,9 @@ export async function updateVideo(_p: ActionResult, fd: FormData): Promise<Actio
   if (!id) return fail("سجل غير صالح.");
   const parsed = readVideoForm(fd);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
-  const { is_promo, category_ids, primary_category, ...rest } = parsed.data;
+  const { is_promo, category_ids, primary_category, status, ...rest } = parsed.data;
   // The main promo is always shown as a promo too.
-  const v = { ...rest, role: is_promo && rest.role === "work" ? ("both" as const) : rest.role };
+  const v = { ...rest, role: is_promo && rest.role === "work" ? ("both" as const) : rest.role, ...(status ? { status } : {}) };
   const sb = await createClient();
   const { data: cur } = await sb.from("showcase_videos").select("title").eq("id", id).maybeSingle();
   if (!cur) return fail("السجل غير موجود.");
@@ -120,7 +124,8 @@ export async function updateVideo(_p: ActionResult, fd: FormData): Promise<Actio
     }
   }
   invalidate();
-  return ok(titleChanged ? "حُفظت التعديلات. العنوان الآن يدوي ولن يغيّره الاستيراد." : "حُفظت التعديلات.");
+  const base = status ? SAVED_MSG[status] : "حُفظت التعديلات.";
+  return ok(titleChanged ? `${base} العنوان الآن يدوي ولن يغيّره الاستيراد.` : base);
 }
 
 /** Reset the public title to the last title fetched from YouTube (title_source back to 'youtube'). */
@@ -158,11 +163,12 @@ export async function setVideoPublished(_p: ActionResult, fd: FormData): Promise
   if (!id) return fail("سجل غير صالح.");
   const publish = fd.get("publish") === "1";
   const sb = await createClient();
-  const { data, error } = await sb.from("showcase_videos").update({ is_published: publish }).eq("id", id).select("id");
+  // «نشر» → published, «إخفاء» → hidden (0047 keeps is_published in step for every existing reader).
+  const { data, error } = await sb.from("showcase_videos").update({ status: publish ? "published" : "hidden" }).eq("id", id).select("id");
   if (error) return fail(dbMessage(error));
   if (!data?.length) return fail("السجل غير موجود.");
   invalidate();
-  return ok(publish ? "نُشر الفيديو." : "أُخفي الفيديو من الموقع.");
+  return ok(publish ? SAVED_MSG.published : SAVED_MSG.hidden);
 }
 
 export async function setVideoPinned(_p: ActionResult, fd: FormData): Promise<ActionResult> {

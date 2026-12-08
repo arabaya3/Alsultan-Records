@@ -48,9 +48,9 @@ async function login(browser: Browser, who: keyof typeof USERS, width = 1440): P
 test.describe.configure({ mode: "serial" });
 test.setTimeout(240_000);
 
-test("admin logs in and lands on the overview", async ({ browser }) => {
+test("admin logs in and lands on «اليوم»", async ({ browser }) => {
   const page = await login(browser, "admin");
-  await expect(page.getByRole("heading", { name: "نظرة عامة" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("navigation", { name: "أقسام لوحة الإدارة" })).toBeVisible();
   // admin sees enabled operational modules (default: customers/events/calendar) but not users/backups (owner only).
   // Operational links sit in the open «الزبائن والمناسبات» group; finance is hidden until the owner enables it.
@@ -61,9 +61,10 @@ test("admin logs in and lands on the overview", async ({ browser }) => {
   await page.context().close();
 
   const mobile = await login(browser, "admin", 390);
-  await expect(mobile.getByRole("heading", { name: "نظرة عامة" })).toBeVisible({ timeout: 60_000 });
+  await expect(mobile.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible({ timeout: 60_000 });
   await mobile.screenshot({ path: path.join(SHOTS, "admin-overview-390.png"), fullPage: true });
-  await mobile.getByRole("button", { name: "القائمة" }).click();
+  // Below 760px the menu opens from the bottom bar («المزيد», design handoff).
+  await mobile.getByRole("button", { name: "المزيد" }).click();
   await mobile.screenshot({ path: path.join(SHOTS, "admin-nav-390.png"), fullPage: true });
   await mobile.context().close();
 });
@@ -275,13 +276,13 @@ test("owner backup run completes with counts", async ({ browser }) => {
   const { data } = await db.from("backup_runs").select("id, status, table_counts, object_counts, errors, location").order("started_at", { ascending: false }).limit(1).single();
   expect(data?.status).toBe("completed");
   const counts = data?.table_counts as Record<string, number>;
-  expect(Object.keys(counts).length).toBe(55); // every public table (BACKUP_TABLES; kept complete by src/features/backups/coverage.test.ts)
+  expect(Object.keys(counts).length).toBe(56); // every public table (home_drafts added in 0048) (BACKUP_TABLES; kept complete by src/features/backups/coverage.test.ts)
   expect(counts.media_assets).toBeGreaterThanOrEqual(202);
   expect(counts.events).toBe(4);
   expect((data?.object_counts as Record<string, number>)["private-media"]).toBeGreaterThanOrEqual(6);
   expect(data?.location).toBe(`backups/${data!.id}/`);
   const files = await db.storage.from("backups").list(`${data!.id}/tables`, { limit: 100 });
-  expect(files.data?.length).toBe(55);
+  expect(files.data?.length).toBe(56);
   await page.screenshot({ path: path.join(SHOTS, "admin-backups-1440.png"), fullPage: true });
   await page.context().close();
 });

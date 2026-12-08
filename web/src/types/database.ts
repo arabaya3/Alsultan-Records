@@ -747,6 +747,18 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"home_drafts": {
+                  Row: {
+                    "kind": string,"key": string,"payload": NonNullable<Json>,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kind": string,"key": string,"payload"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "kind"?: string,"key"?: string,"payload"?: NonNullable<Json>,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: []
                 },"nav_items": {
                   Row: {
                     "id": string,"is_visible": boolean,"label": string,"sort_order": number,"target": string,"updated_at": string,"updated_by": string | null
@@ -937,14 +949,14 @@ isOneToOne: false
                   ]
                 },"photo_albums": {
                   Row: {
-                    "archived_at": string | null,"category_id": string | null,"cover_photo_id": string | null,"created_at": string,"deleted_at": string | null,"description": string | null,"event_date": string | null,"id": string,"is_published": boolean,"rights_note": string | null,"slug": string,"sort_order": number,"source_label": string | null,"source_url": string | null,"title": string,"updated_at": string,"updated_by": string | null
+                    "status": "draft" | "published" | "hidden","archived_at": string | null,"category_id": string | null,"cover_photo_id": string | null,"created_at": string,"deleted_at": string | null,"description": string | null,"event_date": string | null,"id": string,"is_published": boolean,"rights_note": string | null,"slug": string,"sort_order": number,"source_label": string | null,"source_url": string | null,"title": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"category_id"?: string | null,"cover_photo_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"event_date"?: string | null,"id"?: string,"is_published"?: boolean,"rights_note"?: string | null,"slug": string,"sort_order"?: number,"source_label"?: string | null,"source_url"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                    "status"?: "draft" | "published" | "hidden","archived_at"?: string | null,"category_id"?: string | null,"cover_photo_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"event_date"?: string | null,"id"?: string,"is_published"?: boolean,"rights_note"?: string | null,"slug": string,"sort_order"?: number,"source_label"?: string | null,"source_url"?: string | null,"title": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"category_id"?: string | null,"cover_photo_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"event_date"?: string | null,"id"?: string,"is_published"?: boolean,"rights_note"?: string | null,"slug"?: string,"sort_order"?: number,"source_label"?: string | null,"source_url"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "status"?: "draft" | "published" | "hidden","archived_at"?: string | null,"category_id"?: string | null,"cover_photo_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"description"?: string | null,"event_date"?: string | null,"id"?: string,"is_published"?: boolean,"rights_note"?: string | null,"slug"?: string,"sort_order"?: number,"source_label"?: string | null,"source_url"?: string | null,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1215,14 +1227,14 @@ isOneToOne: false
                   ]
                 },"showcase_videos": {
                   Row: {
-                    "category": string,"created_at": string,"custom_cover_photo_id": string | null,"description": string | null,"duration_seconds": number | null,"id": string,"is_promo": boolean,"is_published": boolean,"needs_review": boolean,"original_title": string | null,"pinned": boolean,"published_at": string | null,"review_note": string | null,"reviewed_at": string | null,"role": string,"sort_order": number,"source": string,"source_url": string,"title": string,"title_source": string,"updated_at": string,"updated_by": string | null,"verification_notes": string | null,"youtube_description": string | null,"youtube_id": string,"youtube_title": string | null
+                    "status": "draft" | "published" | "hidden","category": string,"created_at": string,"custom_cover_photo_id": string | null,"description": string | null,"duration_seconds": number | null,"id": string,"is_promo": boolean,"is_published": boolean,"needs_review": boolean,"original_title": string | null,"pinned": boolean,"published_at": string | null,"review_note": string | null,"reviewed_at": string | null,"role": string,"sort_order": number,"source": string,"source_url": string,"title": string,"title_source": string,"updated_at": string,"updated_by": string | null,"verification_notes": string | null,"youtube_description": string | null,"youtube_id": string,"youtube_title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string,"created_at"?: string,"custom_cover_photo_id"?: string | null,"description"?: string | null,"duration_seconds"?: number | null,"id"?: string,"is_promo"?: boolean,"is_published"?: boolean,"needs_review"?: boolean,"original_title"?: string | null,"pinned"?: boolean,"published_at"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"role"?: string,"sort_order"?: number,"source"?: string,"source_url": string,"title": string,"title_source"?: string,"updated_at"?: string,"updated_by"?: string | null,"verification_notes"?: string | null,"youtube_description"?: string | null,"youtube_id": string,"youtube_title"?: string | null
+                    "status"?: "draft" | "published" | "hidden","category"?: string,"created_at"?: string,"custom_cover_photo_id"?: string | null,"description"?: string | null,"duration_seconds"?: number | null,"id"?: string,"is_promo"?: boolean,"is_published"?: boolean,"needs_review"?: boolean,"original_title"?: string | null,"pinned"?: boolean,"published_at"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"role"?: string,"sort_order"?: number,"source"?: string,"source_url": string,"title": string,"title_source"?: string,"updated_at"?: string,"updated_by"?: string | null,"verification_notes"?: string | null,"youtube_description"?: string | null,"youtube_id": string,"youtube_title"?: string | null
                   }
                   Update: {
-                    "category"?: string,"created_at"?: string,"custom_cover_photo_id"?: string | null,"description"?: string | null,"duration_seconds"?: number | null,"id"?: string,"is_promo"?: boolean,"is_published"?: boolean,"needs_review"?: boolean,"original_title"?: string | null,"pinned"?: boolean,"published_at"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"role"?: string,"sort_order"?: number,"source"?: string,"source_url"?: string,"title"?: string,"title_source"?: string,"updated_at"?: string,"updated_by"?: string | null,"verification_notes"?: string | null,"youtube_description"?: string | null,"youtube_id"?: string,"youtube_title"?: string | null
+                    "status"?: "draft" | "published" | "hidden","category"?: string,"created_at"?: string,"custom_cover_photo_id"?: string | null,"description"?: string | null,"duration_seconds"?: number | null,"id"?: string,"is_promo"?: boolean,"is_published"?: boolean,"needs_review"?: boolean,"original_title"?: string | null,"pinned"?: boolean,"published_at"?: string | null,"review_note"?: string | null,"reviewed_at"?: string | null,"role"?: string,"sort_order"?: number,"source"?: string,"source_url"?: string,"title"?: string,"title_source"?: string,"updated_at"?: string,"updated_by"?: string | null,"verification_notes"?: string | null,"youtube_description"?: string | null,"youtube_id"?: string,"youtube_title"?: string | null
                   }
                   Relationships: [
                     {
@@ -1439,6 +1451,15 @@ isOneToOne: false
                 }
           }
           Functions: {
+            "create_event_with_customer":
+{ Args: { "p_customer": Json; "p_event": Json }; Returns: string
+                           },
+            "publish_home_draft":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+            "discard_home_draft":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
             "hero_media_counts":
 { Args: Record<PropertyKey, never>; Returns: { "photos": number; "videos": number }[]
                            },

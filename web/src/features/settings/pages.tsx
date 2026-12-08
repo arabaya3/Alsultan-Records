@@ -22,7 +22,7 @@ export async function SettingsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         {!isOwner ? (
           <Card title="إعدادات النظام">
-            <p className="text-sm text-on-cream-muted">أمان الدخول والأقسام المفعّلة وفيسبوك والنسخ الاحتياطي يعدّلها المالك فقط. بيانات النشاط والشعار وحسابك في التبويبات فوق.</p>
+            <p className="text-sm text-adm-muted">أمان الدخول والأقسام المفعّلة وفيسبوك والنسخ الاحتياطي يعدّلها المالك فقط. بيانات النشاط والشعار وحسابك في التبويبات فوق.</p>
           </Card>
         ) : null}
         {isOwner && app.data ? (
@@ -31,10 +31,10 @@ export async function SettingsPage() {
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_staff_mfa" defaultChecked={app.data.require_staff_mfa} /> إلزام الطاقم والإدارة بالتحقق بخطوتين</label>
               {/* Shown disabled with its reason: the server's Turnstile keys decide the protection, not this switch. Not submitted, not overwritten. */}
               <div data-testid="turnstile-setting">
-                <label className="flex items-center gap-2 text-sm text-on-cream-muted">
+                <label className="flex items-center gap-2 text-sm text-adm-muted">
                   <input type="checkbox" disabled aria-describedby="turnstile-setting-why" defaultChecked={app.data.turnstile_enabled} /> حماية النماذج العامة من الرسائل الآلية
                 </label>
-                <p id="turnstile-setting-why" className="ms-6 mt-1 text-xs text-on-cream-muted">
+                <p id="turnstile-setting-why" className="ms-6 mt-1 text-xs text-adm-muted">
                   هذا الخيار ما بيغيّر شي حالياً: حماية النماذج بتشتغل تلقائياً لما تنضاف مفاتيح Turnstile للخادم، وبدونها النماذج العامة موقّفة.
                 </p>
               </div>
@@ -44,7 +44,7 @@ export async function SettingsPage() {
         {isOwner && app.data ? (
           <Card title="الأقسام المفعّلة">
             <ActionForm action={saveEnabledModules} submitLabel="حفظ الأقسام">
-              <p className="text-sm text-on-cream-muted">
+              <p className="text-sm text-adm-muted">
                 الأقسام غير المفعّلة بتختفي من القائمة بس؛ بياناتها بتضل محفوظة وبترجع لما تفعّلها.
               </p>
               <fieldset data-testid="enabled-modules">

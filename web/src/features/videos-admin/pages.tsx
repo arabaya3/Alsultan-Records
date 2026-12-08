@@ -1,3 +1,4 @@
+import { fmtDayLong } from "@/features/admin/format";
 import { LONG_TEXT, LONG_TEXT_HINT } from "@/lib/text-limits";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,38 +7,21 @@ import { youTubeThumbUrl, youTubeWatchUrl } from "@/lib/youtube";
 import { ADMIN_ROLES, Forbidden, guard } from "@/features/admin/guard";
 import { ActionForm } from "@/features/admin/ActionForm";
 import { PageTabs, VIDEOS_TABS } from "@/features/cms-admin/pages/shared";
-import { Badge, btn, Card, DL, EmptyState, Field, FilterChips, inputCls, LoadError, Notice, PageHeader, SearchBox } from "@/features/admin/ui";
+import { Badge, btn, Card, DL, EmptyState, Field, inputCls, LoadError, Notice, PageHeader, SearchBox } from "@/features/admin/ui";
 import { Modal } from "@/features/admin/Modal";
-import { MenuLink, MenuSeparator, RowMenu } from "@/features/admin/RowMenu";
-import { StatusPill } from "@/features/admin/StatusPill";
-import { CopyButton, SelectNav } from "@/features/admin/ClientBits";
-import { IconCheck, IconClock, IconCopy, IconEdit, IconEye, IconEyeOff, IconImage, IconLayers, IconPin, IconPlus, IconStar, IconTrash, IconVideo } from "@/features/admin/icons";
 import { isUuid } from "@/features/admin/result";
 import { ReelFileUploader } from "./ReelFileUploader";
+import { YouTubeFields } from "./YouTubeFields";
+import { SwitchField } from "@/features/admin/SwitchField";
 import { PhotoPicker, type PickPhoto } from "@/features/cms-admin/fields";
 import { pickPhotos } from "@/features/cms-admin/data";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { one, type IdParams, type SP } from "@/features/admin/query";
-import {
-  createCategory,
-  createVideo,
-  deleteCategory,
-  deleteVideo,
-  makePromo,
-  markReviewed,
-  moveCategory,
-  restoreYouTubeTitle,
-  setVideoPinned,
-  setVideoRole,
-  setCategoryPublished,
-  setVideoPublished,
-  updateCategory,
-  updateVideo,
-} from "./actions";
+import { createCategory, createVideo, deleteCategory, deleteVideo, markReviewed, moveCategory, restoreYouTubeTitle, setCategoryPublished, setVideoPublished, updateCategory, updateVideo } from "./actions";
 
 // title_source / needs_review are admin-only: column grants exclude them for the shared `authenticated`
 // role, so they are read from the admin-only view showcase_video_admin_details and merged by id.
-const COLS = "id, youtube_id, title, description, duration_seconds, published_at, is_promo, sort_order, is_published, role, pinned, custom_cover_photo_id";
+const COLS = "id, youtube_id, title, description, duration_seconds, published_at, is_promo, sort_order, status, role, pinned, custom_cover_photo_id";
 const ADMIN_COLS = "video_id, title_source, needs_review";
 type AdminFlags = { video_id: string; title_source: string; needs_review: boolean };
 
@@ -49,13 +33,12 @@ type VideoRow = {
   needs_review: boolean;
   description: string | null;
   sort_order: number;
-  is_published: boolean;
+  status: "published" | "draft" | "hidden";
   is_promo: boolean;
   role: string;
   pinned: boolean;
   custom_cover_photo_id: string | null;
 };
-const ROLE_LABEL: Record<string, string> = { work: "أعمال", promo: "برومو", both: "أعمال وبرومو" };
 type Category = { id: string; slug: string; title: string; sort_order: number; is_published: boolean };
 type Link_ = { video_id: string; category_id: string; is_primary: boolean };
 type Details = {
@@ -68,114 +51,97 @@ type Details = {
   reviewed_at: string | null;
 };
 
-/** One collapsible block of the video form (open by default): an icon, a title, and its fields. */
-function Section({ title, icon, children, open = true, testId }: { title: string; icon: React.ReactNode; children: React.ReactNode; open?: boolean; testId?: string }) {
+/** Visible choice buttons (≤6 options, design handoff): a radio group drawn as pills. */
+function Choices({ name, legend, options, value, hint, testId }: { name: string; legend: string; options: { value: string; label: string }[]; value: string; hint?: string; testId?: string }) {
   return (
-    <details open={open} className="group rounded-2xl border border-cream-line bg-[#fffdf8]" data-testid={testId}>
-      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl bg-cream-2/60 px-4 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden="true" className="inline-flex size-9 items-center justify-center rounded-lg border border-gold/50 text-gold-press">
-          {icon}
-        </span>
-        <span className="flex-1 font-display text-lg font-bold">{title}</span>
-        <span aria-hidden="true" className="text-on-cream-muted transition-transform group-open:rotate-180">⌃</span>
-      </summary>
-      <div className="grid gap-4 p-4 sm:grid-cols-2">{children}</div>
-    </details>
+    <fieldset className="flex flex-col gap-[5px]" data-testid={testId}>
+      <legend className="mb-[5px] font-medium">{legend}</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-adm border border-adm-ink/20 px-3.5 py-1.5 has-[:checked]:border-adm-ink has-[:checked]:bg-adm-ink has-[:checked]:text-adm-ground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-adm-gold"
+          >
+            <input type="radio" name={name} value={o.value} defaultChecked={value === o.value} className="sr-only" />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {hint ? <span className="text-[13px] text-adm-muted">{hint}</span> : null}
+    </fieldset>
   );
 }
 
-function VideoFields({ v, cats, links, details, photos }: { v?: VideoRow; cats: Category[]; links: Link_[]; details?: Details | null; photos: PickPhoto[] }) {
-  const selected = new Set(links.map((l) => l.category_id));
-  const primary = links.find((l) => l.is_primary)?.category_id ?? "";
+/**
+ * Video form (design handoff): link, title (filled from YouTube), one category; the rest behind «+ خيارات إضافية».
+ * Settings the drawer does not show keep their stored values (hidden inputs): the display order, and categories the
+ * video already had besides the chosen one. On the edit page the cover photo and the review flag stay editable.
+ */
+function VideoFields({ v, cats, links, details, photos }: { v?: VideoRow; cats: Category[]; links: Link_[]; details?: Details | null; photos?: PickPhoto[] }) {
+  const primary = links.find((l) => l.is_primary)?.category_id ?? (v ? "" : (cats[0]?.id ?? ""));
+  const others = links.filter((l) => !l.is_primary).map((l) => l.category_id);
   return (
-    <div className="space-y-4">
-      <Section title="بيانات الفيديو" icon={<IconVideo />} testId="video-section-data">
-        <Field label="رابط الفيديو على يوتيوب أو معرّفه" hint="مثال: https://www.youtube.com/watch?v=… أو youtu.be/… — لا تلصق كود تضمين.">
-          <input name="youtube" required maxLength={500} dir="ltr" defaultValue={v ? youTubeWatchUrl(v.youtube_id) : ""} className={inputCls} />
-        </Field>
-        <Field
-          label="العنوان المعروض"
-          hint={
-            v?.title_source === "youtube"
-              ? "مطابق لعنوان YouTube ويُحدَّث مع الاستيراد. تعديله يجعله يدوياً."
-              : "عنوان يدوي: لن يغيّره الاستيراد. حتى 200 حرف."
-          }
-        >
-          <input name="title" required minLength={2} maxLength={200} defaultValue={v?.title ?? ""} className={inputCls} />
-        </Field>
-        <Field label="الوصف المعروض (اختياري)" hint={`${LONG_TEXT_HINT} وصف YouTube الأصلي يظهر في سجل المصدر للقراءة فقط.`} className="sm:col-span-2">
-          <textarea name="description" rows={3} maxLength={LONG_TEXT} defaultValue={v?.description ?? ""} className={inputCls} />
-        </Field>
-      </Section>
-      <Section title="مكان ظهوره" icon={<IconLayers />} testId="video-section-place">
-        <fieldset className="text-sm sm:col-span-2" data-testid="video-role">
-          <legend className="mb-2 font-medium">دور الفيديو (منفصل عن التصنيف)</legend>
-          <div className="flex flex-wrap gap-2">
-            {(["work", "promo", "both"] as const).map((r) => (
-              <label key={r} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-cream-line bg-[#fffdf8] px-4 has-[:checked]:border-navy has-[:checked]:bg-navy/5">
-                <input type="radio" name="role" value={r} defaultChecked={(v?.role ?? "work") === r} /> {ROLE_LABEL[r]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset className="text-sm sm:col-span-2" data-testid="video-categories">
-          <legend className="mb-2 font-medium">التصنيفات (اختر واحداً أو أكثر، وحدّد الرئيسي)</legend>
-          {cats.length ? (
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {cats.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-cream-line px-3 py-1.5">
-                  <label className="flex min-h-9 items-center gap-2">
-                    <input type="checkbox" name="category_ids" value={c.id} defaultChecked={selected.has(c.id)} />
-                    {c.title}
-                    {!c.is_published ? <span className="text-xs text-on-cream-muted">(مخفي)</span> : null}
-                  </label>
-                  <label className="ms-auto flex items-center gap-1 text-xs">
-                    <input type="radio" name="primary_category" value={c.id} defaultChecked={primary === c.id} aria-label={`${c.title} تصنيف رئيسي`} />
-                    رئيسي
-                  </label>
-                </li>
-              ))}
-              <li className="flex items-center gap-2 px-2 py-1 text-xs">
-                <label className="flex items-center gap-1">
-                  <input type="radio" name="primary_category" value="" defaultChecked={!primary} /> بلا تصنيف رئيسي
-                </label>
-              </li>
-            </ul>
+    <div className="flex flex-col gap-4">
+      <YouTubeFields
+        defaultLink={v ? youTubeWatchUrl(v.youtube_id) : ""}
+        defaultTitle={v?.title ?? ""}
+        titleHint={v ? (v.title_source === "youtube" ? "مطابق لعنوان يوتيوب. إن غيّرته يبقى كما كتبته." : "عنوان كتبته أنت: لا يغيّره يوتيوب.") : undefined}
+      />
+      {cats.length ? (
+        <Choices
+          name="primary_category"
+          legend="التصنيف"
+          options={cats.map((c) => ({ value: c.id, label: c.is_published ? c.title : `${c.title} (مخفي)` }))}
+          value={primary}
+          hint="يحدد أين يجده الزائر عند التصفية في «أعمالنا»."
+          testId="video-categories"
+        />
+      ) : (
+        <p className="text-adm-muted">
+          لا توجد تصنيفات بعد. <Link href="/admin/videos/categories">أضف تصنيفاً</Link>.
+        </p>
+      )}
+      {others.map((id) => (
+        <input key={id} type="hidden" name="category_ids" value={id} />
+      ))}
+      <input type="hidden" name="sort_order" value={v?.sort_order ?? 100} />
+      <details className="group flex flex-col gap-4" data-testid="video-more-options">
+        <summary className="flex min-h-[46px] cursor-pointer list-none items-center rounded-adm border border-dashed border-adm-ink/30 px-3.5 font-medium [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">+ خيارات إضافية (اختيارية)</span>
+          <span className="hidden group-open:inline">− أخفِ الخيارات الإضافية</span>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+          <Choices
+            name="role"
+            legend="أين يظهر؟"
+            options={[
+              { value: "work", label: "أعمالنا" },
+              { value: "promo", label: "برومو" },
+              { value: "both", label: "أعمالنا وبرومو" },
+            ]}
+            value={v?.role ?? "work"}
+            testId="video-role"
+          />
+          <SwitchField name="pinned" label="ثبّته أول القائمة" defaultChecked={v?.pinned ?? false} onText="مثبّت في أول القائمة" offText="يُرتَّب حسب الأحدث" />
+          <SwitchField name="is_promo" label="الفيديو التعريفي في الرئيسية" defaultChecked={v?.is_promo ?? false} onText="يحل محل الفيديو التعريفي الحالي" offText="لا" />
+          <Field label="وصف (اختياري)" hint={LONG_TEXT_HINT}>
+            <textarea name="description" rows={3} maxLength={LONG_TEXT} defaultValue={v?.description ?? ""} className="rounded-adm border border-adm-ink/22 bg-white px-3 py-2.5 leading-[1.7]" />
+          </Field>
+          {v && photos ? (
+            <>
+              <PhotoPicker name="custom_cover_photo_id" label="صورة بدل صورة يوتيوب (اختياري)" photos={photos} defaultValue={v.custom_cover_photo_id} />
+              <SwitchField name="needs_review" label="يحتاج مراجعة" defaultChecked={v.needs_review} onText="يظهر في «يحتاج مراجعة»" offText="لا" />
+              <Field label="ملاحظة المراجعة (للإدارة فقط)" hint="إطفاء «يحتاج مراجعة» يسجّل وقت المراجعة.">
+                <textarea name="review_note" rows={2} maxLength={2000} defaultValue={details?.review_note ?? ""} className="rounded-adm border border-adm-ink/22 bg-white px-3 py-2.5" />
+              </Field>
+            </>
           ) : (
-            <p className="text-on-cream-muted">
-              لا توجد تصنيفات بعد. <Link href="/admin/videos/categories" className="underline">أضف تصنيفاً</Link>.
-            </p>
+            <>
+              <input type="hidden" name="custom_cover_photo_id" value="" />
+            </>
           )}
-        </fieldset>
-      </Section>
-      <Section title="العرض" icon={<IconImage />} testId="video-section-display">
-        <div className="sm:col-span-2">
-          <PhotoPicker name="custom_cover_photo_id" label="غلاف مخصص (اختياري، بدل صورة يوتيوب)" photos={photos} defaultValue={v?.custom_cover_photo_id} />
         </div>
-        <Field label="الترتيب" hint="الأصغر يظهر أولاً.">
-          <input name="sort_order" type="number" inputMode="numeric" min={-1000} max={100000} step={1} defaultValue={v?.sort_order ?? 100} className={inputCls} />
-        </Field>
-        <fieldset className="space-y-2 text-sm">
-          <legend className="mb-1 font-medium">الظهور</legend>
-          <label className="flex min-h-9 items-center gap-2">
-            <input type="checkbox" name="is_published" defaultChecked={v ? v.is_published : true} /> منشور في الموقع
-          </label>
-          <label className="flex min-h-9 items-center gap-2">
-            <input type="checkbox" name="is_promo" defaultChecked={v?.is_promo ?? false} /> الفيديو التعريفي الرئيسي (يحل محل الحالي)
-          </label>
-          <label className="flex min-h-9 items-center gap-2">
-            <input type="checkbox" name="pinned" defaultChecked={v?.pinned ?? false} /> مثبّت في المقدمة
-          </label>
-        </fieldset>
-      </Section>
-      <Section title="المراجعة" icon={<IconCheck />} open={Boolean(v)} testId="video-section-review">
-        <label className="flex items-center gap-2 text-sm sm:col-span-2">
-          <input type="checkbox" name="needs_review" defaultChecked={v?.needs_review ?? false} /> يحتاج مراجعة
-        </label>
-        <Field label="ملاحظة المراجعة (للإدارة فقط)" hint="إلغاء «يحتاج مراجعة» يسجّل وقت المراجعة، ولن يعيده الاستيراد." className="sm:col-span-2">
-          <textarea name="review_note" rows={2} maxLength={2000} defaultValue={details?.review_note ?? ""} className={inputCls} />
-        </Field>
-      </Section>
+      </details>
     </div>
   );
 }
@@ -185,14 +151,19 @@ async function loadCategories(sb: Awaited<ReturnType<typeof createClient>>) {
   return { cats: (data ?? []) as Category[], error };
 }
 
-const mmss = (sec: number | null | undefined) => (sec ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}` : null);
+type Status = "published" | "draft" | "hidden";
+const STATUS: Record<Status, { label: string; tone: "success" | "gold" | "neutral" }> = {
+  published: { label: "منشور", tone: "success" },
+  draft: { label: "مسودة · لا يراها الزوار", tone: "gold" },
+  hidden: { label: "مخفي", tone: "neutral" },
+};
 
 export async function VideosPage({ searchParams }: { searchParams: SP }) {
   if (!(await guard(ADMIN_ROLES))) return <Forbidden />;
   const sp = await searchParams;
-  const filterRaw = one(sp.filter);
-  const filter = filterRaw === "review" || filterRaw === "published" ? filterRaw : "";
-  const cat = one(sp.cat);
+  const statusRaw = one(sp.status);
+  const status = statusRaw === "published" || statusRaw === "draft" || statusRaw === "hidden" ? statusRaw : "";
+  const review = one(sp.filter) === "review";
   const q = one(sp.q).trim();
   const sb = await createClient();
   const [{ data, error }, flagsRes, { cats, error: ce }, linksRes] = await Promise.all([
@@ -201,192 +172,139 @@ export async function VideosPage({ searchParams }: { searchParams: SP }) {
     loadCategories(sb),
     sb.from("showcase_video_categories").select("video_id, category_id, is_primary"),
   ]);
-  const photos = await pickPhotos(sb as unknown as SupabaseClient);
   if (error || flagsRes.error || ce || linksRes.error) return <LoadError what="الفيديوهات" />;
   const flags = new Map(((flagsRes.data ?? []) as AdminFlags[]).map((f) => [f.video_id, f]));
   const links = (linksRes.data ?? []) as Link_[];
-  const needle = q.toLocaleLowerCase("ar");
-  const rows = ((data ?? []) as (Omit<VideoRow, "title_source" | "needs_review"> & { duration_seconds?: number | null })[])
-    .map((r) => ({ ...r, title_source: flags.get(r.id)?.title_source ?? "youtube", needs_review: flags.get(r.id)?.needs_review ?? false }))
-    .filter((r) => filter !== "review" || r.needs_review)
-    .filter((r) => filter !== "published" || r.is_published)
-    .filter((r) => !cat || links.some((l) => l.video_id === r.id && l.category_id === cat))
-    .filter((r) => !needle || `${r.title} ${r.youtube_id}`.toLocaleLowerCase("ar").includes(needle)) as (VideoRow & { duration_seconds?: number | null })[];
   const catById = new Map(cats.map((c) => [c.id, c]));
-  const params = { ...(filter ? { filter } : {}), ...(cat ? { cat } : {}), ...(q ? { q } : {}) };
-  const href = (patch: Record<string, string>) => {
-    const u = new URLSearchParams({ ...params, ...patch });
-    for (const [k, v] of [...u.entries()]) if (!v) u.delete(k);
-    const str = u.toString();
-    return str ? `/admin/videos?${str}` : "/admin/videos";
+  const all = ((data ?? []) as Omit<VideoRow, "title_source" | "needs_review">[]).map(
+    (r) => ({ ...r, title_source: flags.get(r.id)?.title_source ?? "youtube", needs_review: flags.get(r.id)?.needs_review ?? false }) as VideoRow,
+  );
+  const needle = q.toLocaleLowerCase("ar");
+  const rows = all
+    .filter((r) => !status || r.status === status)
+    .filter((r) => !review || r.needs_review)
+    .filter((r) => !needle || `${r.title} ${r.youtube_id}`.toLocaleLowerCase("ar").includes(needle));
+  const params = { ...(status ? { status } : {}), ...(review ? { filter: "review" } : {}), ...(q ? { q } : {}) };
+  const count = (s: Status) => all.filter((r) => r.status === s).length;
+  const chip = (value: string, label: string, n: number) => {
+    const p = new URLSearchParams({ ...(value ? { status: value } : {}), ...(q ? { q } : {}) });
+    const on = !review && status === value;
+    return (
+      <Link
+        key={value || "all"}
+        href={p.toString() ? `/admin/videos?${p}` : "/admin/videos"}
+        aria-current={on ? "true" : undefined}
+        className={`inline-flex h-11 items-center gap-1 rounded-full border px-4 no-underline ${on ? "border-adm-ink bg-adm-ink text-adm-ground" : "border-adm-ink/20 text-adm-ink hover:border-adm-ink/40"}`}
+      >
+        {label} <span className="text-[13px] opacity-70">{n}</span>
+      </Link>
+    );
   };
-  const cols = "md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.3fr)_7.5rem_7rem_4rem_2.75rem]";
+  const reviewN = all.filter((r) => r.needs_review).length;
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="الفيديوهات"
-        lead="إدارة المقاطع المعروضة في الموقع"
+        lead="فيديوهات يوتيوب التي تظهر في صفحة «أعمالنا»."
         actions={
-          <Modal
-            title="إضافة فيديو"
-            size="lg"
-            testId="video-create-modal"
-            trigger={
-              <>
-                <IconPlus /> إضافة فيديو
-              </>
-            }
-            triggerClassName={btn("primary", "px-6 text-base")}
-          >
-            <ActionForm action={createVideo} submitLabel="إضافة الفيديو" kind="primary" resetOnSuccess testId="video-create">
-              <VideoFields cats={cats} links={[]} photos={photos} />
+          <Modal title="أضف فيديو" testId="video-create-modal" trigger={<>+ أضف فيديو</>} triggerClassName={btn("primary")}>
+            <p className="mb-4 text-sm text-adm-muted">الحقول الأساسية فقط. الباقي اختياري.</p>
+            <ActionForm
+              action={createVideo}
+              submitLabel="نشر"
+              kind="primary"
+              submitName="intent"
+              submitValue="publish"
+              secondary={{ label: "حفظ كمسودة", value: "draft" }}
+              foot="«نشر» يظهره للزوار فوراً. «حفظ كمسودة» يحفظه هنا فقط."
+              resetOnSuccess
+              testId="video-create"
+            >
+              <VideoFields cats={cats} links={[]} />
             </ActionForm>
           </Modal>
         }
       />
       <PageTabs label="أقسام الفيديوهات" tabs={VIDEOS_TABS} current="/admin/videos" />
-      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-cream-line bg-[#fffdf8] p-3">
-        <div className="w-full max-w-md">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-[220px] flex-[1_1_220px]">
           <SearchBox base="/admin/videos" q={q} params={params} placeholder="ابحث بعنوان الفيديو" />
         </div>
-        <FilterChips
-          base="/admin/videos"
-          param="filter"
-          current={filter}
-          options={[
-            { value: "published", label: "منشور" },
-            { value: "review", label: "يحتاج مراجعة" },
-          ]}
-          params={params}
-        />
-        <SelectNav
-          label="تصفية حسب التصنيف"
-          value={href({ cat })}
-          options={[{ value: href({ cat: "" }), label: "جميع التصنيفات" }, ...cats.map((c) => ({ value: href({ cat: c.id }), label: c.title }))]}
-          className="min-w-44"
-        />
-        <p className="ms-auto font-display text-base font-bold" data-testid="videos-count">
-          {rows.length.toLocaleString("en-US")} {rows.length === 1 ? "فيديو" : "فيديوهات"}
-        </p>
+        <nav aria-label="تصفية حسب الحالة" className="flex flex-wrap gap-2" data-testid="status-filters">
+          {chip("", "الكل", all.length)}
+          {chip("published", "منشور", count("published"))}
+          {chip("draft", "مسودة", count("draft"))}
+          {chip("hidden", "مخفي", count("hidden"))}
+          {reviewN ? (
+            <Link
+              href={`/admin/videos?filter=review${q ? `&q=${encodeURIComponent(q)}` : ""}`}
+              aria-current={review ? "true" : undefined}
+              className={`inline-flex h-11 items-center gap-1 rounded-full border px-4 no-underline ${review ? "border-adm-ink bg-adm-ink text-adm-ground" : "border-adm-ink/20 text-adm-ink hover:border-adm-ink/40"}`}
+            >
+              يحتاج مراجعة <span className="text-[13px] opacity-70">{reviewN}</span>
+            </Link>
+          ) : null}
+        </nav>
       </div>
-      {rows.length ? (
-        <div className="overflow-visible rounded-2xl border border-cream-line bg-[#fffdf8] shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]">
-          <div aria-hidden="true" className={`hidden gap-3 rounded-t-2xl bg-cream-2 px-4 py-3 text-sm font-semibold text-on-cream-muted md:grid ${cols}`}>
-            <span>الفيديو</span>
-            <span>التصنيفات</span>
-            <span>الحالة</span>
-            <span>الدور</span>
-            <span>الترتيب</span>
-            <span />
-          </div>
-          <ul aria-label="قائمة الفيديوهات" className="divide-y divide-cream-line">
-            {rows.map((v) => {
-              const mine = links.filter((l) => l.video_id === v.id).sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
-              const dur = mmss(v.duration_seconds);
+      <div className="overflow-hidden rounded-adm-card border border-adm-ink/6 bg-adm-card shadow-adm-card">
+        {rows.length ? (
+          <ul aria-label="قائمة الفيديوهات">
+            {rows.map((v, i) => {
+              const primary = links.find((l) => l.video_id === v.id && l.is_primary) ?? links.find((l) => l.video_id === v.id);
+              const st = STATUS[v.status];
+              const tags = [catById.get(primary?.category_id ?? "")?.title, v.is_promo ? "الفيديو التعريفي" : null, v.pinned ? "مثبّت" : null, v.needs_review ? "يحتاج مراجعة" : null].filter(Boolean);
               return (
-                <li key={v.id} data-testid="video-row" data-youtube-id={v.youtube_id} className={`grid items-center gap-x-3 gap-y-2 px-4 py-3 ${cols}`}>
-                  <span className="flex min-w-0 items-center gap-3">
-                    <span className="relative shrink-0">
-                      <Image src={youTubeThumbUrl(v.youtube_id)} alt="" width={112} height={63} className="h-[63px] w-28 rounded-lg object-cover" />
-                      {dur ? <span className="absolute end-1 bottom-1 rounded bg-black/75 px-1 text-[0.7rem] font-semibold text-white" dir="ltr">{dur}</span> : null}
-                    </span>
-                    <span className="min-w-0">
-                      <Link href={`/admin/videos/${v.id}`} className="line-clamp-2 font-display font-bold break-words underline-offset-2 hover:underline" data-testid="video-title">
-                        {v.title}
-                      </Link>
-                      <span className="block text-xs text-on-cream-muted">
-                        YouTube · <span dir="ltr">{v.youtube_id}</span> · {v.title_source === "manual" ? "عنوان يدوي" : "عنوان YouTube"}
-                      </span>
-                    </span>
+                <li
+                  key={v.id}
+                  data-testid="video-row"
+                  data-youtube-id={v.youtube_id}
+                  className={`flex flex-wrap items-center gap-3.5 px-5 py-3.5 transition-colors hover:bg-[#fbf7ee] ${i ? "border-t border-adm-ink/6" : ""}`}
+                >
+                  <Image src={youTubeThumbUrl(v.youtube_id)} alt="" width={96} height={54} className="h-[54px] w-24 shrink-0 rounded-md bg-[#111727] object-cover" />
+                  <Link href={`/admin/videos/${v.id}`} className="min-w-0 flex-[1_1_220px] text-adm-ink no-underline" data-testid="video-title">
+                    <span className="block font-medium">{v.title}</span>
+                    <span className="block text-sm text-adm-muted">{tags.length ? tags.join(" · ") : "بلا تصنيف"}</span>
+                  </Link>
+                  <span className="shrink-0">
+                    <Badge tone={st.tone}>{st.label}</Badge>
                   </span>
-                  <span className="flex flex-wrap items-center gap-1.5 text-sm" aria-label="التصنيفات">
-                    {mine.length ? (
-                      <>
-                        <span className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${mine[0].is_primary ? "border-gold/60 bg-gold/15" : "border-cream-line bg-cream-2"}`}>
-                          {catById.get(mine[0].category_id)?.title ?? "—"}
-                          {mine[0].is_primary ? <span className="sr-only"> (رئيسي)</span> : null}
-                        </span>
-                        {mine.length > 1 ? (
-                          <span className="rounded-lg border border-cream-line px-2 py-1 text-xs" title={mine.slice(1).map((l) => catById.get(l.category_id)?.title ?? "").join("، ")}>
-                            +{mine.length - 1}
-                            <span className="sr-only">: {mine.slice(1).map((l) => catById.get(l.category_id)?.title ?? "").join("، ")}</span>
-                          </span>
-                        ) : null}
-                      </>
-                    ) : (
-                      <span className="text-on-cream-muted">بلا تصنيف</span>
-                    )}
-                  </span>
-                  <span className="flex flex-wrap gap-1">
+                  <span className="flex shrink-0 flex-wrap gap-1.5" data-testid="video-actions">
+                    <ActionForm action={setVideoPublished} submitLabel={v.status === "published" ? "إخفاء" : "نشر"} kind="secondary" inline className="[&_button]:!min-h-10">
+                      <input type="hidden" name="id" value={v.id} />
+                      <input type="hidden" name="publish" value={v.status === "published" ? "0" : "1"} />
+                    </ActionForm>
                     {v.needs_review ? (
-                      <StatusPill tone="gold" label="يحتاج مراجعة" icon={<IconClock size={14} />} />
-                    ) : v.is_published ? (
-                      <StatusPill tone="success" label="منشور" icon={<IconCheck size={14} />} />
-                    ) : (
-                      <StatusPill label="مخفي" icon={<IconEyeOff size={14} />} />
-                    )}
-                    {v.is_promo ? <Badge tone="gold">تعريفي</Badge> : null}
-                    {v.pinned ? <Badge tone="gold">مثبّت</Badge> : null}
-                  </span>
-                  <span>
-                    <span className="inline-flex rounded-lg bg-cream-2 px-2.5 py-1 text-xs font-semibold">{ROLE_LABEL[v.role] ?? v.role}</span>
-                  </span>
-                  <span className="text-sm tabular-nums" dir="ltr" style={{ textAlign: "end" }}>{v.sort_order}</span>
-                  <span className="md:justify-self-end" data-testid="video-actions">
-                    <RowMenu label={`إجراءات: ${v.title}`} testId="video-more">
-                      <MenuLink href={`/admin/videos/${v.id}`} icon={<IconEdit />}>تعديل</MenuLink>
-                      {v.needs_review ? (
-                        <ActionForm action={markReviewed} submitLabel="تمت المراجعة" variant="menu" icon={<IconCheck />}>
-                          <input type="hidden" name="id" value={v.id} />
-                        </ActionForm>
-                      ) : null}
-                      <ActionForm action={setVideoPublished} submitLabel={v.is_published ? "إخفاء" : "إظهار"} variant="menu" icon={v.is_published ? <IconEyeOff /> : <IconEye />}>
-                        <input type="hidden" name="id" value={v.id} />
-                        <input type="hidden" name="publish" value={v.is_published ? "0" : "1"} />
-                      </ActionForm>
-                      <ActionForm action={setVideoPinned} submitLabel={v.pinned ? "إلغاء التثبيت" : "تثبيت"} variant="menu" icon={<IconPin />}>
-                        <input type="hidden" name="id" value={v.id} />
-                        <input type="hidden" name="pinned" value={v.pinned ? "0" : "1"} />
-                      </ActionForm>
-                      {!v.is_promo ? (
-                        <ActionForm action={makePromo} submitLabel="اجعله تعريفياً" variant="menu" icon={<IconStar />}>
-                          <input type="hidden" name="id" value={v.id} />
-                        </ActionForm>
-                      ) : null}
-                      <ActionForm action={setVideoRole} submitLabel="تغيير الدور" variant="menu" icon={<IconLayers />}>
-                        <input type="hidden" name="id" value={v.id} />
-                        <label className="sr-only" htmlFor={`role-${v.id}`}>دور الفيديو</label>
-                        <select id={`role-${v.id}`} name="role" defaultValue={v.role} className="field mx-3 mb-1 !min-h-10 !w-[calc(100%-1.5rem)] !py-1 text-sm">
-                          <option value="work">أعمال</option>
-                          <option value="promo">برومو</option>
-                          <option value="both">كلاهما</option>
-                        </select>
-                      </ActionForm>
-                      <CopyButton text={youTubeWatchUrl(v.youtube_id)} label="نسخ رابط يوتيوب" icon={<IconCopy />} />
-                      <MenuSeparator />
-                      <ActionForm
-                        action={deleteVideo}
-                        submitLabel="حذف"
-                        kind="danger"
-                        variant="menu"
-                        icon={<IconTrash />}
-                        confirm={{ title: "حذف هذا الفيديو؟", body: "يُزال من الموقع ومن هذه القائمة. لا يتأثر الفيديو على يوتيوب.", confirmLabel: "حذف" }}
-                      >
+                      <ActionForm action={markReviewed} submitLabel="تمت المراجعة" kind="ghost" inline className="[&_button]:!min-h-10">
                         <input type="hidden" name="id" value={v.id} />
                       </ActionForm>
-                    </RowMenu>
+                    ) : null}
+                    <Link href={`/admin/videos/${v.id}`} className={btn("ghost", "!min-h-10")}>
+                      تعديل
+                    </Link>
+                    <ActionForm
+                      action={deleteVideo}
+                      submitLabel="حذف"
+                      kind="danger"
+                      inline
+                      className="[&_button]:!min-h-10"
+                      confirm={{ title: `حذف «${v.title}»؟`, body: "الحذف نهائي ولا يمكن التراجع عنه. إن أردت إخفاءه فقط عن الزوار استخدم «إخفاء». لا يتأثر الفيديو على يوتيوب.", confirmLabel: "نعم، احذف نهائياً" }}
+                    >
+                      <input type="hidden" name="id" value={v.id} />
+                    </ActionForm>
                   </span>
                 </li>
               );
             })}
           </ul>
-        </div>
-      ) : (
-        <div className="rounded-2xl border border-cream-line bg-[#fffdf8]">
-          <EmptyState icon={<IconVideo size={40} />} title={filter || cat || q ? "لا توجد فيديوهات مطابقة" : "لا توجد فيديوهات بعد"} body={filter || cat || q ? "جرّب حالة أو تصنيفاً آخر." : "أضف أول فيديو من «إضافة فيديو»."} />
-        </div>
-      )}
-    </>
+        ) : (
+          <EmptyState
+            title={all.length ? "لا توجد نتائج مطابقة" : "لا يوجد فيديو بعد"}
+            body={all.length ? "غيّر البحث أو التصفية." : "ابدأ بإضافة أول فيديو."}
+          />
+        )}
+      </div>
+      <p className="text-sm text-adm-muted">«نشر» يظهره للزوار. «إخفاء» يزيله عن الزوار ويبقيه هنا. «حذف» نهائي.</p>
+    </div>
   );
 }
 
@@ -425,8 +343,17 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
               <strong>تحتاج مراجعة.</strong> {d?.review_note ?? ""}
             </Notice>
           ) : null}
-          <Card title="تعديل الفيديو">
-            <ActionForm action={updateVideo} submitLabel="حفظ" kind="primary" testId="video-edit">
+          <Card title="تعديل فيديو">
+            <ActionForm
+              action={updateVideo}
+              submitLabel="نشر"
+              kind="primary"
+              submitName="intent"
+              submitValue="publish"
+              secondary={{ label: "حفظ كمسودة", value: "draft" }}
+              foot="«نشر» يظهره للزوار فوراً. «حفظ كمسودة» يحفظه هنا فقط."
+              testId="video-edit"
+            >
               <input type="hidden" name="id" value={v.id} />
               <VideoFields v={v} cats={cats} links={(linksRes.data ?? []) as Link_[]} details={d} photos={photos} />
             </ActionForm>
@@ -449,7 +376,7 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
             <p className="whitespace-normal break-words text-sm" data-testid="youtube-title">
               {d?.youtube_title ?? "—"}
             </p>
-            <p className="mt-1 text-xs text-on-cream-muted">
+            <p className="mt-1 text-xs text-adm-muted">
               {v.title_source === "manual" ? "العنوان المعروض يدوي حالياً." : "العنوان المعروض يتبع YouTube."}
             </p>
             {canRestore ? (
@@ -466,7 +393,7 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
                 ["العنوان الأصلي", d?.original_title ?? "—"],
                 ["وصف YouTube", d?.youtube_description ? <span className="whitespace-pre-line">{d.youtube_description}</span> : "—"],
                 ["المصدر", d?.source ?? "—"],
-                ["آخر مراجعة", d?.reviewed_at ? new Date(d.reviewed_at).toLocaleString("ar-PS-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }) : "—"],
+                ["آخر مراجعة", fmtDayLong(d?.reviewed_at)],
                 ["ملاحظات التحقق", d?.verification_notes ? <span className="whitespace-pre-line">{d.verification_notes}</span> : "—"],
               ]}
             />
@@ -528,7 +455,7 @@ export async function VideoCategoriesPage() {
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
                     {c.is_published ? <Badge tone="success">منشور</Badge> : <Badge>مخفي</Badge>}
-                    <span className="text-xs text-on-cream-muted">{count.get(c.id) ?? 0} فيديو</span>
+                    <span className="text-xs text-adm-muted">{count.get(c.id) ?? 0} فيديو</span>
                     <ActionForm action={moveCategory} submitLabel="↑ أعلى" kind="ghost" inline disabled={i === 0}>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="dir" value="up" />

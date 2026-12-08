@@ -1,13 +1,14 @@
 import { Suspense } from "react";
-import { Overview } from "@/features/admin/Overview";
+import { Today } from "@/features/admin/Today";
 import { PageSkeleton } from "@/features/admin/ui";
 
-export const metadata = { title: "نظرة عامة" };
+// Old address of the dashboard home: same «اليوم» page (links and bookmarks keep working).
+export const metadata = { title: "اليوم" };
 
 export default function OverviewPage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Overview />
+      <Today />
     </Suspense>
   );
 }

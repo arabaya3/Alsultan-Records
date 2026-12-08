@@ -29,18 +29,18 @@ async function Overview({ params }: { params: Promise<{ eventId: string }> }) {
           <ul className="grid gap-4 sm:grid-cols-2">
             {cards.map((c) => (
               <li key={c.href}>
-                <Link href={c.href} className="block h-full rounded-md border border-cream-line bg-[#fffdf8] p-5 transition-colors hover:border-gold">
+                <Link href={c.href} className="block h-full rounded-md border border-adm-ink/10 bg-adm-card p-5 transition-colors hover:border-adm-gold">
                   <span className="font-display text-lg font-semibold">{c.title}</span>
-                  <span className="mt-1 block text-sm text-on-cream-muted">{c.body}</span>
+                  <span className="mt-1 block text-sm text-adm-muted">{c.body}</span>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-on-cream-muted">نعمل على مناسبتك. ستظهر الصور والأفلام هنا فور تجهيزها.</p>
+          <p className="text-adm-muted">نعمل على مناسبتك. ستظهر الصور والأفلام هنا فور تجهيزها.</p>
         )}
       </section>
-      <aside className="rounded-md border border-cream-line bg-cream-2 p-5">
+      <aside className="rounded-md border border-adm-ink/10 bg-adm-ground p-5">
         <h2 className="mb-4 text-lg font-semibold">سير العمل</h2>
         <EventProgress status={overview.event.status} />
         <h3 className="mb-2 mt-6 text-base font-semibold">الأعمال المسلَّمة</h3>

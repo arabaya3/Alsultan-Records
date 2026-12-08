@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BASE, db, newLoggedIn, psql } from "./qa-helpers";
+import { BASE, db, newLoggedIn, psql, CONTRACT_A } from "./qa-helpers";
 
 /**
  * «المناسبات» list: actions column (edit / delete → recoverable trash / restore), price column (agreed price from
@@ -21,8 +21,15 @@ const counts = async (id: string) => {
 };
 const row = (page: Page, id: string) => page.locator(`[data-testid=event-row][data-event-id="${id}"]`);
 
+let contractA: { status: string; approved_version_id: string | null; approved_at: string | null; approved_by: string | null } | null = null;
 test.beforeAll(async () => {
   e4City = (await db.from("events").select("city").eq("id", E4).single()).data!.city ?? "";
+  // The seeded contract of E1 may already be approved by qa-portal in the same run (see qa-security C7): A1 needs the
+  // seed state (no agreed price). Put it back to «sent» here and restore whatever it was in afterAll.
+  contractA = (await db.from("contracts").select("status, approved_version_id, approved_at, approved_by").eq("id", CONTRACT_A).single()).data;
+  psql(`begin; set local session_replication_role = replica;
+    update public.contracts set status = 'sent', approved_version_id = null, approved_at = null, approved_by = null where id = '${CONTRACT_A}';
+    commit;`);
 });
 test.afterAll(async () => {
   // Restore seed state whatever happened (local superuser session; same effect as a db reset for these rows).
@@ -31,6 +38,13 @@ test.afterAll(async () => {
     update public.events set deleted_at = null, deleted_by = null where id in ('${E1}', '${E2}', '${E4}');
     commit;`);
   await db.from("events").update({ city: e4City }).eq("id", E4);
+  if (contractA) {
+    const c = contractA;
+    const v = (x: string | null) => (x === null ? "null" : `'${x}'`);
+    psql(`begin; set local session_replication_role = replica;
+      update public.contracts set status = '${c.status}', approved_version_id = ${v(c.approved_version_id)}, approved_at = ${v(c.approved_at)}, approved_by = ${v(c.approved_by)} where id = '${CONTRACT_A}';
+      commit;`);
+  }
 });
 
 test("A1: price column — «غير محدد» without an agreed price, the accepted quote total in shekels otherwise", async ({ browser }) => {
@@ -71,7 +85,7 @@ test("A3: «حذف» asks for confirmation naming the event; «تراجع» chan
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText(`حذف المناسبة «${title}»؟`);
   await expect(dialog).toContainText("يمكن استرجاعها");
-  await dialog.getByRole("button", { name: "تراجع" }).click();
+  await dialog.getByRole("button", { name: "لا، ارجع" }).click();
   await expect(dialog).toBeHidden();
   expect((await db.from("events").select("deleted_at").eq("id", E4).single()).data!.deleted_at).toBeNull();
   await expect(row(page, E4)).toBeVisible();

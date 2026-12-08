@@ -96,17 +96,17 @@ export async function FinancePage({ searchParams }: { searchParams: SP }) {
                 {payments.data?.map((p) => (
                   <tr key={p.id} data-testid="payment-row">
                     <td>{fmtDate(p.received_at)}</td>
-                    <td>{p.customers?.full_name ?? "—"}{p.events ? <span className="block text-xs text-on-cream-muted">{p.events.title}</span> : null}</td>
+                    <td>{p.customers?.full_name ?? "—"}{p.events ? <span className="block text-xs text-adm-muted">{p.events.title}</span> : null}</td>
                     <td>{p.kind === "refund" ? <Badge tone="danger">استرداد</Badge> : <Badge tone="success">دفعة</Badge>}</td>
                     <td dir="ltr" className="text-end">{formatMinor(p.amount, p.currency)}</td>
-                    <td>{paymentMethodLabel(p.method)}{p.reference ? <span className="block text-xs text-on-cream-muted">{p.reference}</span> : null}</td>
+                    <td>{paymentMethodLabel(p.method)}{p.reference ? <span className="block text-xs text-adm-muted">{p.reference}</span> : null}</td>
                   </tr>
                 ))}
               </Table>
               <Pagination base="/admin/finance" page={ppage} total={payments.count ?? 0} size={SIZE} param="ppage" params={params} />
             </>
           )}
-          <p className="mt-2 text-xs text-on-cream-muted">الدفعات لا تُعدّل ولا تُحذف؛ لتصحيح خطأ سجّل استرداداً.</p>
+          <p className="mt-2 text-xs text-adm-muted">الدفعات لا تُعدّل ولا تُحذف؛ لتصحيح خطأ سجّل استرداداً.</p>
         </Card>
         <Card title="المصاريف في الفترة">
           {expenses.error ? <LoadError /> : (
@@ -115,7 +115,7 @@ export async function FinancePage({ searchParams }: { searchParams: SP }) {
                 {expenses.data?.map((e) => (
                   <tr key={e.id}>
                     <td>{fmtDate(e.spent_at)}</td>
-                    <td>{e.category}{e.events ? <span className="block text-xs text-on-cream-muted">{e.events.title}</span> : null}{e.note ? <span className="block text-xs text-on-cream-muted">{e.note}</span> : null}</td>
+                    <td>{e.category}{e.events ? <span className="block text-xs text-adm-muted">{e.events.title}</span> : null}{e.note ? <span className="block text-xs text-adm-muted">{e.note}</span> : null}</td>
                     <td dir="ltr" className="text-end">{formatMinor(e.amount, e.currency)}</td>
                     <td>
                       {isOwner ? (

@@ -20,13 +20,13 @@ async function Selection({ params }: { params: Promise<{ eventId: string }> }) {
       <div className="mb-6">
         <h2 className="text-2xl font-bold">اختيار صور الألبوم</h2>
         {submitted ? (
-          <p role="status" className="mt-3 rounded-sm border border-success/40 bg-success/5 px-4 py-3" data-testid="snapshot-status">
+          <p role="status" className="mt-3 rounded-sm border border-adm-pub/40 bg-adm-pub/5 px-4 py-3" data-testid="snapshot-status">
             {sel.status === "locked" ? "اعتمد الاستوديو اختيارك وبدأ العمل على الألبوم." : "تم إرسال اختيارك إلى الاستوديو"}
             {sel.snapshot ? ` — ${sel.snapshot.itemCount} صورة، بتاريخ ${dateAr(sel.snapshot.submittedAt)}.` : "."}{" "}
             لم يعد الاختيار قابلاً للتعديل.
           </p>
         ) : (
-          <p className="mt-2 text-on-cream-muted">
+          <p className="mt-2 text-adm-muted">
             اضغط «اختيار» على الصور التي تريدها في الألبوم. يُحفظ اختيارك تلقائياً، وعندما تنتهي راجعه وأرسله.
           </p>
         )}

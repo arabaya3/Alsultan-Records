@@ -29,6 +29,19 @@ type SB = Awaited<ReturnType<typeof cms>>;
 const FEATURE_TABLE = { video: "showcase_videos", offer: "offers", album: "photo_albums" } as const;
 
 /**
+ * Home page draft (migration 0048): the home editor saves into home_drafts; visitors keep seeing the live rows until
+ * «انشر التعديلات» (publishHomeDraft). Each draft row is a patch: only the columns the admin changed.
+ */
+async function draftMerge(sb: SB, kind: "hero" | "section", key: string, patch: Record<string, unknown>) {
+  const cur = await sb.from("home_drafts").select("payload").eq("kind", kind).eq("key", key).maybeSingle();
+  if (cur.error) return cur.error;
+  const payload = { ...((cur.data?.payload as Record<string, unknown> | undefined) ?? {}), ...patch };
+  const { error } = await sb.from("home_drafts").upsert({ kind, key, payload: payload as never }, { onConflict: "kind,key" });
+  return error;
+}
+const DRAFT_SAVED = "حُفظ كمسودة. الزوار يرون الصفحة كما هي حتى تضغط «انشر التعديلات».";
+
+/**
  * Expire every affected public cache tag and refresh the admin view. Call it after the last successful write.
  * The tags are expired now and once more a few seconds later: /packages, /offers and the home page are
  * statically cached, and a rebuild that read the old rows before this save and finishes after it would otherwise be
@@ -158,24 +171,11 @@ export async function saveHome(_p: ActionResult, fd: FormData): Promise<ActionRe
   const parsed = homeSchema.safeParse(Object.fromEntries(keys.map((k) => [k, str(fd, k)])));
   if (!parsed.success) return fail(firstIssue(parsed.error));
   const sb = await cms();
-  // Hero counters (migration 0042): a changed starting number starts counting from what is public right now, so items
-  // already on the site are never added on top of it. An unchanged number keeps its baseline (the count keeps growing).
-  const patch: Record<string, unknown> = { ...parsed.data };
-  const prev = (await sb.from("business_settings").select("hero_stat_photos, hero_stat_videos").eq("id", 1).maybeSingle()).data;
-  const photosChanged = parsed.data.hero_stat_photos !== (prev?.hero_stat_photos ?? null);
-  const videosChanged = parsed.data.hero_stat_videos !== (prev?.hero_stat_videos ?? null);
-  if (photosChanged || videosChanged) {
-    const { data: counts, error: countErr } = await sb.rpc("hero_media_counts");
-    const now = Array.isArray(counts) ? counts[0] : null;
-    if (countErr || !now) return fail("تعذّر حساب أعداد الصور والفيديوهات الآن. حاول مرة أخرى.");
-    if (photosChanged) patch.hero_stat_photos_since = parsed.data.hero_stat_photos == null ? null : Number(now.photos);
-    if (videosChanged) patch.hero_stat_videos_since = parsed.data.hero_stat_videos == null ? null : Number(now.videos);
-  }
-  const { data, error } = await sb.from("business_settings").update(patch).eq("id", 1).select("id");
+  // Hero counters (migration 0042): the starting-number baseline is taken when the draft is published (publish_home_draft).
+  const error = await draftMerge(sb, "hero", "1", parsed.data);
   if (error) return fail(dbMessage(error));
-  if (!data?.length) return fail("تعذّر الحفظ.");
-  publish(...T.home, TAGS.videos);
-  return ok("حُفظت الصفحة الرئيسية.");
+  refresh();
+  return ok(DRAFT_SAVED);
 }
 
 /** Section title/intro only (process / offers pages). */
@@ -533,11 +533,10 @@ export async function saveSection(_p: ActionResult, fd: FormData): Promise<Actio
     const ok_ = new Set((found ?? []).map((r: { id: string }) => r.id));
     if (patch.featured_ids.some((i) => !ok_.has(i))) return fail("أحد العناصر المميزة غير موجود أو من نوع مختلف.");
   }
-  const { data, error } = await sb.from("site_sections").update(patch).eq("key", key).select("key");
+  const error = await draftMerge(sb, "section", key, patch);
   if (error) return fail(dbMessage(error));
-  if (!data?.length) return fail("القسم غير موجود.");
-  publish(...T.sections);
-  return ok("حُفظ القسم.");
+  refresh();
+  return ok(DRAFT_SAVED);
 }
 
 export async function saveSectionOrder(_p: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -546,11 +545,11 @@ export async function saveSectionOrder(_p: ActionResult, fd: FormData): Promise<
   if (!keys.success) return fail("ترتيب غير صالح.");
   const sb = await cms();
   for (let k = 0; k < keys.data.length; k++) {
-    const { error } = await sb.from("site_sections").update({ sort_order: (k + 1) * 10 }).eq("key", keys.data[k]);
+    const error = await draftMerge(sb, "section", keys.data[k], { sort_order: (k + 1) * 10 });
     if (error) return fail(dbMessage(error));
   }
-  publish(...T.sections);
-  return ok("حُفظ ترتيب الأقسام.");
+  refresh();
+  return ok("حُفظ ترتيب الأقسام كمسودة. اضغط «انشر التعديلات» ليراه الزوار.");
 }
 
 export async function setSectionVisible(_p: ActionResult, fd: FormData): Promise<ActionResult> {
@@ -559,9 +558,28 @@ export async function setSectionVisible(_p: ActionResult, fd: FormData): Promise
   if (!key.success) return fail("قسم غير صالح.");
   const on = fd.get("value") === "1";
   const sb = await cms();
-  const { data, error } = await sb.from("site_sections").update({ is_visible: on }).eq("key", key.data[0]).select("key");
+  const error = await draftMerge(sb, "section", key.data[0], { is_visible: on });
   if (error) return fail(dbMessage(error));
-  if (!data?.length) return fail("القسم غير موجود.");
-  publish(...T.sections);
-  return ok(on ? "القسم ظاهر في الرئيسية." : "أُخفي القسم من الرئيسية.");
+  refresh();
+  return ok(on ? "سيظهر القسم بعد «انشر التعديلات»." : "سيُخفى القسم بعد «انشر التعديلات».");
+}
+
+/** «انشر التعديلات»: every draft change of the home page goes live at once (one transaction), then the draft is empty. */
+export async function publishHomeDraft(): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const sb = await cms();
+  const { error } = await sb.rpc("publish_home_draft");
+  if (error) return fail(dbMessage(error));
+  publish(...T.home, ...T.sections, TAGS.videos);
+  return ok("نُشرت التعديلات. الزوار يرون الصفحة الجديدة الآن.");
+}
+
+/** «تراجع عن التعديلات»: drop the draft; the live page was never changed. */
+export async function discardHomeDraft(): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const sb = await cms();
+  const { error } = await sb.rpc("discard_home_draft");
+  if (error) return fail(dbMessage(error));
+  refresh();
+  return ok("أُلغيت التعديلات. بقيت الصفحة كما هي.");
 }

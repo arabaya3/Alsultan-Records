@@ -199,6 +199,7 @@ export async function refreshPublicCache(browser: Browser) {
       const form = await reveal(page, id);
       await form.getByRole("button", { name: "حفظ" }).click();
       await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+      if (id === "home-form") await publishHomeDraft(page); // the home editor saves a draft (0048)
     }
     await page.context().close();
   });
@@ -278,4 +279,26 @@ export async function openRowMenu(row: import("@playwright/test").Locator) {
     if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
     await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 2_000 });
   }).toPass({ timeout: 20_000 });
+}
+
+/** The page address (slug) is automatic and hidden in the redesigned forms; specs that look rows up by a known slug
+ *  set it on the hidden field before saving (the server still validates it like before). */
+export async function setHiddenSlug(page: Page, slug: string) {
+  await page.getByTestId("slug-auto").evaluate((el, v) => ((el as HTMLInputElement).value = v), slug);
+}
+
+/** The album upload panel lists only failed files; the rest sit under «كل الملفات». Open it (once) before acting on a row. */
+export async function showAllUploads(page: Page): Promise<void> {
+  const d = page.getByTestId("album-upload-details");
+  await d.waitFor();
+  if ((await d.getAttribute("open")) === null) await d.locator("summary").click();
+}
+
+/** The home editor saves a draft (migration 0048): press «انشر التعديلات» on the bar and confirm, as the owner does. */
+export async function publishHomeDraft(page: Page): Promise<void> {
+  const bar = page.getByTestId("home-draft-bar");
+  await bar.waitFor();
+  await bar.getByTestId("home-draft-publish").getByRole("button").click();
+  await page.locator("dialog[open] [data-testid=confirm-yes]").click();
+  await page.getByTestId("home-draft-none").waitFor();
 }

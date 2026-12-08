@@ -81,7 +81,7 @@ export async function QuoteNew({ searchParams }: { searchParams: SP }) {
             </Field>
             <Field label="صالح حتى"><input name="valid_until" type="date" className={inputCls} /></Field>
           </div>
-          <p className="text-xs text-on-cream-muted">تضيف البنود بعد إنشاء المسودة؛ المجاميع تُحسب تلقائياً.</p>
+          <p className="text-xs text-adm-muted">تضيف البنود بعد إنشاء المسودة؛ المجاميع تُحسب تلقائياً.</p>
         </ActionForm>
       </Card>
     </>
@@ -139,7 +139,7 @@ export async function QuoteDetail({ params }: { params: IdParams }) {
               </div>
             </ActionForm>
           ) : (
-            <p className="mt-3 text-xs text-on-cream-muted">البنود مقفلة لأن العرض لم يعد مسودة.</p>
+            <p className="mt-3 text-xs text-adm-muted">البنود مقفلة لأن العرض لم يعد مسودة.</p>
           )}
         </Card>
         <div className="space-y-4">
@@ -200,10 +200,10 @@ export async function QuoteDetail({ params }: { params: IdParams }) {
                 <input type="hidden" name="quote_id" value={quote.id} />
                 <Field label="نص العقد"><textarea name="body" required minLength={10} rows={6} className={inputCls} /></Field>
                 <Field label="العربون المطلوب (₪)"><input name="deposit" inputMode="decimal" dir="ltr" defaultValue="0" className={inputCls} /></Field>
-                <p className="text-xs text-on-cream-muted">قيمة العقد = إجمالي العرض ({formatMinor(quote.total, quote.currency)}).</p>
+                <p className="text-xs text-adm-muted">قيمة العقد = إجمالي العرض ({formatMinor(quote.total, quote.currency)}).</p>
               </ActionForm>
             ) : (
-              <p className="text-sm text-on-cream-muted">يمكن إنشاء عقد بعد إرسال العرض.</p>
+              <p className="text-sm text-adm-muted">يمكن إنشاء عقد بعد إرسال العرض.</p>
             )}
           </Card>
         </div>

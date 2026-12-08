@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { anon, BASE, db, newLoggedIn, openRowMenu, refreshPublicCache, reveal } from "./qa-helpers";
+import { anon, BASE, db, newLoggedIn, openRowMenu, refreshPublicCache, reveal, setHiddenSlug } from "./qa-helpers";
 
 /**
  * Owner content area («محتوى الموقع»). Runs against a PRODUCTION build (cache components + updateTag), e.g.
@@ -74,7 +74,7 @@ test("C3: offer create -> pin -> expire by date disappears from public", async (
   const page = await newLoggedIn(browser, "admin", "/admin/content/offers/new");
   const form = page.getByTestId("offer-form");
   await form.locator('input[name="title"]').fill(OFFER.title);
-  await page.getByTestId("slug-hint").fill(OFFER.slug.replace(/-/g, " "));
+  await setHiddenSlug(page, OFFER.slug);
   await form.locator('input[name="items"]').first().fill("ساعتان تصوير");
   await form.locator('input[name="price"]').fill("1500");
   await form.locator('input[name="show_price"]').check();
@@ -198,23 +198,27 @@ test("C6: YouTube add + role promo + pin", async ({ browser }) => {
   const form = await reveal(page, "video-create"); // «إضافة فيديو» opens the dialog
   await form.locator('input[name="youtube"]').fill(`https://youtu.be/${YT_ID}`);
   await form.locator('input[name="title"]').fill("برومو اختبار");
-  await form.locator('input[name="role"][value="promo"]').check();
-  await form.locator('input[name="sort_order"]').fill("999");
-  await form.getByRole("button", { name: "إضافة" }).click();
+  // «أين يظهر؟» sits behind «خيارات إضافية» (design handoff).
+  await form.getByText("+ خيارات إضافية (اختيارية)").click();
+  await form.locator('input[name="role"][value="promo"]').check({ force: true });
+  await form.getByRole("button", { name: "نشر", exact: true }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   const row = async () => (await db.from("showcase_videos").select("role, pinned").eq("youtube_id", YT_ID).single()).data!;
   expect(await row()).toMatchObject({ role: "promo", pinned: false });
-  await page.reload();
-  await openRowMenu(page.locator(`[data-testid=video-row][data-youtube-id="${YT_ID}"]`));
-  await page.locator(`[data-testid=video-row][data-youtube-id="${YT_ID}"]`).getByRole("button", { name: "تثبيت" }).click();
+  // «ثبّته أول القائمة» is a switch in the video form.
+  const id = (await db.from("showcase_videos").select("id").eq("youtube_id", YT_ID).single()).data!.id;
+  await page.goto(`/admin/videos/${id}`);
+  const edit = page.getByTestId("video-edit");
+  await edit.getByText("+ خيارات إضافية (اختيارية)").click();
+  await edit.locator('input[name="pinned"]').check();
+  await edit.getByRole("button", { name: "نشر", exact: true }).click();
   await expect.poll(async () => (await row()).pinned).toBe(true);
   expect((await anon().from("showcase_videos").select("role, pinned").eq("youtube_id", YT_ID).single()).data).toMatchObject({ role: "promo", pinned: true });
   // Clean up THROUGH THE ADMIN (it invalidates the public cache). A direct DB delete in afterAll left the
   // fake video in cached public pages for minutes; its YouTube thumbnail 404 then failed public.spec.
-  await page.reload();
-  await openRowMenu(page.locator(`[data-testid=video-row][data-youtube-id="${YT_ID}"]`));
-  await page.locator(`[data-testid=video-row][data-youtube-id="${YT_ID}"]`).getByRole("button", { name: "حذف" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "حذف" }).click();
+  await page.goto("/admin/videos");
+  await page.locator(`[data-testid=video-row][data-youtube-id="${YT_ID}"]`).getByRole("button", { name: "حذف", exact: true }).click();
+  await page.locator("dialog[open] [data-testid=confirm-yes]").click();
   await expect.poll(async () => (await db.from("showcase_videos").select("id").eq("youtube_id", YT_ID)).data?.length).toBe(0);
   await expect.poll(async () => (await (await fetch(`${BASE}/`)).text()).includes(YT_ID), { timeout: 15_000 }).toBe(false);
   await page.context().close();

@@ -4,7 +4,8 @@ export function fmtDate(v: string | null | undefined): string {
   if (!v) return "—";
   const d = v.length === 10 ? new Date(v + "T12:00:00Z") : new Date(v);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-GB", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: TZ });
+  // «30 تشرين الثاني 2026» everywhere in the dashboard (design handoff), the day as seen in Palestine.
+  return fmtDayLong(d.toLocaleDateString("en-CA", { timeZone: TZ }));
 }
 export function fmtDateTime(v: string | null | undefined): string {
   if (!v) return "—";
@@ -41,4 +42,17 @@ export function todayISO(offsetDays = 0): string {
 /** ISO timestamp `days` from now (request-time helper for server queries). */
 export function isoInDays(days: number): string {
   return new Date(Date.now() + days * 86400000).toISOString();
+}
+
+/** Levantine month names used across the dashboard (design handoff: «30 تشرين الثاني 2026», Latin digits). */
+export const MONTHS_AR = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"] as const;
+const WEEKDAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"] as const;
+
+/** «30 تشرين الثاني 2026» from an ISO date (YYYY-MM-DD…); «—» when missing. With weekday: «الاثنين 30 تشرين الثاني 2026». */
+export function fmtDayLong(v: string | null | undefined, withWeekday = false): string {
+  if (!v) return "—";
+  const [y, m, d] = v.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return "—";
+  const wd = WEEKDAYS_AR[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${withWeekday ? `${wd} ` : ""}${d} ${MONTHS_AR[m - 1]} ${y}`;
 }

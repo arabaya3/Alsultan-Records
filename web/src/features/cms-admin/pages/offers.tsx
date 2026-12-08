@@ -83,7 +83,7 @@ export async function OffersPage({ searchParams }: { searchParams: SP }) {
               { value: "scheduled", label: "مجدول" },
               { value: "expired", label: "منتهي" },
               { value: "draft", label: "مسودة" },
-              { value: "archived", label: "مؤرشف" },
+              { value: "archived", label: "مخفي" },
             ]}
           />
         </div>
@@ -97,7 +97,7 @@ export async function OffersPage({ searchParams }: { searchParams: SP }) {
               <IconGear /> عنوان قسم العروض
             </>
           }
-          triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-full border border-cream-line bg-[#fffdf8] px-4 text-sm font-semibold hover:border-on-cream-muted"
+          triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-full border border-adm-ink/10 bg-adm-card px-4 text-sm font-semibold hover:border-on-cream-muted"
         >
           <SectionIntroForm section={section} sectionKey="offers" note="يظهر قسم العروض في الرئيسية فقط عند وجود عرض ساري وتفعيل القسم من «القائمة والأقسام»." />
         </Modal>
@@ -106,7 +106,7 @@ export async function OffersPage({ searchParams }: { searchParams: SP }) {
         filter || q ? (
           <ul className="space-y-2" data-testid="offers-list">
             {rows.map((o) => (
-              <li key={o.id} className="flex items-center gap-3 rounded-xl border border-cream-line bg-[#fffdf8] px-3 py-3 md:px-4">
+              <li key={o.id} className="flex items-center gap-3 rounded-xl border border-adm-ink/10 bg-adm-card px-3 py-3 md:px-4">
                 <div className="min-w-0 flex-1">
                   <OfferRowView o={o} today={today} />
                 </div>
@@ -126,11 +126,11 @@ export async function OffersPage({ searchParams }: { searchParams: SP }) {
           />
         )
       ) : (
-        <div className="rounded-2xl border border-cream-line bg-[#fffdf8]">
+        <div className="rounded-2xl border border-adm-ink/10 bg-adm-card">
           <EmptyState icon={<IconLayers size={40} />} title={filter || q ? "لا توجد عروض مطابقة" : "لا توجد عروض بعد"} body={filter || q ? "جرّب حالة أخرى أو كلمة بحث مختلفة." : "أضف عرضاً بتاريخ بداية ونهاية من «عرض جديد»."} />
         </div>
       )}
-      <p className="mt-4 text-sm text-on-cream-muted" data-testid="offers-order-help">
+      <p className="mt-4 text-sm text-adm-muted" data-testid="offers-order-help">
         الترتيب في الموقع: المثبّتة أولاً بترتيب السحب هنا، ثم السارية حسب الشهر المستهدف (الأحدث أولاً)، ثم البقية بترتيب السحب. {todayLine(today)}
       </p>
     </>
@@ -144,26 +144,31 @@ function OfferRowView({ o, today }: { o: OfferDb; today: string }) {
   const period = from && to ? `${from} إلى ${to}` : from ? `من ${from}` : to ? `حتى ${to}` : "بدون تاريخ";
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="offer-row" data-slug={o.slug}>
-      <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-gold/40 bg-gold/10 text-gold-press">
+      <span aria-hidden="true" className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-adm-gold/40 bg-adm-gold/10 text-adm-gold-deep">
         {o.pinned_home ? <IconDiamond /> : <IconLayers />}
       </span>
       <div className="min-w-0 flex-1 basis-56">
-        <Link href={`/admin/content/offers/${o.id}`} className="font-display text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
+        <Link href={`/admin/content/offers/${o.id}`} className=" text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
           {o.title}
         </Link>
         {offerPeriodLabel(o) ? (
-          <p className="text-xs text-on-cream-muted" data-testid="offer-period">
+          <p className="text-xs text-adm-muted" data-testid="offer-period">
             {offerPeriodLabel(o)}
           </p>
         ) : null}
       </div>
-      <span className="inline-flex items-center gap-2 text-sm text-on-cream" data-testid="offer-dates">
+      <span className="inline-flex items-center gap-2 text-sm text-adm-ink" data-testid="offer-dates">
         <IconCalendar /> {period}
       </span>
       <span className="flex min-w-36 flex-wrap items-center gap-2">
         <span data-testid="offer-status">
           <StatusPill tone={b.tone} label={b.label} />
         </span>
+        {/* «نشر / إخفاء» right on the row (design handoff). «إخفاء» keeps the offer here (archived = مخفي). */}
+        <ActionForm action={setOfferStatus} submitLabel={o.status === "published" ? "إخفاء" : "نشر"} kind="secondary" inline className="[&_button]:!min-h-10" testId="offer-row-publish">
+          <input type="hidden" name="id" value={o.id} />
+          <input type="hidden" name="status" value={o.status === "published" ? "archived" : "published"} />
+        </ActionForm>
         {o.pinned_home ? <StatusPill tone="gold" label="مثبّت" icon={<IconPin size={14} />} /> : null}
       </span>
     </div>
@@ -235,10 +240,10 @@ export async function OfferEditPage({ params, searchParams }: { params: IdParams
           action={saveOffer}
           testId="offer-form"
           intents={[
-            { intent: "draft", label: "حفظ مسودة", kind: "ghost" },
+            { intent: "publish", label: "نشر", kind: "primary" },
+            { intent: "draft", label: "حفظ كمسودة", kind: "ghost" },
             { intent: "preview", label: "معاينة", kind: "ghost" },
-            { intent: "publish", label: o?.status === "published" ? "حفظ (منشور)" : "نشر", kind: "primary" },
-            ...(o && o.status !== "archived" ? [{ intent: "archive", label: "أرشفة", kind: "danger" as const }] : []),
+            ...(o && o.status !== "archived" ? [{ intent: "archive", label: "إخفاء", kind: "danger" as const }] : []),
           ]}
         >
           {o ? <input type="hidden" name="id" value={o.id} /> : null}
@@ -275,7 +280,7 @@ export async function OfferEditPage({ params, searchParams }: { params: IdParams
             <Field label="ينتهي في (اختياري)">
               <input type="date" name="ends_on" defaultValue={o?.ends_on ?? ""} className={inputCls} />
             </Field>
-            <p className="text-xs text-on-cream-muted sm:col-span-2">
+            <p className="text-xs text-adm-muted sm:col-span-2">
               {DATE_HELP} {todayLine(today)}. العرض المستقبلي لا يظهر قبل تاريخ البداية، والمنتهي يختفي من الموقع ويبقى هنا.
             </p>
             <Field label="الشهر المستهدف (اختياري)" hint="يحدد ترتيب العروض: الأحدث أولاً. لا نقرأ الشهر من العنوان.">
@@ -366,7 +371,7 @@ export async function OfferPreviewPage({ params }: { params: IdParams }) {
         }
       />
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="max-w-sm rounded-md bg-cream p-4" data-testid="offer-preview">
+        <div className="max-w-sm rounded-md bg-adm-ground p-4" data-testid="offer-preview">
           <OfferCard offer={offer} />
         </div>
         <Card title="التفاصيل">
@@ -377,9 +382,9 @@ export async function OfferPreviewPage({ params }: { params: IdParams }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-on-cream-muted">بدون بنود.</p>
+            <p className="text-sm text-adm-muted">بدون بنود.</p>
           )}
-          {o.terms ? <p className="mt-3 whitespace-pre-line text-xs text-on-cream-muted">{o.terms}</p> : null}
+          {o.terms ? <p className="mt-3 whitespace-pre-line text-xs text-adm-muted">{o.terms}</p> : null}
           <p className="mt-3 text-sm">
             رسالة واتساب: <q>{offerWhatsappText(o)}</q>
           </p>
@@ -407,7 +412,7 @@ const ANN_COLS = "id, template, text, link_kind, link_offer_id, link_page, start
 function AnnPreview({ a }: { a: Pick<Ann, "template" | "text" | "dismissible"> }) {
   const banner = a.template === "banner";
   return (
-    <div className={`rounded-sm ${banner ? "bg-gold px-4 py-4 text-ink" : "bg-ink-2 px-4 py-2 text-on-dark"}`} data-testid="announcement-preview">
+    <div className={`rounded-sm ${banner ? "bg-adm-gold px-4 py-4 text-ink" : "bg-ink-2 px-4 py-2 text-on-dark"}`} data-testid="announcement-preview">
       <div className="flex items-center gap-3">
         <p className={`min-w-0 flex-1 break-words ${banner ? "text-lg font-semibold" : "text-sm"}`}>
           <bdi dir={bidiDir(a.text)}>{a.text}</bdi>
@@ -525,7 +530,7 @@ export async function AnnouncementEditPage({ params, searchParams }: { params: I
                   <input type="date" name="ends_on" defaultValue={a?.ends_on ?? ""} className={inputCls} />
                 </Field>
               </div>
-              <p className="text-xs text-on-cream-muted">{DATE_HELP} إذا كان العرض المرتبط منتهياً يظهر الإعلان بدون رابط.</p>
+              <p className="text-xs text-adm-muted">{DATE_HELP} إذا كان العرض المرتبط منتهياً يظهر الإعلان بدون رابط.</p>
               <label className="flex min-h-10 items-center gap-2 text-sm">
                 <input type="checkbox" name="dismissible" defaultChecked={a?.dismissible ?? true} /> يمكن للزائر إغلاقه
               </label>
@@ -536,7 +541,7 @@ export async function AnnouncementEditPage({ params, searchParams }: { params: I
           {a ? (
             <Card title="معاينة">
               <AnnPreview a={a} />
-              <p className="mt-2 text-xs text-on-cream-muted">المعاينة بآخر نسخة محفوظة.</p>
+              <p className="mt-2 text-xs text-adm-muted">المعاينة بآخر نسخة محفوظة.</p>
             </Card>
           ) : null}
           {a ? (

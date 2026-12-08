@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, type InputHTMLAttributes } from "react";
-import { arNum } from "@/features/public-content/labels";
+// Latin digits in the dashboard (design handoff).
+const arNum = (n: number) => String(n);
 
-/** «تم اختيار ٣ صور: a.jpg، b.cr3 و٢ أخرى» — names of the first files, then how many more. */
+/** «تم اختيار 3 صور: a.jpg، b.cr3 و2 أخرى» — names of the first files, then how many more. */
 export function pickedLabel(names: string[], show = 3): string {
   if (!names.length) return "لم تُختر صور بعد.";
   const n = names.length;
@@ -37,14 +38,14 @@ export function FilePicker({
       <label
         htmlFor={id}
         data-file-picker-button
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-gold bg-ivory px-4 text-sm font-medium text-on-cream transition-colors hover:bg-gold/15 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold"
+        className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-adm-gold bg-ivory px-4 text-sm font-medium text-adm-ink transition-colors hover:bg-adm-gold/15 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-adm-gold"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
           <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         {buttonLabel}
       </label>
-      <p id={statusId} aria-live="polite" data-file-picker-status className="min-w-0 text-sm text-on-cream-muted [overflow-wrap:anywhere]">
+      <p id={statusId} aria-live="polite" data-file-picker-status className="min-w-0 text-sm text-adm-muted [overflow-wrap:anywhere]">
         {pickedLabel(files.map((f) => f.name))}
         {hint ? <span className="block text-xs">{hint}</span> : null}
       </p>

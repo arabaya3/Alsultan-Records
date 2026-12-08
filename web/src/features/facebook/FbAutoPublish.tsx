@@ -69,7 +69,7 @@ export function FbAutoPublish({
           type="button"
           data-testid="fb-album-stop"
           onClick={() => (stop.current = true)}
-          className="inline-flex min-h-11 items-center rounded-sm border border-cream-line px-4 text-sm"
+          className="inline-flex min-h-11 items-center rounded-sm border border-adm-ink/10 px-4 text-sm"
         >
           إيقاف بعد الدفعة الحالية
         </button>

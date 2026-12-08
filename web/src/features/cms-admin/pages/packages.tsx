@@ -79,9 +79,9 @@ export async function PackagesPage({ searchParams }: { searchParams: SP }) {
       </div>
       {rows.length ? (
         <>
-          <div aria-hidden="true" className="mb-2 hidden items-center gap-3 rounded-xl bg-cream-2 px-4 py-3 text-sm font-semibold text-on-cream-muted md:flex">
+          <div aria-hidden="true" className="mb-2 hidden items-center gap-3 rounded-xl bg-adm-ground px-4 py-3 text-sm font-semibold text-adm-muted md:flex">
             <span className="w-10 shrink-0" />
-            <span className="grid flex-1 grid-cols-[minmax(0,1fr)_7rem_9rem] gap-x-3">
+            <span className="grid flex-1 grid-cols-[minmax(0,1fr)_13rem_9rem] gap-x-3">
               <span>عنوان البكج</span>
               <span>الحالة</span>
               <span>ملاحظة</span>
@@ -99,7 +99,7 @@ export async function PackagesPage({ searchParams }: { searchParams: SP }) {
           ) : (
             <ul className="space-y-2" data-testid="packages-list">
               {rows.map((p) => (
-                <li key={p.id} className="flex items-center gap-3 rounded-xl border border-cream-line bg-[#fffdf8] px-3 py-3 md:px-4">
+                <li key={p.id} className="flex items-center gap-3 rounded-xl border border-adm-ink/10 bg-adm-card px-3 py-3 md:px-4">
                   <span className="w-10 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <PackageRowView p={p} />
@@ -113,7 +113,7 @@ export async function PackagesPage({ searchParams }: { searchParams: SP }) {
           )}
         </>
       ) : (
-        <div className="rounded-2xl border border-cream-line bg-[#fffdf8]">
+        <div className="rounded-2xl border border-adm-ink/10 bg-adm-card">
           <EmptyState
             icon={<IconDiamond size={40} />}
             title={filter || q ? "لا توجد بكجات مطابقة" : "لا توجد بكجات بعد"}
@@ -129,9 +129,9 @@ export async function PackagesPage({ searchParams }: { searchParams: SP }) {
 function PackageRowView({ p }: { p: PackageDb }) {
   const b = packageBadge(p);
   return (
-    <div className="grid items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_7rem_9rem]" data-testid="package-row" data-slug={p.slug}>
+    <div className="grid items-center gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_13rem_9rem]" data-testid="package-row" data-slug={p.slug}>
       <div className="min-w-0">
-        <Link href={`/admin/content/packages/${p.id}`} className="font-display text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
+        <Link href={`/admin/content/packages/${p.id}`} className=" text-base font-bold break-words underline-offset-4 hover:underline md:text-lg">
           {p.title}
         </Link>
         {p.featured ? (
@@ -140,21 +140,26 @@ function PackageRowView({ p }: { p: PackageDb }) {
           </span>
         ) : null}
         {p.group_label ? (
-          <p className="text-sm text-on-cream-muted" data-testid="package-group">
+          <p className="text-sm text-adm-muted" data-testid="package-group">
             {p.group_label}
           </p>
         ) : null}
       </div>
-      <span data-testid="package-status">
+      <span data-testid="package-status" className="flex flex-wrap items-center gap-2">
         <StatusPill tone={b.tone} label={b.label} />
+        {/* «نشر / إخفاء» right on the row (design handoff); the «⋯» menu keeps edit and «تمييز». */}
+        <ActionForm action={setPackageStatus} submitLabel={p.status === "published" ? "إخفاء" : "نشر"} kind="secondary" inline className="[&_button]:!min-h-10" testId="package-row-publish">
+          <input type="hidden" name="id" value={p.id} />
+          <input type="hidden" name="status" value={p.status === "published" ? "hidden" : "published"} />
+        </ActionForm>
       </span>
       <span>
         {p.internal_note ? (
-          <span title={p.internal_note} className="inline-flex items-center gap-1.5 rounded-lg border border-gold/50 bg-gold/15 px-2.5 py-1 text-xs font-medium">
+          <span title={p.internal_note} className="inline-flex items-center gap-1.5 rounded-lg border border-adm-gold/50 bg-adm-gold/15 px-2.5 py-1 text-xs font-medium">
             <IconNote size={15} /> ملاحظة داخلية
           </span>
         ) : (
-          <span className="text-on-cream-muted">—</span>
+          <span className="text-adm-muted">—</span>
         )}
       </span>
     </div>
@@ -227,8 +232,8 @@ export async function PackageEditPage({ params, searchParams }: { params: IdPara
           action={savePackage}
           testId="package-form"
           intents={[
-            { intent: "draft", label: "حفظ مسودة", kind: "ghost" },
-            { intent: "publish", label: p?.status === "published" ? "حفظ (منشور)" : "نشر", kind: "primary" },
+            { intent: "publish", label: "نشر", kind: "primary" },
+            { intent: "draft", label: "حفظ كمسودة", kind: "ghost" },
             ...(p && p.status === "published" ? [{ intent: "hide", label: "إخفاء", kind: "danger" as const }] : []),
           ]}
         >
@@ -299,7 +304,7 @@ export async function PackageEditPage({ params, searchParams }: { params: IdPara
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-on-cream-muted">العروض تشير للبكج فقط؛ تعديلها أو انتهاؤها لا يغيّر البكج.</p>
+              <p className="mt-2 text-xs text-adm-muted">العروض تشير للبكج فقط؛ تعديلها أو انتهاؤها لا يغيّر البكج.</p>
             </Card>
           ) : null}
           <Card title="حذف">

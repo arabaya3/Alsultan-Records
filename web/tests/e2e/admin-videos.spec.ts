@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { anon, as, db, newLoggedIn, openRowMenu, reveal } from "./qa-helpers";
+import { anon, as, db, newLoggedIn, reveal } from "./qa-helpers";
 
 /**
  * Admin showcase videos (local stack, seed users, after `node scripts/import-content.mjs --target local --apply`
@@ -36,10 +36,13 @@ test("V2: rejects HTML/iframe and non-YouTube input, stores nothing", async ({ b
   const form = await reveal(page, "video-create");
   for (const bad of [`<iframe src="https://www.youtube.com/embed/${TEST_ID}"></iframe>`, `https://evil.example/watch?v=${TEST_ID}`]) {
     await form.locator('input[name="youtube"]').fill(bad);
+    // Flagged under the field before saving…
+    await expect(form.getByText("هذا ليس رابط يوتيوب صحيحاً")).toBeVisible();
     await form.locator('input[name="title"]').fill("فيديو اختبار");
-    await form.getByRole("button", { name: "إضافة" }).click();
+    await form.getByRole("button", { name: "نشر", exact: true }).click();
+    // …and refused by the server on save.
     await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "0");
-    await expect(form.getByRole("alert")).toContainText("يوتيوب");
+    await expect(form.getByTestId("action-msg")).toContainText("يوتيوب");
   }
   expect((await db.from("showcase_videos").select("id").eq("youtube_id", TEST_ID)).data).toHaveLength(0);
   await page.context().close();
@@ -50,54 +53,56 @@ test("V3: create from URL, toggle publish, make promo, edit, delete", async ({ b
   const form = await reveal(page, "video-create");
   await form.locator('input[name="youtube"]').fill(`https://youtu.be/${TEST_ID}`);
   await form.locator('input[name="title"]').fill("فيديو اختبار");
+  // One visible category choice; it becomes the primary (and only) link.
   const cat = (await db.from("video_categories").select("id").order("sort_order").limit(2)).data ?? [];
-  for (const c of cat) await form.locator(`input[name="category_ids"][value="${c.id}"]`).check();
-  if (cat[1]) await form.locator(`input[name="primary_category"][value="${cat[1].id}"]`).check();
-  await form.locator('input[name="sort_order"]').fill("999");
-  await form.getByRole("button", { name: "إضافة" }).click();
+  if (cat[1]) await form.locator(`input[name="primary_category"][value="${cat[1].id}"]`).check({ force: true });
+  await form.getByRole("button", { name: "نشر", exact: true }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
-  const row = () => db.from("showcase_videos").select("id, is_published, is_promo, title, source_url").eq("youtube_id", TEST_ID).single();
+  await expect(form.getByTestId("action-msg")).toContainText("نُشر");
+  const row = () => db.from("showcase_videos").select("id, status, is_published, is_promo, title, source_url").eq("youtube_id", TEST_ID).single();
   const created = (await row()).data!;
-  expect(created).toMatchObject({ is_published: true, is_promo: false, source_url: `https://www.youtube.com/watch?v=${TEST_ID}` });
+  expect(created).toMatchObject({ status: "published", is_published: true, is_promo: false, source_url: `https://www.youtube.com/watch?v=${TEST_ID}` });
   const links = (await db.from("showcase_video_categories").select("category_id, is_primary").eq("video_id", created.id)).data ?? [];
-  expect(links).toHaveLength(cat.length);
-  if (cat[1]) expect(links.find((l) => l.is_primary)?.category_id).toBe(cat[1].id);
+  if (cat[1]) expect(links).toEqual([{ category_id: cat[1].id, is_primary: true }]);
 
   // anon sees it while published
   expect((await anon().from("showcase_videos").select("id").eq("youtube_id", TEST_ID)).data).toHaveLength(1);
 
   const tr = page.locator(`[data-testid=video-row][data-youtube-id="${TEST_ID}"]`);
   await page.reload();
-  await openRowMenu(tr);
-  await tr.getByRole("button", { name: "إخفاء" }).click();
-  await expect.poll(async () => (await row()).data!.is_published).toBe(false);
+  await tr.getByRole("button", { name: "إخفاء", exact: true }).click();
+  await expect.poll(async () => (await row()).data!.status).toBe("hidden");
+  expect((await row()).data!.is_published).toBe(false);
   expect((await anon().from("showcase_videos").select("id").eq("youtube_id", TEST_ID)).data).toHaveLength(0);
 
-  await page.reload();
-  await openRowMenu(tr);
-  await tr.getByRole("button", { name: "اجعله تعريفياً" }).click();
+  // Promo: «الفيديو التعريفي في الرئيسية» inside «خيارات إضافية» of the edit form.
+  await page.goto(`/admin/videos/${created.id}`);
+  const edit = page.getByTestId("video-edit");
+  await edit.getByText("+ خيارات إضافية (اختيارية)").click();
+  await edit.locator('input[name="is_promo"]').check();
+  await edit.getByRole("button", { name: "نشر", exact: true }).click();
   await expect.poll(async () => (await row()).data!.is_promo).toBe(true);
   const promos = (await db.from("showcase_videos").select("id").eq("is_promo", true)).data!;
   expect(promos).toHaveLength(1);
+  expect((await row()).data!.status).toBe("published");
 
-  await page.goto(`/admin/videos/${created.id}`);
-  const edit = page.getByTestId("video-edit");
+  await page.reload();
   await edit.locator('input[name="title"]').fill("فيديو اختبار معدّل");
-  await edit.getByRole("button", { name: "حفظ" }).click();
+  await edit.getByRole("button", { name: "نشر", exact: true }).click();
   await expect(edit.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   expect((await row()).data!.title).toBe("فيديو اختبار معدّل");
   expect((await db.from("showcase_videos").select("title_source").eq("id", created.id).single()).data!.title_source).toBe("manual");
 
   // needs_review: set, filter, clear (clearing stamps reviewed_at)
+  await edit.getByText("+ خيارات إضافية (اختيارية)").click();
   await edit.locator('input[name="needs_review"]').check();
   await edit.locator('textarea[name="review_note"]').fill("تحقق من التصنيف");
-  await edit.getByRole("button", { name: "حفظ" }).click();
+  await edit.getByRole("button", { name: "نشر", exact: true }).click();
   await expect(edit.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   // the message above may still be the previous save's: wait for THIS save to be stored before leaving the page
   await expect.poll(async () => (await db.from("showcase_videos").select("needs_review").eq("id", created.id).single()).data!.needs_review).toBe(true);
   await page.goto("/admin/videos?filter=review");
   await expect(page.locator(`[data-testid=video-row][data-youtube-id="${TEST_ID}"]`)).toBeVisible();
-  await openRowMenu(page.locator(`[data-testid=video-row][data-youtube-id="${TEST_ID}"]`));
   await page.locator(`[data-testid=video-row][data-youtube-id="${TEST_ID}"]`).getByRole("button", { name: "تمت المراجعة" }).click();
   await expect
     .poll(async () => (await db.from("showcase_videos").select("needs_review, reviewed_at").eq("id", created.id).single()).data)
@@ -147,6 +152,26 @@ test("V5: categories page — create, reorder, hide, delete", async ({ browser }
   await row.getByRole("button", { name: "حذف" }).click();
   await page.locator("dialog[open] [data-testid=confirm-yes]").click();
   await expect.poll(async () => (await db.from("video_categories").select("id").eq("slug", "e2e_cat")).data).toHaveLength(0);
+  await page.context().close();
+});
+
+test("V3b: «حفظ كمسودة» keeps a new video off the site; «نشر» on the row publishes it", async ({ browser }) => {
+  await db.from("showcase_videos").delete().eq("youtube_id", TEST_ID);
+  const page = await newLoggedIn(browser, "admin", "/admin/videos");
+  const form = await reveal(page, "video-create");
+  await form.locator('input[name="youtube"]').fill(`https://youtu.be/${TEST_ID}`);
+  await form.locator('input[name="title"]').fill("فيديو مسودة");
+  await form.getByRole("button", { name: "حفظ كمسودة", exact: true }).click();
+  await expect(form.getByTestId("action-msg")).toContainText("حُفظ كمسودة");
+  const row = async () => (await db.from("showcase_videos").select("status, is_published").eq("youtube_id", TEST_ID).single()).data!;
+  expect(await row()).toEqual({ status: "draft", is_published: false });
+  expect((await anon().from("showcase_videos").select("id").eq("youtube_id", TEST_ID)).data).toHaveLength(0);
+  await page.goto("/admin/videos?status=draft");
+  const tr = page.locator(`[data-testid=video-row][data-youtube-id="${TEST_ID}"]`);
+  await expect(tr).toContainText("مسودة · لا يراها الزوار");
+  await tr.getByRole("button", { name: "نشر", exact: true }).click();
+  await expect.poll(row).toEqual({ status: "published", is_published: true });
+  await db.from("showcase_videos").delete().eq("youtube_id", TEST_ID);
   await page.context().close();
 });
 

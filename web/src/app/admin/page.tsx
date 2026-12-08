@@ -1,13 +1,13 @@
 import { Suspense } from "react";
-import { Overview } from "@/features/admin/Overview";
+import { Today } from "@/features/admin/Today";
 import { PageSkeleton } from "@/features/admin/ui";
 
-export const metadata = { title: "نظرة عامة" };
+export const metadata = { title: "اليوم" };
 
 export default function AdminHome() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <Overview />
+      <Today />
     </Suspense>
   );
 }

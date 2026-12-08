@@ -168,7 +168,7 @@ test("admin (owner) @1440 and nav open @390", async ({ browser }) => {
   const dlg = page.getByRole("dialog", { name: "إزالة من طاقم المناسبة؟" });
   await expect(dlg).toBeVisible();
   bad.push(...fmt(await scan(page, "admin-confirm-dialog")));
-  await dlg.getByRole("button", { name: "تراجع" }).click();
+  await dlg.getByRole("button", { name: "لا، ارجع" }).click();
 
   // Finance with payment form errors (server rejects a non-numeric amount).
   await page.goto(`${BASE}/admin/finance`);
@@ -182,8 +182,9 @@ test("admin (owner) @1440 and nav open @390", async ({ browser }) => {
   // Mobile width with the nav open.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/admin`);
-  await page.getByRole("button", { name: "القائمة" }).click();
-  await expect(page.locator("#admin-nav")).toBeVisible();
+  // Below 760px the menu opens from the bottom bar («المزيد», design handoff).
+  await page.getByRole("button", { name: "المزيد" }).click();
+  await expect(page.locator("#admin-menu-sheet")).toBeVisible();
   bad.push(...fmt(await scan(page, "admin-overview-nav-open@390")));
 
   await page.context().close();

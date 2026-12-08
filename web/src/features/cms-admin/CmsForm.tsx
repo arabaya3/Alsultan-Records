@@ -8,12 +8,13 @@ type Action = (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
 export type Intent = { intent: string; label: string; kind?: "primary" | "secondary" | "ghost" | "danger" };
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-adm px-[18px] transition-[background,transform] duration-150 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50";
+// Design handoff: one gold primary («نشر»), dark-outline secondary («حفظ كمسودة»), text-only danger.
 const KIND = {
-  primary: "bg-gold text-ink hover:bg-gold-press",
-  secondary: "bg-ink text-on-dark hover:bg-ink-2",
-  ghost: "border border-cream-line bg-[#fffdf8] hover:border-on-cream-muted",
-  danger: "border border-danger/50 text-danger hover:bg-danger/10",
+  primary: "bg-adm-gold px-6 font-semibold text-adm-night hover:bg-adm-gold-hover",
+  secondary: "border border-adm-ink font-medium text-adm-ink hover:bg-adm-ink/5",
+  ghost: "border border-adm-ink font-medium text-adm-ink hover:bg-adm-ink/5",
+  danger: "text-adm-danger-text hover:bg-adm-danger-bg",
 } as const;
 
 // One module-level dirty registry so the in-app link guard covers every CmsForm on the page.
@@ -53,13 +54,13 @@ function UnsavedDialog() {
     <dialog
       id="cms-unsaved-dialog"
       aria-labelledby="cms-unsaved-title"
-      className="m-auto w-[min(92vw,26rem)] rounded-md border border-cream-line bg-cream p-0 text-on-cream backdrop:bg-ink/60"
+      className="m-auto w-[min(92vw,26rem)] rounded-md border border-adm-ink/10 bg-adm-ground p-0 text-adm-ink backdrop:bg-ink/60"
     >
       <div className="p-5">
         <h2 id="cms-unsaved-title" className="text-lg font-semibold">
           لديك تغييرات غير محفوظة
         </h2>
-        <p className="mt-2 text-sm text-on-cream-muted">إذا غادرت الآن ستضيع التعديلات التي لم تحفظها.</p>
+        <p className="mt-2 text-sm text-adm-muted">إذا غادرت الآن ستضيع التعديلات التي لم تحفظها.</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <button
             type="button"
@@ -152,7 +153,7 @@ export function CmsForm({
   return (
     <form ref={ref} onSubmit={onSubmit} onInput={markDirty} onChange={markDirty} data-testid={testId} data-dirty={dirty ? "1" : "0"} className={`space-y-4 ${className}`}>
       {children}
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-cream-line bg-[#fffdf8]/95 px-4 py-3">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-adm-ink/10 bg-adm-card/95 px-4 py-3">
         {intents.map((i) => (
           <button key={i.intent} type="submit" name="intent" value={i.intent} disabled={pending} className={`${base} ${KIND[i.kind ?? "secondary"]}`}>
             {pending ? "جارٍ الحفظ…" : i.label}
@@ -160,13 +161,13 @@ export function CmsForm({
         ))}
         <ModalCancel />
         {dirty && !pending ? (
-          <span className="inline-flex items-center gap-1.5 text-xs text-on-cream-muted">
-            <span aria-hidden="true" className="size-2 rounded-full bg-gold" />
+          <span className="inline-flex items-center gap-1.5 text-xs text-adm-muted">
+            <span aria-hidden="true" className="size-2 rounded-full bg-adm-gold" />
             توجد تغييرات غير محفوظة
           </span>
         ) : null}
         {state.message ? (
-          <p role={state.ok ? "status" : "alert"} data-testid="action-msg" data-ok={state.ok ? "1" : "0"} className={`basis-full text-sm ${state.ok ? "text-success" : "text-danger"}`}>
+          <p role={state.ok ? "status" : "alert"} data-testid="action-msg" data-ok={state.ok ? "1" : "0"} className={`basis-full text-sm ${state.ok ? "text-adm-pub" : "text-adm-danger-text"}`}>
             {state.message}
           </p>
         ) : null}

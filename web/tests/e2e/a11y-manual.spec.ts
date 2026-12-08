@@ -241,7 +241,7 @@ test("admin keyboard: confirm dialog is a labelled modal, traps focus, Esc and �
     }
     if (closeWith === "Escape") await page.keyboard.press("Escape");
     else {
-      await dlg.getByRole("button", { name: "تراجع" }).focus();
+      await dlg.getByRole("button", { name: "لا، ارجع" }).focus();
       await page.keyboard.press("Enter");
     }
     await expect(dlg).toBeHidden();
@@ -253,12 +253,18 @@ test("admin keyboard: confirm dialog is a labelled modal, traps focus, Esc and �
 
   // Mobile admin nav toggle exposes state.
   await page.setViewportSize({ width: 390, height: 844 });
-  const menu = page.getByRole("button", { name: "القائمة" });
+  // Below 760px the menu opens from the bottom bar («المزيد», design handoff) as a labelled modal sheet.
+  const menu = page.getByRole("button", { name: "المزيد" });
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await menu.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "إغلاق القائمة" })).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByRole("navigation", { name: "أقسام لوحة الإدارة" })).toBeVisible();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  const sheet = page.getByRole("dialog", { name: "القائمة" });
+  await expect(sheet).toHaveAttribute("aria-modal", "true");
+  await expect(sheet.getByRole("button", { name: "إغلاق القائمة" })).toBeFocused();
+  await expect(sheet.getByRole("navigation", { name: "أقسام لوحة الإدارة" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
   expect(log.invisible, `focus not visible on: ${log.invisible.join(", ")}`).toEqual([]);
   await page.context().close();
 });

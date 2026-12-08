@@ -14,18 +14,18 @@ import {
 
 const idle: AuthState = { status: "idle" };
 const submitCls =
-  "inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-gold px-8 font-medium text-ink hover:bg-gold-press disabled:opacity-60";
+  "inline-flex h-[52px] w-full items-center justify-center rounded-adm bg-adm-gold px-8 text-[17px] font-semibold text-adm-night transition-colors hover:bg-adm-gold-hover disabled:opacity-60";
 
 function Message({ state }: { state: AuthState }) {
   if (state.status === "error")
     return (
-      <p role="alert" className="rounded-sm border border-danger/40 bg-danger/5 px-4 py-3 text-danger">
+      <p role="alert" className="rounded-adm bg-adm-danger-bg px-3.5 py-3 text-adm-danger-text">
         {state.message}
       </p>
     );
   if (state.status === "sent")
     return (
-      <p role="status" className="rounded-sm border border-success/40 bg-success/5 px-4 py-3 text-success">
+      <p role="status" className="rounded-adm bg-adm-pub-bg px-3.5 py-3 text-adm-pub">
         {state.message}
       </p>
     );
@@ -47,7 +47,7 @@ export function LoginForm({ next }: { next: string }) {
         <button className={submitCls} disabled={mlPending}>
           {mlPending ? "جارِ الإرسال…" : "أرسل لي رابط الدخول"}
         </button>
-        <button type="button" className="min-h-11 underline" onClick={() => setMode("password")}>
+        <button type="button" className="min-h-11 text-adm-gold-deep underline-offset-4 hover:text-[#5e4512] hover:underline" onClick={() => setMode("password")}>
           الدخول بكلمة المرور
         </button>
       </form>
@@ -56,13 +56,13 @@ export function LoginForm({ next }: { next: string }) {
   if (mode === "reset")
     return (
       <form action={rsAction} className="grid gap-5" aria-busy={rsPending}>
-        <p className="text-on-cream-muted">أدخل بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.</p>
+        <p className="text-adm-muted">أدخل بريدك وسنرسل لك رابطاً لتعيين كلمة مرور جديدة.</p>
         <Field id="rs-email" name="email" label="البريد الإلكتروني" type="email" autoComplete="email" />
         <Message state={rsState} />
         <button className={submitCls} disabled={rsPending}>
           {rsPending ? "جارِ الإرسال…" : "أرسل رابط إعادة التعيين"}
         </button>
-        <button type="button" className="min-h-11 underline" onClick={() => setMode("password")}>
+        <button type="button" className="min-h-11 text-adm-gold-deep underline-offset-4 hover:text-[#5e4512] hover:underline" onClick={() => setMode("password")}>
           العودة لتسجيل الدخول
         </button>
       </form>
@@ -77,12 +77,12 @@ export function LoginForm({ next }: { next: string }) {
       <button className={submitCls} disabled={pwPending}>
         {pwPending ? "جارِ الدخول…" : "تسجيل الدخول"}
       </button>
-      <div className="flex flex-wrap justify-between gap-3 text-sm">
-        <button type="button" className="min-h-11 underline" onClick={() => setMode("reset")}>
+      <div className="flex flex-wrap justify-between gap-4 text-[15px]">
+        <button type="button" className="min-h-11 text-adm-gold-deep underline-offset-4 hover:text-[#5e4512] hover:underline" onClick={() => setMode("reset")}>
           نسيت كلمة المرور؟
         </button>
-        <button type="button" className="min-h-11 underline" onClick={() => setMode("magic")}>
-          الدخول برابط عبر البريد
+        <button type="button" className="min-h-11 text-adm-gold-deep underline-offset-4 hover:text-[#5e4512] hover:underline" onClick={() => setMode("magic")}>
+          أرسل لي رابط دخول على البريد
         </button>
       </div>
     </form>
@@ -112,7 +112,7 @@ export function MfaForm({ next, hasFactor }: { next: string; hasFactor: boolean 
     return (
       <div className="grid gap-4">
         <p>حسابك يتطلب التحقق بخطوتين. اربط تطبيق مصادقة (مثل Google Authenticator) للمتابعة.</p>
-        {enrollMsg ? <p role="alert" className="text-danger">{enrollMsg}</p> : null}
+        {enrollMsg ? <p role="alert" className="text-adm-danger-text">{enrollMsg}</p> : null}
         <button
           type="button"
           className={submitCls}
@@ -157,11 +157,11 @@ function Field({
   ...rest
 }: { id: string; label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <div className="grid gap-2">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="font-medium">
         {label}
       </label>
-      <input id={id} required className="field" {...rest} />
+      <input id={id} required className="h-[52px] rounded-adm border border-adm-ink/25 bg-adm-card px-3.5 text-start text-adm-ink" {...rest} />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, ListMultipartUploadsCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { expect, test, type Page } from "@playwright/test";
-import { db, newLoggedIn, psql, USERS } from "./qa-helpers";
+import { db, newLoggedIn, psql, USERS, showAllUploads } from "./qa-helpers";
 
 /**
  * Album photos on S3, against a local S3 emulator with synthetic images only. LOCAL STACK ONLY.
@@ -186,6 +186,7 @@ test("S6: cancel mid-upload leaves no row, no parts and no object", async ({ bro
   });
   await choose(page, f);
   await expect(row(page, "cancel.jpg")).toHaveAttribute("data-state", "uploading", { timeout: 60_000 });
+  await showAllUploads(page);
   await row(page, "cancel.jpg").getByTestId("album-upload-cancel").click();
   await expect(row(page, "cancel.jpg")).toHaveAttribute("data-state", "canceled");
   await expect.poll(async () => (await photoRow(a)).length, { timeout: 30_000 }).toBe(0);

@@ -13,9 +13,9 @@ async function ResetContent() {
   const session = await getSessionProfile();
   if (!session)
     return (
-      <div role="alert">
-        <p className="mb-4">انتهت صلاحية رابط إعادة التعيين أو لم يعد صالحاً.</p>
-        <Link href="/login" className="underline">
+      <div role="alert" className="flex flex-col gap-3 rounded-adm bg-adm-danger-bg px-3.5 py-3 text-adm-danger-text">
+        <p>انتهت صلاحية رابط إعادة التعيين أو لم يعد صالحاً.</p>
+        <Link href="/login" className="w-fit font-semibold text-adm-gold-deep underline">
           اطلب رابطاً جديداً من صفحة الدخول
         </Link>
       </div>
@@ -26,9 +26,10 @@ async function ResetContent() {
 export default function ResetPage() {
   return (
     <>
-      <h1 className="mb-8 text-3xl font-bold">
-        كلمة مرور جديدة<span className="text-gold">.</span>
-      </h1>
+      <div>
+        <h1 className="text-[28px] leading-[1.3] font-semibold">كلمة مرور جديدة</h1>
+        <p className="text-adm-muted">اختر كلمة مرور لا تقل عن 10 أحرف، ولا تستعملها في موقع آخر.</p>
+      </div>
       <Suspense fallback={<Skeleton className="h-40 w-full" />}>
         <ResetContent />
       </Suspense>

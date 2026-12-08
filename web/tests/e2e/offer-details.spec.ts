@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { db, newLoggedIn, overflowPx, refreshPublicCache, skipSiteIntro } from "./qa-helpers";
+import { db, newLoggedIn, overflowPx, refreshPublicCache, skipSiteIntro, setHiddenSlug } from "./qa-helpers";
 
 /**
  * OD — offer details page layout (fix/production-presentation). LOCAL STACK ONLY: temporary offers, removed afterwards.
@@ -127,7 +127,7 @@ test("OD4 an offer published from the admin is on the public page at once — th
   const admin = await newLoggedIn(browser, "admin", "/admin/content/offers/new");
   const form = admin.getByTestId("offer-form");
   await form.locator('input[name="title"]').fill(ADMIN.title);
-  await admin.getByTestId("slug-hint").fill(ADMIN.slug.replace(/-/g, " "));
+  await setHiddenSlug(admin, ADMIN.slug);
   await form.locator('[name="description"]').fill(SILVER_TEXT);
   await form.getByRole("button", { name: "معاينة" }).click();
   await admin.waitForURL(/\/preview$/);

@@ -33,8 +33,10 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
     const { data } = await supabase.auth.mfa.listFactors();
     return (
       <>
-        <h1 className="mb-2 text-3xl font-bold">التحقق بخطوتين</h1>
-        <p className="mb-8 text-on-cream-muted">أدخل الرمز من تطبيق المصادقة لإكمال الدخول.</p>
+        <div>
+          <h1 className="text-[28px] leading-[1.3] font-semibold">رمز التحقق</h1>
+          <p className="text-adm-muted">افتح تطبيق التحقق على جوالك واكتب الرمز المكوّن من 6 أرقام. هذه الخطوة لفريق الاستوديو فقط.</p>
+        </div>
         <MfaForm next={safeNext(next, "staff")} hasFactor={Boolean(data?.totp?.length)} />
       </>
     );
@@ -45,17 +47,17 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
   const notice = NOTICES[one(sp.error)];
   return (
     <>
-      <h1 className="mb-2 text-3xl font-bold">
-        تسجيل الدخول<span className="text-gold">.</span>
-      </h1>
-      <p className="mb-8 text-on-cream-muted">ادخل بالبريد الإلكتروني الذي سجّلناه لك في الاستوديو.</p>
+      <div>
+        <h1 className="text-[28px] leading-[1.3] font-semibold">تسجيل الدخول</h1>
+        <p className="text-adm-muted">ادخل بالبريد الإلكتروني الذي سجّلناه لك في الاستوديو.</p>
+      </div>
       {one(sp.signed_out) ? (
-        <p role="status" className="mb-6 rounded-sm border border-cream-line bg-cream-2 px-4 py-3">
+        <p role="status" className="rounded-adm bg-adm-hidden-bg px-3.5 py-3">
           تم تسجيل خروجك بأمان.
         </p>
       ) : null}
       {notice ? (
-        <p role="alert" className="mb-6 rounded-sm border border-danger/40 bg-danger/5 px-4 py-3 text-danger">
+        <p role="alert" className="rounded-adm bg-adm-danger-bg px-3.5 py-3 text-adm-danger-text">
           {notice}
         </p>
       ) : null}

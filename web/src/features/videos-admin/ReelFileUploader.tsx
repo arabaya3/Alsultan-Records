@@ -65,7 +65,7 @@ export function ReelFileUploader({ videoId, current }: { videoId: string; curren
           onClick={async () => {
             await removeReelFile(current.id);
           }}
-          className="min-h-11 rounded-sm border border-cream-line px-4"
+          className="min-h-11 rounded-sm border border-adm-ink/10 px-4"
         >
           حذف الملف (يبقى رابط YouTube)
         </button>
@@ -74,7 +74,7 @@ export function ReelFileUploader({ videoId, current }: { videoId: string; curren
   }
   return (
     <div data-testid="reel-file" data-status={state} className="space-y-3 text-sm">
-      <p className="text-on-cream-muted">ملف MP4 أو MOV حتى 500 ميغابايت، يفضّل عمودي. يُرفع مباشرة إلى التخزين، ويمكن متابعته بعد انقطاع باختيار الملف نفسه.</p>
+      <p className="text-adm-muted">ملف MP4 أو MOV حتى 500 ميغابايت، يفضّل عمودي. يُرفع مباشرة إلى التخزين، ويمكن متابعته بعد انقطاع باختيار الملف نفسه.</p>
       <input
         type="file"
         accept="video/mp4,video/quicktime"
@@ -89,13 +89,13 @@ export function ReelFileUploader({ videoId, current }: { videoId: string; curren
       {state === "uploading" ? (
         <div className="flex items-center gap-3">
           <progress max={total || 1} value={sent} className="w-full" aria-label="تقدم الرفع" />
-          <button type="button" onClick={() => stop.current?.abort()} className="min-h-11 rounded-sm border border-cream-line px-3">
+          <button type="button" onClick={() => stop.current?.abort()} className="min-h-11 rounded-sm border border-adm-ink/10 px-3">
             إيقاف
           </button>
         </div>
       ) : null}
       {state === "done" ? <p role="status">اكتمل الرفع. حدّث الصفحة لرؤية الحالة.</p> : null}
-      {message ? <p role="alert" className="text-danger">{message}</p> : null}
+      {message ? <p role="alert" className="text-adm-danger-text">{message}</p> : null}
     </div>
   );
 }

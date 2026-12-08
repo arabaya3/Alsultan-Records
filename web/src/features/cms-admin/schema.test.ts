@@ -47,7 +47,7 @@ describe("cms schema", () => {
     expect(offerBadge({ status: "published", starts_on: null, ends_on: "2026-10-18" }, t).label).toBe("ساري");
     expect(offerBadge({ status: "published", starts_on: null, ends_on: "2026-10-17" }, t).label).toBe("منتهي");
     expect(offerBadge({ status: "published", starts_on: "2026-10-19", ends_on: null }, t).label).toBe("مجدول");
-    expect(offerBadge({ status: "draft", starts_on: null, ends_on: null }, t).label).toBe("مسودة");
+    expect(offerBadge({ status: "draft", starts_on: null, ends_on: null }, t).label).toBe("مسودة · لا يراها الزوار");
   });
 });
 

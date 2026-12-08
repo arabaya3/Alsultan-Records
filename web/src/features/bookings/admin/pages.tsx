@@ -121,7 +121,7 @@ export async function BookingDetail({ params }: { params: IdParams }) {
                 <Field label="ملاحظة (اختياري)"><input name="note" maxLength={2000} className={inputCls} /></Field>
               </ActionForm>
             ) : (
-              <p className="text-sm text-on-cream-muted">هذا الطلب في مرحلة نهائية ولا يمكن نقله.</p>
+              <p className="text-sm text-adm-muted">هذا الطلب في مرحلة نهائية ولا يمكن نقله.</p>
             )}
           </Card>
           <Card title="تحويل إلى مناسبة">
@@ -141,13 +141,13 @@ export async function BookingDetail({ params }: { params: IdParams }) {
           <Card title="سجل المراحل">
             <ol className="space-y-2 text-sm">
               {hist.data?.map((h) => (
-                <li key={h.id} className="flex flex-wrap justify-between gap-2 border-b border-cream-line pb-2 last:border-0">
+                <li key={h.id} className="flex flex-wrap justify-between gap-2 border-b border-adm-ink/10 pb-2 last:border-0">
                   <span>
                     {h.from_status ? `${BOOKING_STATUS[h.from_status]} ← ` : ""}
                     <strong>{BOOKING_STATUS[h.to_status]}</strong>
-                    {h.note ? <span className="block text-on-cream-muted">{h.note}</span> : null}
+                    {h.note ? <span className="block text-adm-muted">{h.note}</span> : null}
                   </span>
-                  <span className="text-on-cream-muted">{fmtDateTime(h.created_at)}</span>
+                  <span className="text-adm-muted">{fmtDateTime(h.created_at)}</span>
                 </li>
               ))}
             </ol>

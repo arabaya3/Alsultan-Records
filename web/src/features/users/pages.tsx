@@ -26,15 +26,15 @@ const ROLE_SCOPE: Record<Role, string> = {
 const addBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-navy px-5 text-sm font-semibold text-ivory transition-colors hover:bg-ink-2";
 const moreBtn =
-  "inline-flex size-11 items-center justify-center rounded-lg border border-cream-line bg-[#fffdf8] text-on-cream transition-colors hover:border-on-cream-muted";
+  "inline-flex size-11 items-center justify-center rounded-lg border border-adm-ink/10 bg-adm-card text-adm-ink transition-colors hover:border-on-cream-muted";
 
 function RoleScopeList() {
   return (
-    <dl data-testid="role-scope" className="grid gap-x-4 gap-y-1.5 rounded-lg border border-cream-line bg-cream-2/60 p-3 text-sm sm:grid-cols-[auto_1fr]">
+    <dl data-testid="role-scope" className="grid gap-x-4 gap-y-1.5 rounded-lg border border-adm-ink/10 bg-adm-ground/60 p-3 text-sm sm:grid-cols-[auto_1fr]">
       {ACCOUNT_ROLES.map((r) => (
         <div key={r} className="contents">
           <dt className="font-semibold">{ROLE_LABEL[r]}</dt>
-          <dd className="text-on-cream-muted">{ROLE_SCOPE[r]}</dd>
+          <dd className="text-adm-muted">{ROLE_SCOPE[r]}</dd>
         </div>
       ))}
     </dl>
@@ -132,14 +132,14 @@ function UserActions({ u }: { u: Row }) {
             <RoleScopeList />
           </ActionForm>
         </section>
-        <section aria-labelledby={`pw-${u.id}`} className="space-y-3 border-t border-cream-line pt-5" data-testid="set-password">
+        <section aria-labelledby={`pw-${u.id}`} className="space-y-3 border-t border-adm-ink/10 pt-5" data-testid="set-password">
           <h3 id={`pw-${u.id}`} className="font-semibold">تعيين كلمة سر</h3>
           <ActionForm action={setUserPassword} submitLabel="حفظ كلمة السر" kind="primary" resetOnSuccess>
             <input type="hidden" name="id" value={u.id} />
             <PasswordFields hint="10 أحرف على الأقل." />
           </ActionForm>
         </section>
-        <section aria-labelledby={`st-${u.id}`} className="space-y-3 border-t border-cream-line pt-5">
+        <section aria-labelledby={`st-${u.id}`} className="space-y-3 border-t border-adm-ink/10 pt-5">
           <h3 id={`st-${u.id}`} className="font-semibold">حالة الحساب</h3>
           <ActionForm
             action={setUserDisabled}
@@ -182,10 +182,10 @@ export async function UsersPage({ searchParams }: { searchParams: SP }) {
         <LoadError />
       ) : (
         <>
-          <div role="region" tabIndex={0} aria-label="جدول المستخدمين" className="relative overflow-x-auto rounded-xl border border-cream-line bg-[#fffdf8]">
+          <div role="region" tabIndex={0} aria-label="جدول المستخدمين" className="relative overflow-x-auto rounded-xl border border-adm-ink/10 bg-adm-card">
             <table className="w-full min-w-[680px] border-collapse text-sm" data-testid="users-table">
               <thead>
-                <tr className="bg-cream-2 text-xs text-on-cream-muted">
+                <tr className="bg-adm-ground text-xs text-adm-muted">
                   {HEAD.map((h, i) => (
                     <th key={h} scope="col" className={`px-4 py-3 font-semibold ${i === HEAD.length - 1 ? "text-center" : "text-start"}`}>
                       {h}
@@ -193,7 +193,7 @@ export async function UsersPage({ searchParams }: { searchParams: SP }) {
                   ))}
                 </tr>
               </thead>
-              <tbody className="[&>tr]:border-t [&>tr]:border-cream-line [&_td]:px-4 [&_td]:py-3.5 [&_td]:align-middle">
+              <tbody className="[&>tr]:border-t [&>tr]:border-adm-ink/10 [&_td]:px-4 [&_td]:py-3.5 [&_td]:align-middle">
                 {data?.map((u) => {
                   const self = u.id === session.userId;
                   const name = u.full_name ?? "—";
@@ -201,15 +201,15 @@ export async function UsersPage({ searchParams }: { searchParams: SP }) {
                     <tr key={u.id} data-testid="user-row">
                       <td>
                         <div className="flex items-center gap-3">
-                          <span aria-hidden="true" className={`inline-flex size-10 shrink-0 items-center justify-center rounded-lg font-semibold text-gold-press ${self ? "bg-gold/25" : "bg-cream-2"}`}>
+                          <span aria-hidden="true" className={`inline-flex size-10 shrink-0 items-center justify-center rounded-lg font-semibold text-adm-gold-deep ${self ? "bg-adm-gold/25" : "bg-adm-ground"}`}>
                             {(u.full_name ?? "").match(/[\p{L}\p{N}]/u)?.[0] ?? "؟"}
                           </span>
                           <div className="min-w-0">
                             <p className="font-semibold">
                               <bdi dir={bidiDir(name)}>{name}</bdi>
-                              {self ? <span className="ms-1 text-xs font-normal text-on-cream-muted">(أنت)</span> : null}
+                              {self ? <span className="ms-1 text-xs font-normal text-adm-muted">(أنت)</span> : null}
                             </p>
-                            <p dir="ltr" className="text-end text-xs text-on-cream-muted">{u.phone ?? "—"}</p>
+                            <p dir="ltr" className="text-end text-xs text-adm-muted">{u.phone ?? "—"}</p>
                           </div>
                         </div>
                       </td>
@@ -220,14 +220,14 @@ export async function UsersPage({ searchParams }: { searchParams: SP }) {
                           {u.mfa_required ? <Badge>تحقق بخطوتين</Badge> : null}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap text-on-cream-muted">{fmtDate(u.created_at)}</td>
+                      <td className="whitespace-nowrap text-adm-muted">{fmtDate(u.created_at)}</td>
                       <td className="text-center">{self ? <span aria-label="لا إجراءات على حسابك هنا">—</span> : <UserActions u={u} />}</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-            {!data?.length ? <p className="px-4 py-8 text-center text-on-cream-muted">لا توجد سجلات مطابقة.</p> : null}
+            {!data?.length ? <p className="px-4 py-8 text-center text-adm-muted">لا توجد سجلات مطابقة.</p> : null}
           </div>
           <Pagination base="/admin/users" page={page} total={count ?? 0} size={PAGE_SIZE} params={params} />
         </>

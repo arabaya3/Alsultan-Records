@@ -16,16 +16,15 @@ export function PageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3.5">
+      <div className="min-w-0 flex-[1_1_280px]">
         {back ? (
-          <Link href={back.href} className="mb-1 inline-flex min-h-6 items-center text-sm text-on-cream-muted hover:text-on-cream">
+          <Link href={back.href} className="mb-4 inline-flex min-h-6 items-center text-sm text-adm-gold-deep no-underline hover:text-[#5e4512]">
             → {back.label}
           </Link>
         ) : null}
-        <h1 className="font-display text-3xl leading-tight font-bold tracking-tight md:text-[2.75rem]">{title}</h1>
-        {lead ? <div className="mt-2 text-base text-on-cream-muted md:text-lg">{lead}</div> : null}
-        <span aria-hidden="true" className="mt-4 block h-0.5 w-20 rounded-full bg-gold" />
+        <h1 className="text-[28px] leading-[1.3] font-semibold">{title}</h1>
+        {lead ? <div className="text-adm-muted">{lead}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -46,12 +45,11 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section id={id} className={`min-w-0 rounded-xl border border-cream-line bg-[#fffdf8] shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)] ${className}`}>
+    <section id={id} className={`min-w-0 rounded-adm-card border border-adm-ink/6 bg-adm-card shadow-adm-card ${className}`}>
       {title ? (
-        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5">
+        <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-[18px]">
           <div>
-            <h2 className="font-display text-xl font-bold">{title}</h2>
-            <span aria-hidden="true" className="mt-2 block h-0.5 w-12 rounded-full bg-gold" />
+            <h2 className="text-lg font-semibold">{title}</h2>
           </div>
           {actions}
         </div>
@@ -62,17 +60,17 @@ export function Card({
 }
 
 const TONES = {
-  neutral: "bg-cream-2 text-on-cream border-cream-line",
-  gold: "bg-gold/20 text-on-cream border-gold/60",
-  success: "bg-success/10 text-success border-success/40",
-  danger: "bg-danger/10 text-danger border-danger/40",
-  ink: "bg-ink text-on-dark border-ink",
+  neutral: "bg-adm-hidden-bg text-adm-hidden border-transparent",
+  gold: "bg-adm-draft-bg text-adm-draft border-transparent",
+  success: "bg-adm-pub-bg text-adm-pub border-transparent",
+  danger: "bg-adm-danger-bg text-adm-danger-text border-transparent",
+  ink: "bg-adm-night text-adm-side-text border-adm-night",
 } as const;
 export type Tone = keyof typeof TONES;
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: Tone }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-sm border px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}>
+    <span className={`inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-[13px] ${TONES[tone]}`}>
       {children}
     </span>
   );
@@ -81,10 +79,10 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 export function Table({ head, children, empty, label }: { head: string[]; children: ReactNode; empty?: boolean; label?: string }) {
   return (
     // Focusable scroll region: keyboard users can scroll the table horizontally on narrow screens.
-    <div role="region" tabIndex={0} aria-label={label ?? `جدول: ${head.join("، ")}`} className="overflow-x-auto rounded-md border border-cream-line bg-[#fffdf8]">
+    <div role="region" tabIndex={0} aria-label={label ?? `جدول: ${head.join("، ")}`} className="overflow-x-auto rounded-adm-card border border-adm-ink/6 bg-adm-card shadow-adm-card">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
-          <tr className="border-b border-cream-line bg-cream-2 text-start text-xs text-on-cream-muted">
+          <tr className="border-b border-adm-ink/6 text-start text-[13px] text-adm-muted">
             {head.map((h) => (
               <th key={h} scope="col" className="px-3 py-2 text-start font-medium">
                 {h}
@@ -92,11 +90,11 @@ export function Table({ head, children, empty, label }: { head: string[]; childr
             ))}
           </tr>
         </thead>
-        <tbody className="[&>tr]:border-b [&>tr]:border-cream-line [&>tr:last-child]:border-0 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-top">
+        <tbody className="[&>tr]:border-b [&>tr]:border-adm-ink/6 [&>tr:last-child]:border-0 [&>tr:hover]:bg-[#fbf7ee] [&_td]:px-3 [&_td]:py-3.5 [&_td]:align-top">
           {children}
         </tbody>
       </table>
-      {empty ? <p className="px-4 py-8 text-center text-on-cream-muted">لا توجد سجلات مطابقة.</p> : null}
+      {empty ? <p className="px-4 py-8 text-center text-adm-muted">لا توجد سجلات مطابقة.</p> : null}
     </div>
   );
 }
@@ -132,10 +130,10 @@ export function Pagination({
   param?: string;
 }) {
   const pages = Math.max(1, Math.ceil(total / size));
-  if (pages <= 1) return <p className="mt-3 text-xs text-on-cream-muted">{total} سجل</p>;
+  if (pages <= 1) return <p className="mt-3 text-sm text-adm-muted">{total} سجل</p>;
   return (
     <nav aria-label="الصفحات" className="mt-3 flex items-center justify-between gap-3 text-sm">
-      <span className="text-on-cream-muted">
+      <span className="text-adm-muted">
         صفحة {page} من {pages} · {total} سجل
       </span>
       <span className="flex gap-2">
@@ -177,8 +175,8 @@ export function FilterChips({
             key={o.value || "all"}
             href={buildHref(base, params, { [param]: o.value || null, page: null })}
             aria-current={active ? "true" : undefined}
-            className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium transition-colors ${
-              active ? "border-navy bg-navy text-ivory" : "border-cream-line bg-[#fffdf8] hover:border-on-cream-muted"
+            className={`inline-flex h-11 items-center rounded-full border px-4 no-underline transition-colors ${
+              active ? "border-adm-ink bg-adm-ink text-adm-ground" : "border-adm-ink/20 bg-transparent text-adm-ink hover:border-adm-ink/40"
             }`}
           >
             {o.label}
@@ -211,8 +209,8 @@ export function SearchBox({
       <label className="sr-only" htmlFor="admin-q">
         بحث
       </label>
-      <input id="admin-q" name="q" type="search" defaultValue={q} placeholder={placeholder} className="field !min-h-11 !rounded-xl !ps-11" />
-      <button type="submit" aria-label="بحث" className="absolute start-1 inline-flex size-10 items-center justify-center rounded-lg text-on-cream-muted hover:text-on-cream">
+      <input id="admin-q" name="q" type="search" defaultValue={q} placeholder={placeholder} className="field !h-11 !min-h-11 !rounded-adm !border-adm-ink/20 !bg-adm-card !ps-11" />
+      <button type="submit" aria-label="بحث" className="absolute start-1 inline-flex size-10 items-center justify-center rounded-lg text-adm-muted hover:text-adm-ink">
         <SearchIcon />
       </button>
     </form>
@@ -244,7 +242,7 @@ export function Segmented({
   testId?: string;
 }) {
   return (
-    <nav aria-label={label} className="mb-6 flex flex-wrap gap-2 border-b border-cream-line pb-4" data-testid={testId}>
+    <nav aria-label={label} className="mb-4 flex flex-wrap gap-2" data-testid={testId}>
       {tabs.map((t) => {
         const on = (t.key ?? t.href) === current;
         return (
@@ -252,11 +250,11 @@ export function Segmented({
             key={t.key ?? t.href}
             href={t.href}
             aria-current={on ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-colors ${
-              on ? "border-navy bg-navy text-ivory shadow-[inset_0_-2px_0_var(--color-gold)]" : "border-cream-line bg-[#fffdf8] text-on-cream hover:border-on-cream-muted"
+            className={`inline-flex h-11 items-center gap-2 rounded-full border px-4 no-underline transition-colors ${
+              on ? "border-adm-ink bg-adm-ink text-adm-ground" : "border-adm-ink/20 bg-transparent text-adm-ink hover:border-adm-ink/40"
             }`}
           >
-            {t.icon ? <span aria-hidden="true" className={on ? "text-gold" : "text-on-cream-muted"}>{t.icon}</span> : null}
+            {t.icon ? <span aria-hidden="true" className={on ? "text-adm-gold" : "text-adm-muted"}>{t.icon}</span> : null}
             {t.label}
           </a>
         );
@@ -268,7 +266,7 @@ export function Segmented({
 /** A compact list: one bordered rounded block, rows separated by hairlines (the designs' list cards). */
 export function ListCard({ children, label, testId }: { children: ReactNode; label?: string; testId?: string }) {
   return (
-    <ul aria-label={label} data-testid={testId} className="divide-y divide-cream-line overflow-visible rounded-2xl border border-cream-line bg-[#fffdf8] shadow-[0_8px_24px_-20px_rgb(60_45_20/0.4)]">
+    <ul aria-label={label} data-testid={testId} className="divide-y divide-adm-ink/6 overflow-visible rounded-adm-card border border-adm-ink/6 bg-adm-card shadow-adm-card">
       {children}
     </ul>
   );
@@ -277,30 +275,30 @@ export function ListCard({ children, label, testId }: { children: ReactNode; lab
 /** Empty list / day: an icon in a soft circle, a title and one line of help. */
 export function EmptyState({ title, body, icon, action }: { title: string; body?: ReactNode; icon?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center px-6 py-10 text-center" role="status">
+    <div className="flex flex-col items-center px-5 py-12 text-center" role="status">
       {icon ? (
-        <span aria-hidden="true" className="mb-4 inline-flex size-24 items-center justify-center rounded-full bg-gold/15 text-gold-press">
+        <span aria-hidden="true" className="mb-3 inline-flex size-16 items-center justify-center rounded-full bg-adm-gold/15 text-adm-gold-deep">
           {icon}
         </span>
       ) : null}
-      <p className="font-display text-xl font-bold text-on-cream">{title}</p>
-      {body ? <p className="mt-2 max-w-sm text-on-cream-muted">{body}</p> : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+      <p className="text-lg font-semibold">{title}</p>
+      {body ? <p className="max-w-sm text-adm-muted">{body}</p> : null}
+      {action ? <div className="mt-3.5">{action}</div> : null}
     </div>
   );
 }
 
 export function btn(kind: "primary" | "secondary" | "ghost" | "danger" = "secondary", extra = "") {
   const base =
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-11 items-center justify-center gap-2 rounded-adm px-4 no-underline transition-[background,transform] duration-150 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50";
   const k =
     kind === "primary"
-      ? "bg-gradient-to-b from-[#f0c865] to-gold text-ink shadow-[0_6px_16px_-10px_rgb(150_110_20/0.8)] hover:from-gold hover:to-gold-press"
+      ? "min-h-12 bg-adm-gold px-[22px] font-semibold text-adm-night hover:bg-adm-gold-hover"
       : kind === "danger"
-        ? "border border-danger/50 text-danger hover:bg-danger/10"
+        ? "bg-transparent text-adm-danger-text hover:bg-adm-danger-bg"
         : kind === "ghost"
-          ? "border border-cream-line bg-[#fffdf8] hover:border-on-cream-muted"
-          : "bg-ink text-on-dark hover:bg-ink-2";
+          ? "border border-adm-ink/20 bg-transparent text-adm-ink hover:border-adm-ink/40"
+          : "border border-adm-ink bg-transparent font-medium text-adm-ink hover:bg-adm-ink/5";
   return `${base} ${k} ${extra}`;
 }
 
@@ -316,27 +314,27 @@ export function Field({
   className?: string;
 }) {
   return (
-    <label className={`block text-sm ${className}`}>
-      <span className="mb-1 block font-medium">{label}</span>
+    <label className={`flex flex-col gap-[5px] ${className}`}>
+      <span className="font-medium">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-on-cream-muted">{hint}</span> : null}
+      {hint ? <span className="text-[13px] text-adm-muted">{hint}</span> : null}
     </label>
   );
 }
 
-export const inputCls = "field !min-h-11 !py-1.5 text-sm";
+export const inputCls = "field !min-h-12 !rounded-adm !border-adm-ink/22 !bg-white !py-1.5";
 
 export function Stat({ label, value, href, tone }: { label: string; value: ReactNode; href?: string; tone?: Tone }) {
   const inner = (
     <div
-      className={`h-full rounded-md border bg-[#fffdf8] p-4 ${tone === "gold" ? "border-gold" : tone === "danger" ? "border-danger/50" : "border-cream-line"}`}
+      className={`h-full rounded-adm bg-adm-ground px-3.5 py-3 ${tone === "gold" ? "ring-1 ring-adm-gold" : tone === "danger" ? "ring-1 ring-adm-danger/50" : ""}`}
     >
-      <p className="text-xs text-on-cream-muted">{label}</p>
-      <p className="mt-1 font-display text-2xl font-bold">{value}</p>
+      <p className="text-[26px] leading-[1.2] font-semibold">{value}</p>
+      <p className="text-sm text-adm-muted">{label}</p>
     </div>
   );
   return href ? (
-    <Link href={href} className="block hover:opacity-90">
+    <Link href={href} className="block text-adm-ink no-underline hover:opacity-90">
       {inner}
     </Link>
   ) : (
@@ -349,7 +347,7 @@ export function DL({ items }: { items: [string, ReactNode][] }) {
     <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-2 text-sm">
       {items.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt className="text-on-cream-muted">{k}</dt>
+          <dt className="text-adm-muted">{k}</dt>
           <dd className="min-w-0 break-words">{v ?? "—"}</dd>
         </div>
       ))}
@@ -358,12 +356,12 @@ export function DL({ items }: { items: [string, ReactNode][] }) {
 }
 
 export function Notice({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
-  return <div className={`rounded-md border px-4 py-3 text-sm ${TONES[tone]}`}>{children}</div>;
+  return <div className={`rounded-adm border px-3.5 py-3 ${TONES[tone]}`}>{children}</div>;
 }
 
 export function LoadError({ what = "البيانات" }: { what?: string }) {
   return (
-    <div role="alert" className="rounded-md border border-danger/40 bg-danger/5 px-4 py-6 text-sm">
+    <div role="alert" className="rounded-adm bg-adm-danger-bg px-3.5 py-3 text-adm-danger-text">
       تعذّر تحميل {what} الآن. حدّث الصفحة بعد قليل.
     </div>
   );
@@ -372,9 +370,9 @@ export function LoadError({ what = "البيانات" }: { what?: string }) {
 export function PageSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label="جارِ التحميل" className="space-y-4">
-      <div className="h-8 w-48 animate-pulse rounded-sm bg-cream-line/70" />
-      <div className="h-40 animate-pulse rounded-md bg-cream-line/50" />
-      <div className="h-64 animate-pulse rounded-md bg-cream-line/40" />
+      <div className="h-8 w-48 animate-pulse rounded-adm bg-adm-hidden-bg" />
+      <div className="h-40 animate-pulse rounded-adm-card bg-adm-hidden-bg/70" />
+      <div className="h-64 animate-pulse rounded-adm-card bg-adm-hidden-bg/50" />
     </div>
   );
 }

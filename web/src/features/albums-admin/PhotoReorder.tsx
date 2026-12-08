@@ -65,7 +65,7 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
 
   return (
     <div data-testid="photo-reorder">
-      <p className="mb-2 text-sm text-on-cream-muted">اسحب الصورة إلى مكانها، أو استخدم «تقديم» و«تأخير»، ثم اضغط «حفظ الترتيب».</p>
+      <p className="mb-2 text-sm text-adm-muted">اسحب الصورة إلى مكانها، أو استخدم «تقديم» و«تأخير»، ثم اضغط «حفظ الترتيب».</p>
       <ol ref={listRef} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label="ترتيب الصور">
         {order.map((p, i) => (
           <li
@@ -78,13 +78,13 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
               setDrag(null);
             }}
             data-photo-id={p.id}
-            className={`cursor-grab rounded-sm border p-1 text-center text-xs ${drag === i ? "border-gold" : "border-cream-line"}`}
+            className={`cursor-grab rounded-sm border p-1 text-center text-xs ${drag === i ? "border-adm-gold" : "border-adm-ink/10"}`}
           >
             {p.thumb ? (
               // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
-              <img src={p.thumb} alt="" className="aspect-square w-full rounded-sm bg-cream-2 object-cover" draggable={false} />
+              <img src={p.thumb} alt="" className="aspect-square w-full rounded-sm bg-adm-ground object-cover" draggable={false} />
             ) : (
-              <div className="aspect-square w-full rounded-sm bg-cream-2" />
+              <div className="aspect-square w-full rounded-sm bg-adm-ground" />
             )}
             <div className="mt-1 flex items-center justify-between gap-1">
               <button
@@ -93,7 +93,7 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
                 onClick={(e) => move(i, i - 1, e.detail === 0)}
                 disabled={i === 0}
                 aria-label={`تقديم ${p.label} (الموضع ${arNum(i + 1)})`}
-                className="min-h-11 min-w-11 rounded-sm border border-cream-line hover:border-gold disabled:opacity-40"
+                className="min-h-11 min-w-11 rounded-sm border border-adm-ink/10 hover:border-adm-gold disabled:opacity-40"
               >
                 <span aria-hidden="true">↑</span>
               </button>
@@ -104,7 +104,7 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
                 onClick={(e) => move(i, i + 1, e.detail === 0)}
                 disabled={i === order.length - 1}
                 aria-label={`تأخير ${p.label} (الموضع ${arNum(i + 1)})`}
-                className="min-h-11 min-w-11 rounded-sm border border-cream-line hover:border-gold disabled:opacity-40"
+                className="min-h-11 min-w-11 rounded-sm border border-adm-ink/10 hover:border-adm-gold disabled:opacity-40"
               >
                 <span aria-hidden="true">↓</span>
               </button>
@@ -127,11 +127,11 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
               router.refresh();
             })
           }
-          className="inline-flex min-h-11 items-center rounded-sm bg-gold px-4 text-sm font-medium text-ink hover:bg-gold-press disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-sm bg-adm-gold px-4 text-sm font-medium text-ink hover:bg-adm-gold-hover disabled:opacity-50"
         >
           {pending ? "جارٍ الحفظ…" : "حفظ الترتيب"}
         </button>
-        {dirty ? <span className="text-xs text-on-cream-muted">تغييرات غير محفوظة</span> : null}
+        {dirty ? <span className="text-xs text-adm-muted">تغييرات غير محفوظة</span> : null}
         {msg ? (
           <span role="status" data-testid="photo-reorder-msg" className="text-sm">
             {msg}

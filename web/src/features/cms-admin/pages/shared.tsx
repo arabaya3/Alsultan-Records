@@ -9,7 +9,7 @@ import { LONG_TEXT, LONG_TEXT_HINT } from "@/lib/text-limits";
 export function CmsLoadError({ error, what }: { error?: { code?: string } | null; what: string }) {
   if (error?.code === "42P01" || error?.code === "PGRST205" || error?.code === "42703" || error?.code === "PGRST204") {
     return (
-      <div role="alert" className="rounded-md border border-gold/60 bg-gold/10 px-4 py-6 text-sm">
+      <div role="alert" className="rounded-md border border-adm-gold/60 bg-adm-gold/10 px-4 py-6 text-sm">
         قسم «{what}» يحتاج تحديث قاعدة البيانات (ترحيلات محتوى الموقع). بعد تطبيقها تظهر هنا تلقائياً.
       </div>
     );
@@ -21,22 +21,22 @@ export function CmsLoadError({ error, what }: { error?: { code?: string } | null
 export function CheckList({ name, legend, options, selected, max }: { name: string; legend: string; options: Opt[]; selected: string[]; max?: number }) {
   const set = new Set(selected);
   return (
-    <details className="rounded-md border border-cream-line p-2 text-sm" open={selected.length > 0}>
+    <details className="rounded-md border border-adm-ink/10 p-2 text-sm" open={selected.length > 0}>
       <summary className="min-h-10 cursor-pointer py-2 font-medium">
         {legend} {selected.length ? `(${selected.length})` : ""}
       </summary>
       {options.length ? (
         <fieldset>
           <legend className="sr-only">{legend}</legend>
-          {max ? <p className="mb-1 text-xs text-on-cream-muted">حتى {max} عناصر.</p> : null}
+          {max ? <p className="mb-1 text-xs text-adm-muted">حتى {max} عناصر.</p> : null}
           <ul className="grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
             {options.map((o) => (
               <li key={o.id}>
-                <label className="flex min-h-10 items-center gap-2 rounded-sm px-1 hover:bg-cream-2">
+                <label className="flex min-h-10 items-center gap-2 rounded-sm px-1 hover:bg-adm-ground">
                   <input type="checkbox" name={name} value={o.id} defaultChecked={set.has(o.id)} />
                   <span className="min-w-0 break-words">
                     {o.title}
-                    {o.hidden ? <span className="text-xs text-on-cream-muted"> (مخفي)</span> : null}
+                    {o.hidden ? <span className="text-xs text-adm-muted"> (مخفي)</span> : null}
                   </span>
                 </label>
               </li>
@@ -44,7 +44,7 @@ export function CheckList({ name, legend, options, selected, max }: { name: stri
           </ul>
         </fieldset>
       ) : (
-        <p className="text-on-cream-muted">لا توجد عناصر بعد.</p>
+        <p className="text-adm-muted">لا توجد عناصر بعد.</p>
       )}
     </details>
   );
@@ -62,7 +62,7 @@ export function SectionIntroCard({ section, sectionKey, note }: { section: Secti
 export function SectionIntroForm({ section, sectionKey, note }: { section: SectionRow | null; sectionKey: string; note?: ReactNode }) {
   return (
     <>
-      {note ? <p className="mb-3 text-sm text-on-cream-muted">{note}</p> : null}
+      {note ? <p className="mb-3 text-sm text-adm-muted">{note}</p> : null}
       <CmsForm action={saveSectionIntro} testId={`section-intro-${sectionKey}`}>
         <input type="hidden" name="key" value={sectionKey} />
         <div className="grid gap-3">

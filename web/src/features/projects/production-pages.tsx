@@ -60,7 +60,7 @@ export async function ProductionList({ searchParams }: { searchParams: SP }) {
                 <td><RowLink href={`/admin/production/${d.id}`}>{d.title}</RowLink></td>
                 <td><Link className="underline-offset-4 hover:underline" href={`/admin/events/${d.event_id}`}>{d.events?.title ?? "—"}</Link></td>
                 <td>{DELIVERABLE_KIND[d.kind]}</td>
-                <td className={d.due_at && d.due_at < now && !["approved", "delivered"].includes(d.status) ? "text-danger" : ""}>{fmtDate(d.due_at)}</td>
+                <td className={d.due_at && d.due_at < now && !["approved", "delivered"].includes(d.status) ? "text-adm-danger-text" : ""}>{fmtDate(d.due_at)}</td>
                 <td><Badge tone={d.status === "revision_requested" ? "gold" : d.status === "delivered" ? "success" : "neutral"}>{DELIVERABLE_STATUS[d.status]}</Badge></td>
               </tr>
             ))}
@@ -124,7 +124,7 @@ export async function DeliverableDetail({ params }: { params: IdParams }) {
             <p className="font-medium">طلبات التعديل من العميل</p>
             <ul className="mt-1 space-y-1">
               {revisionNotes.map((r) => (
-                <li key={r.id}><span className="text-on-cream-muted">{fmtDateTime(r.at)}:</span> {r.note}</li>
+                <li key={r.id}><span className="text-adm-muted">{fmtDateTime(r.at)}:</span> {r.note}</li>
               ))}
               {!revisionNotes.length ? <li>طلب العميل تعديلاً (التفاصيل في التعليقات على النسخة).</li> : null}
             </ul>
@@ -167,14 +167,14 @@ export async function DeliverableDetail({ params }: { params: IdParams }) {
           {revs.data?.map((r) => {
             const comments = [...(r.video_comments ?? [])].sort((a, b) => a.timecode_ms - b.timecode_ms);
             return (
-              <Card key={r.id} title={`النسخة ${r.revision_no}`} actions={<span className="text-xs text-on-cream-muted">{fmtDateTime(r.created_at)}</span>}>
+              <Card key={r.id} title={`النسخة ${r.revision_no}`} actions={<span className="text-xs text-adm-muted">{fmtDateTime(r.created_at)}</span>}>
                 {r.notes ? <p className="mb-2 whitespace-pre-wrap text-sm">{r.notes}</p> : null}
-                <p className="mb-3 text-xs text-on-cream-muted">{r.media_assets ? `الملف: ${r.media_assets.path.split("/").pop()}` : "بدون ملف"}</p>
+                <p className="mb-3 text-xs text-adm-muted">{r.media_assets ? `الملف: ${r.media_assets.path.split("/").pop()}` : "بدون ملف"}</p>
                 <h3 className="mb-1 text-sm font-medium">تعليقات الفيديو ({comments.length})</h3>
-                <ul className="mb-3 divide-y divide-cream-line text-sm">
+                <ul className="mb-3 divide-y divide-adm-ink/10 text-sm">
                   {comments.map((c) => (
                     <li key={c.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
-                      <span className={c.resolved ? "text-on-cream-muted line-through" : ""}>
+                      <span className={c.resolved ? "text-adm-muted line-through" : ""}>
                         <span dir="ltr" className="me-2 rounded-sm bg-ink px-1.5 py-0.5 font-mono text-xs text-on-dark">{fmtTimecode(c.timecode_ms)}</span>
                         {c.body}
                       </span>
@@ -184,7 +184,7 @@ export async function DeliverableDetail({ params }: { params: IdParams }) {
                       </ActionForm>
                     </li>
                   ))}
-                  {!comments.length ? <li className="py-2 text-on-cream-muted">لا تعليقات.</li> : null}
+                  {!comments.length ? <li className="py-2 text-adm-muted">لا تعليقات.</li> : null}
                 </ul>
                 <ActionForm action={replyComment} submitLabel="إضافة تعليق" kind="ghost" resetOnSuccess>
                   <input type="hidden" name="revision_id" value={r.id} />
@@ -196,7 +196,7 @@ export async function DeliverableDetail({ params }: { params: IdParams }) {
               </Card>
             );
           })}
-          {!revs.data?.length ? <p className="text-sm text-on-cream-muted">لا توجد نسخ بعد.</p> : null}
+          {!revs.data?.length ? <p className="text-sm text-adm-muted">لا توجد نسخ بعد.</p> : null}
         </div>
       </div>
     </>
@@ -282,12 +282,12 @@ export async function AlbumSnapshot({ params }: { params: IdParams }) {
         {items.map((it, i) => {
           const url = it.media_asset_id ? urls.get(it.media_asset_id) : undefined;
           return (
-            <li key={`${it.media_asset_id}-${i}`} className="overflow-hidden rounded-md border border-cream-line bg-[#fffdf8] text-xs">
+            <li key={`${it.media_asset_id}-${i}`} className="overflow-hidden rounded-md border border-adm-ink/10 bg-adm-card text-xs">
               {url ? (
                 // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
                 <img src={url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
               ) : (
-                <div className="grid aspect-square place-items-center bg-cream-2 text-on-cream-muted">لا معاينة</div>
+                <div className="grid aspect-square place-items-center bg-adm-ground text-adm-muted">لا معاينة</div>
               )}
               <p className="p-1.5">{i + 1}{it.note ? ` · ${it.note}` : ""}</p>
             </li>
