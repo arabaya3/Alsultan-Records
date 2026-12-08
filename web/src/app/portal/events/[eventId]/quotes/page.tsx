@@ -20,7 +20,7 @@ async function Quotes({ params }: { params: Promise<{ eventId: string }> }) {
       {quotes.map((q) => (
         <li key={q.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-5 md:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">
+            <h2 className="text-xl font-semibold">
               عرض سعر <span dir="ltr">{q.quote_no}</span>
             </h2>
             <StatusPill status={q.status === "sent" ? "review" : q.status === "accepted" ? "approved" : "in_progress"} label={QUOTE_STATUS[q.status]} />

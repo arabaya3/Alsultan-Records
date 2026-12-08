@@ -161,7 +161,7 @@ export function CmsForm({
         ))}
         <ModalCancel />
         {dirty && !pending ? (
-          <span className="inline-flex items-center gap-1.5 text-xs text-adm-muted">
+          <span className="inline-flex items-center gap-1.5 text-[13px] text-adm-muted">
             <span aria-hidden="true" className="size-2 rounded-full bg-adm-gold" />
             توجد تغييرات غير محفوظة
           </span>

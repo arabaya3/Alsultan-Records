@@ -185,7 +185,7 @@ export async function UsersPage({ searchParams }: { searchParams: SP }) {
           <div role="region" tabIndex={0} aria-label="جدول المستخدمين" className="relative overflow-x-auto rounded-xl border border-adm-ink/10 bg-adm-card">
             <table className="w-full min-w-[680px] border-collapse text-sm" data-testid="users-table">
               <thead>
-                <tr className="bg-adm-ground text-xs text-adm-muted">
+                <tr className="bg-adm-ground text-[13px] text-adm-muted">
                   {HEAD.map((h, i) => (
                     <th key={h} scope="col" className={`px-4 py-3 font-semibold ${i === HEAD.length - 1 ? "text-center" : "text-start"}`}>
                       {h}
@@ -207,9 +207,9 @@ export async function UsersPage({ searchParams }: { searchParams: SP }) {
                           <div className="min-w-0">
                             <p className="font-semibold">
                               <bdi dir={bidiDir(name)}>{name}</bdi>
-                              {self ? <span className="ms-1 text-xs font-normal text-adm-muted">(أنت)</span> : null}
+                              {self ? <span className="ms-1 text-[13px] font-normal text-adm-muted">(أنت)</span> : null}
                             </p>
-                            <p dir="ltr" className="text-end text-xs text-adm-muted">{u.phone ?? "—"}</p>
+                            <p dir="ltr" className="text-end text-[13px] text-adm-muted">{u.phone ?? "—"}</p>
                           </div>
                         </div>
                       </td>

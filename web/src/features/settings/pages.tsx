@@ -34,7 +34,7 @@ export async function SettingsPage() {
                 <label className="flex items-center gap-2 text-sm text-adm-muted">
                   <input type="checkbox" disabled aria-describedby="turnstile-setting-why" defaultChecked={app.data.turnstile_enabled} /> حماية النماذج العامة من الرسائل الآلية
                 </label>
-                <p id="turnstile-setting-why" className="ms-6 mt-1 text-xs text-adm-muted">
+                <p id="turnstile-setting-why" className="ms-6 mt-1 text-[13px] text-adm-muted">
                   هذا الخيار ما بيغيّر شي حالياً: حماية النماذج بتشتغل تلقائياً لما تنضاف مفاتيح Turnstile للخادم، وبدونها النماذج العامة موقّفة.
                 </p>
               </div>

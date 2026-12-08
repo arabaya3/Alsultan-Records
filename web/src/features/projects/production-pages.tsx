@@ -167,15 +167,15 @@ export async function DeliverableDetail({ params }: { params: IdParams }) {
           {revs.data?.map((r) => {
             const comments = [...(r.video_comments ?? [])].sort((a, b) => a.timecode_ms - b.timecode_ms);
             return (
-              <Card key={r.id} title={`النسخة ${r.revision_no}`} actions={<span className="text-xs text-adm-muted">{fmtDateTime(r.created_at)}</span>}>
+              <Card key={r.id} title={`النسخة ${r.revision_no}`} actions={<span className="text-[13px] text-adm-muted">{fmtDateTime(r.created_at)}</span>}>
                 {r.notes ? <p className="mb-2 whitespace-pre-wrap text-sm">{r.notes}</p> : null}
-                <p className="mb-3 text-xs text-adm-muted">{r.media_assets ? `الملف: ${r.media_assets.path.split("/").pop()}` : "بدون ملف"}</p>
+                <p className="mb-3 text-[13px] text-adm-muted">{r.media_assets ? `الملف: ${r.media_assets.path.split("/").pop()}` : "بدون ملف"}</p>
                 <h3 className="mb-1 text-sm font-medium">تعليقات الفيديو ({comments.length})</h3>
                 <ul className="mb-3 divide-y divide-adm-ink/10 text-sm">
                   {comments.map((c) => (
                     <li key={c.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
                       <span className={c.resolved ? "text-adm-muted line-through" : ""}>
-                        <span dir="ltr" className="me-2 rounded-sm bg-ink px-1.5 py-0.5 font-mono text-xs text-on-dark">{fmtTimecode(c.timecode_ms)}</span>
+                        <span dir="ltr" className="me-2 rounded-sm bg-ink px-1.5 py-0.5 font-mono text-[13px] text-on-dark">{fmtTimecode(c.timecode_ms)}</span>
                         {c.body}
                       </span>
                       <ActionForm action={toggleComment} submitLabel={c.resolved ? "إعادة فتح" : "تم"} kind="ghost" inline>
@@ -282,7 +282,7 @@ export async function AlbumSnapshot({ params }: { params: IdParams }) {
         {items.map((it, i) => {
           const url = it.media_asset_id ? urls.get(it.media_asset_id) : undefined;
           return (
-            <li key={`${it.media_asset_id}-${i}`} className="overflow-hidden rounded-md border border-adm-ink/10 bg-adm-card text-xs">
+            <li key={`${it.media_asset_id}-${i}`} className="overflow-hidden rounded-md border border-adm-ink/10 bg-adm-card text-[13px]">
               {url ? (
                 // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
                 <img src={url} alt="" loading="lazy" className="aspect-square w-full object-cover" />

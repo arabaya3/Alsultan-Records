@@ -117,7 +117,7 @@ export function MediaUploader({ eventId }: { eventId: string }) {
           {busy ? "جارٍ الرفع…" : "رفع"}
         </button>
       </div>
-      <p className="text-xs text-adm-muted">صور حتى 50MB، فيديو حتى 2GB، PDF/ZIP. يُرفع كل ملف مباشرة إلى التخزين الخاص.</p>
+      <p className="text-[13px] text-adm-muted">صور حتى 50MB، فيديو حتى 2GB، PDF/ZIP. يُرفع كل ملف مباشرة إلى التخزين الخاص.</p>
       {rows.length ? (
         <ul className="divide-y divide-adm-ink/10 rounded-md border border-adm-ink/10 text-sm" aria-live="polite">
           {rows.map((r, i) => (

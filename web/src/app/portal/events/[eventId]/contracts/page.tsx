@@ -22,7 +22,7 @@ async function Contracts({ params }: { params: Promise<{ eventId: string }> }) {
         return (
           <li key={c.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-5 md:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-bold">العقد{v ? ` — النسخة ${v.version_no}` : ""}</h2>
+              <h2 className="text-xl font-semibold">العقد{v ? ` — النسخة ${v.version_no}` : ""}</h2>
               <StatusPill status={c.status === "approved" ? "approved" : c.status === "sent" ? "review" : "in_progress"} label={CONTRACT_STATUS[c.status]} />
             </div>
             {v ? (

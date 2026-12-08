@@ -135,7 +135,7 @@ export function MfaForm({ next, hasFactor }: { next: string; hasFactor: boolean 
           <p>امسح الرمز بتطبيق المصادقة ثم أدخل الرمز الظاهر فيه.</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={enroll.qr} alt="رمز QR لربط تطبيق المصادقة" width={180} height={180} className="rounded-sm bg-white p-2" />
-          <code dir="ltr" className="break-all text-xs">{enroll.secret}</code>
+          <code dir="ltr" className="break-all text-[13px]">{enroll.secret}</code>
           <input type="hidden" name="factorId" value={enroll.factorId} />
         </div>
       ) : null}

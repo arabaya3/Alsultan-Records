@@ -23,7 +23,7 @@ async function Chrome({ children }: { children: ReactNode }) {
   const session = await getSessionProfile();
   if (!session || !STAFF_ROLES.includes(session.role)) {
     return (
-      <main id="main" tabIndex={-1} className="min-h-dvh bg-adm-ground px-4 py-6 text-adm-ink">
+      <main id="main" tabIndex={-1} className="adm-ui min-h-dvh bg-adm-ground px-4 py-6 text-adm-ink">
         {children}
       </main>
     );

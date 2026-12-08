@@ -115,6 +115,14 @@
     line-height: 1.25;
     text-wrap: balance;
   }
+  /* Dashboard, portal and sign-in (design handoff): IBM Plex Sans Arabic 400/500/600 everywhere, headings too.
+     In the base layer, so a utility such as font-amiri on the login brand still wins. */
+  .adm-ui :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-sans);
+  }
+  .adm-ui {
+    text-rendering: optimizeLegibility;
+  }
   /* Gold ring with an ink halo: >=3:1 on both cream and ink surfaces. */
   :focus-visible {
     outline: 2px solid var(--color-gold);

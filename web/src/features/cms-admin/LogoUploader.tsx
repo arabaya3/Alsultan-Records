@@ -49,7 +49,7 @@ export function LogoUploader() {
       <label className="block text-sm">
         <span className="mb-1 block font-medium">ملف الشعار</span>
         <input type="file" name="file" required accept="image/png,image/webp,image/jpeg" className="block w-full text-sm" />
-        <span className="mt-1 block text-xs text-adm-muted">
+        <span className="mt-1 block text-[13px] text-adm-muted">
           PNG أو WebP أو JPEG، حتى 2 ميغابايت، من 256×256 إلى 4000×4000 بكسل. يُفضّل خلفية شفافة. لا يتغير الشعار في الموقع حتى تضغط «تفعيل».
         </span>
       </label>

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ADMIN_ROLES, ALL_STAFF, Forbidden, guard } from "@/features/admin/guard";
 import { ActionForm } from "@/features/admin/ActionForm";
-import { Badge, btn, Card, DL, Field, FilterChips, inputCls, LoadError, Notice, PageHeader, Pagination, RowLink, SearchBox, Table } from "@/features/admin/ui";
+import { Badge, btn, Card, DL, EmptyState, Field, FilterChips, inputCls, LoadError, Notice, PageHeader, Pagination, RowLink, SearchBox } from "@/features/admin/ui";
 import { cleanSearch, one, pageOf, PAGE_SIZE, pick, rangeOf, type IdParams, type SP } from "@/features/admin/query";
 import { fmtDate, fmtDateTime } from "@/features/admin/format";
 import { formatMinor } from "@/features/admin/money";
@@ -40,7 +40,7 @@ function PriceCell({ p }: { p?: Price }) {
   return (
     <span data-testid="event-price" data-basis={p.basis} title={PRICE_BASIS[p.basis]}>
       <bdi>{whole.toLocaleString("en-US")}{frac ? `.${String(frac).padStart(2, "0")}` : ""} شيكل</bdi>
-      <span className="block text-xs text-adm-muted">{PRICE_BASIS[p.basis]}</span>
+      <span className="block text-[13px] text-adm-muted">{PRICE_BASIS[p.basis]}</span>
     </span>
   );
 }
@@ -52,7 +52,7 @@ function EventActions({ id, title, trashed }: { id: string; title: string; trash
     </ActionForm>
   ) : (
     <div className="flex flex-wrap items-center gap-2">
-      <Link href={`/admin/events/${id}#edit`} className={`${btn("ghost")} min-h-11`} data-testid="event-edit">
+      <Link href={`/admin/events/${id}#edit`} className={btn("ghost", "!min-h-10")} data-testid="event-edit">
         تعديل
       </Link>
       <ActionForm
@@ -95,88 +95,99 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
     for (const x of r.data ?? []) prices.set(x.event_id, { amount: x.amount, basis: x.basis });
   }
   const params = { status: status ?? "", q, ...(trash ? { view: "trash" } : {}) };
-  const head = ["المناسبة", "النوع", "التاريخ", "المدينة", "الحالة", "النشر", ...(isAdmin ? ["السعر", "الإجراءات"] : [])];
+  const filtered = Boolean(status || q);
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader
-        title={trash ? "سلة المحذوفات — المناسبات" : "المناسبات"}
-        lead={session.role === "staff" ? "المناسبات المكلّف بها فقط." : trash ? "المناسبات المحذوفة مع كل صورها وفيديوهاتها وسجلاتها المالية. «استرجاع» يعيدها كما كانت." : undefined}
+        title={trash ? "سلة المحذوفات — المناسبات" : session.role === "staff" ? "مناسباتي" : "المناسبات"}
+        lead={
+          session.role === "staff"
+            ? "المناسبات المسندة لك فقط. ترفع صورها من صفحة كل مناسبة."
+            : trash
+              ? "المناسبات المحذوفة مع كل صورها وفيديوهاتها وسجلاتها المالية. «استرجاع» يعيدها كما كانت."
+              : "الأعراس والسهرات والخطوبات المحجوزة."
+        }
         back={trash ? { href: "/admin/events", label: "المناسبات" } : undefined}
         actions={
-          isAdmin ? (
+          isAdmin && !trash ? (
             <>
-              {trash ? null : <Link className={btn("ghost")} href="/admin/events?view=trash" data-testid="events-trash-link">سلة المحذوفات</Link>}
-              {trash ? null : <Link className={btn("primary")} href="/admin/events/new">مناسبة جديدة</Link>}
+              <Link className={btn("ghost")} href="/admin/events?view=trash" data-testid="events-trash-link">سلة المحذوفات</Link>
+              <Link className={btn("primary")} href="/admin/events/new">+ مناسبة جديدة</Link>
             </>
           ) : null
         }
       />
-      <FilterChips
-        base="/admin/events"
-        param="status"
-        current={status ?? ""}
-        params={params}
-        options={Constants.public.Enums.event_status.map((s) => ({ value: s, label: EVENT_STATUS[s] }))}
-      />
-      <SearchBox base="/admin/events" q={q} params={params} placeholder="بحث بالعنوان أو المدينة أو المكان" />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-[220px] flex-[1_1_220px]">
+          <SearchBox base="/admin/events" q={q} params={params} placeholder="ابحث بالعنوان أو المدينة أو المكان" />
+        </div>
+        <FilterChips
+          base="/admin/events"
+          param="status"
+          current={status ?? ""}
+          params={params}
+          options={Constants.public.Enums.event_status.map((s) => ({ value: s, label: EVENT_STATUS[s] }))}
+        />
+      </div>
       {error ? (
         <LoadError what="المناسبات" />
       ) : (
         <>
-          {/* Phones: one card per event so the actions are never off-screen in a horizontally scrolled table. */}
-          <ul className="space-y-3 sm:hidden" data-testid="events-cards">
+          <div className="overflow-hidden rounded-adm-card border border-adm-ink/6 bg-adm-card shadow-adm-card">
             {data?.length ? (
-              data.map((e) => (
-                <li key={e.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-3" data-testid="event-card" data-event-id={e.id}>
-                  <RowLink href={`/admin/events/${e.id}`}>{e.title}</RowLink>
-                  <p className="mt-1 text-sm text-adm-muted">
-                    {eventTypeLabel(e.event_type)} · {fmtDate(e.event_date)}{e.city ? ` · ${e.city}` : ""}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                    <Badge>{EVENT_STATUS[e.status]}</Badge>
-                    {e.is_published ? <Badge tone="success">منشورة</Badge> : <Badge>{CONSENT_STATUS[e.publication_consent]}</Badge>}
-                  </div>
-                  {isAdmin ? (
-                    <>
-                      <div className="mt-2 text-sm">
-                        <span className="text-adm-muted">السعر: </span>
-                        <PriceCell p={prices.get(e.id)} />
-                      </div>
-                      <div className="mt-3 border-t border-adm-ink/10 pt-3">
-                        <EventActions id={e.id} title={e.title} trashed={trash} />
-                      </div>
-                    </>
-                  ) : null}
-                </li>
-              ))
+              <ul aria-label="قائمة المناسبات" data-testid="events-list">
+                {data.map((e, i) => (
+                  <li
+                    key={e.id}
+                    data-testid="event-row"
+                    data-event-id={e.id}
+                    className={`flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-3.5 transition-colors hover:bg-[#fbf7ee] ${i ? "border-t border-adm-ink/6" : ""}`}
+                  >
+                    <Link href={`/admin/events/${e.id}`} className="min-w-0 flex-[1_1_220px] text-adm-ink no-underline">
+                      <span className="block font-medium">{e.title}</span>
+                      <span className="block text-sm text-adm-muted">
+                        {[eventTypeLabel(e.event_type), e.event_date ? fmtDate(e.event_date) : null, e.city].filter(Boolean).join(" · ")}
+                      </span>
+                    </Link>
+                    <span className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <Badge>{EVENT_STATUS[e.status]}</Badge>
+                      {e.is_published ? <Badge tone="success">منشورة</Badge> : <Badge>{CONSENT_STATUS[e.publication_consent]}</Badge>}
+                    </span>
+                    {isAdmin ? (
+                      <>
+                        <span className="w-full shrink-0 text-sm sm:w-36">
+                          <PriceCell p={prices.get(e.id)} />
+                        </span>
+                        <span className="shrink-0">
+                          <EventActions id={e.id} title={e.title} trashed={trash} />
+                        </span>
+                      </>
+                    ) : (
+                      <Link href={`/admin/events/${e.id}`} className={btn("ghost", "!min-h-10")}>
+                        فتح
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <li className="px-4 py-8 text-center text-adm-muted">لا توجد سجلات مطابقة.</li>
+              <EmptyState
+                title={filtered ? "لا توجد نتائج مطابقة" : trash ? "سلة المحذوفات فارغة" : "لا توجد مناسبات بعد"}
+                body={filtered ? "غيّر البحث أو التصفية." : trash ? undefined : isAdmin ? "ابدأ بإضافة أول مناسبة." : "لم تُسند لك مناسبات بعد."}
+                action={
+                  !filtered && !trash && isAdmin ? (
+                    <Link href="/admin/events/new" className={btn("ghost")}>
+                      + مناسبة جديدة
+                    </Link>
+                  ) : null
+                }
+              />
             )}
-          </ul>
-          <div className="hidden sm:block">
-            <Table head={head} empty={!data?.length}>
-              {data?.map((e) => (
-                <tr key={e.id} data-testid="event-row" data-event-id={e.id}>
-                  <td><RowLink href={`/admin/events/${e.id}`}>{e.title}</RowLink></td>
-                  <td>{eventTypeLabel(e.event_type)}</td>
-                  <td>{fmtDate(e.event_date)}</td>
-                  <td>{e.city ?? "—"}</td>
-                  <td><Badge>{EVENT_STATUS[e.status]}</Badge></td>
-                  <td>{e.is_published ? <Badge tone="success">منشورة</Badge> : <Badge>{CONSENT_STATUS[e.publication_consent]}</Badge>}</td>
-                  {isAdmin ? (
-                    <>
-                      <td><PriceCell p={prices.get(e.id)} /></td>
-                      <td><EventActions id={e.id} title={e.title} trashed={trash} /></td>
-                    </>
-                  ) : null}
-                </tr>
-              ))}
-            </Table>
           </div>
           <Pagination base="/admin/events" page={page} total={count ?? 0} size={PAGE_SIZE} params={params} />
         </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -440,7 +451,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     {a.staff_members?.full_name ?? "—"} {a.role_label ? <span className="text-adm-muted">· {a.role_label}</span> : null}
-                    {a.override_reason ? <span className="block text-xs text-adm-danger-text">حجز مزدوج: {a.override_reason}</span> : null}
+                    {a.override_reason ? <span className="block text-[13px] text-adm-danger-text">حجز مزدوج: {a.override_reason}</span> : null}
                   </span>
                   {isAdmin ? (
                     <ActionForm action={unassignStaff} submitLabel="إزالة" kind="ghost" inline confirm={{ title: "إزالة من طاقم المناسبة؟" }}>
@@ -477,7 +488,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     {a.equipment?.name ?? "—"}
-                    <span className="block text-xs text-adm-muted">
+                    <span className="block text-[13px] text-adm-muted">
                       {fmtDateTime(a.out_at)} ← {a.returned_at ? fmtDateTime(a.returned_at) : "لم تُرجع"}
                     </span>
                   </span>

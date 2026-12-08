@@ -28,7 +28,7 @@ export function CheckList({ name, legend, options, selected, max }: { name: stri
       {options.length ? (
         <fieldset>
           <legend className="sr-only">{legend}</legend>
-          {max ? <p className="mb-1 text-xs text-adm-muted">حتى {max} عناصر.</p> : null}
+          {max ? <p className="mb-1 text-[13px] text-adm-muted">حتى {max} عناصر.</p> : null}
           <ul className="grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
             {options.map((o) => (
               <li key={o.id}>
@@ -36,7 +36,7 @@ export function CheckList({ name, legend, options, selected, max }: { name: stri
                   <input type="checkbox" name={name} value={o.id} defaultChecked={set.has(o.id)} />
                   <span className="min-w-0 break-words">
                     {o.title}
-                    {o.hidden ? <span className="text-xs text-adm-muted"> (مخفي)</span> : null}
+                    {o.hidden ? <span className="text-[13px] text-adm-muted"> (مخفي)</span> : null}
                   </span>
                 </label>
               </li>

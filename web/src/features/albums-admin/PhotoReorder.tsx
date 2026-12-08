@@ -78,7 +78,7 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
               setDrag(null);
             }}
             data-photo-id={p.id}
-            className={`cursor-grab rounded-sm border p-1 text-center text-xs ${drag === i ? "border-adm-gold" : "border-adm-ink/10"}`}
+            className={`cursor-grab rounded-sm border p-1 text-center text-[13px] ${drag === i ? "border-adm-gold" : "border-adm-ink/10"}`}
           >
             {p.thumb ? (
               // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
@@ -131,7 +131,7 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
         >
           {pending ? "جارٍ الحفظ…" : "حفظ الترتيب"}
         </button>
-        {dirty ? <span className="text-xs text-adm-muted">تغييرات غير محفوظة</span> : null}
+        {dirty ? <span className="text-[13px] text-adm-muted">تغييرات غير محفوظة</span> : null}
         {msg ? (
           <span role="status" data-testid="photo-reorder-msg" className="text-sm">
             {msg}

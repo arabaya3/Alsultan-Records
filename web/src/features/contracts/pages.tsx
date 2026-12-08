@@ -76,7 +76,7 @@ export async function ContractDetail({ params }: { params: IdParams }) {
         <div className="mb-4" data-testid="approved-version">
           <Notice tone="success">
             اعتمد العميل <strong>النسخة {approved.version_no}</strong> بتاريخ {fmtDateTime(k.approved_at)} · القيمة {formatMinor(approved.total, approved.currency)} ·
-            بصمة النص <span dir="ltr" className="font-mono text-xs">{approved.content_hash.slice(0, 16)}…</span>
+            بصمة النص <span dir="ltr" className="font-mono text-[13px]">{approved.content_hash.slice(0, 16)}…</span>
           </Notice>
         </div>
       ) : null}
@@ -93,7 +93,7 @@ export async function ContractDetail({ params }: { params: IdParams }) {
                 </span>
               }
             >
-              <DL items={[["القيمة", formatMinor(v.total, v.currency)], ["العربون", formatMinor(v.deposit_required, v.currency)], ["أُنشئت", fmtDateTime(v.created_at)], ["البصمة", <span key="h" dir="ltr" className="font-mono text-xs break-all">{v.content_hash}</span>]]} />
+              <DL items={[["القيمة", formatMinor(v.total, v.currency)], ["العربون", formatMinor(v.deposit_required, v.currency)], ["أُنشئت", fmtDateTime(v.created_at)], ["البصمة", <span key="h" dir="ltr" className="font-mono text-[13px] break-all">{v.content_hash}</span>]]} />
               <details className="mt-3">
                 <summary className="cursor-pointer text-sm">النص الكامل</summary>
                 <p className="mt-2 whitespace-pre-wrap rounded-sm bg-adm-ground p-3 text-sm">{v.body}</p>
@@ -118,7 +118,7 @@ export async function ContractDetail({ params }: { params: IdParams }) {
           </Card>
           {editable ? (
             <Card title="نسخة جديدة">
-              <p className="mb-2 text-xs text-adm-muted">النسخ السابقة لا تُعدّل أبداً. النسخة الجديدة تصبح الحالية، وإن كان العقد مُرسلاً يعود مسودة حتى تعيد إرساله.</p>
+              <p className="mb-2 text-[13px] text-adm-muted">النسخ السابقة لا تُعدّل أبداً. النسخة الجديدة تصبح الحالية، وإن كان العقد مُرسلاً يعود مسودة حتى تعيد إرساله.</p>
               <ActionForm action={addContractVersion} submitLabel="حفظ كنسخة جديدة">
                 <input type="hidden" name="contract_id" value={k.id} />
                 <Field label="النص"><textarea name="body" required minLength={10} rows={8} defaultValue={current?.body ?? ""} className={inputCls} /></Field>

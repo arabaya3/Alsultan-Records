@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Layout";
 export default function PortalNotFound() {
   return (
     <Container className="py-20 text-center">
-      <h1 className="text-3xl font-bold" data-testid="portal-not-found">
+      <h1 className="text-3xl font-semibold" data-testid="portal-not-found">
         لم نجد هذه الصفحة<span className="text-adm-gold-deep">.</span>
       </h1>
       <p className="mx-auto mt-3 max-w-md text-adm-muted">

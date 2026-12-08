@@ -376,7 +376,7 @@ export async function VideoEditPage({ params }: { params: IdParams }) {
             <p className="whitespace-normal break-words text-sm" data-testid="youtube-title">
               {d?.youtube_title ?? "—"}
             </p>
-            <p className="mt-1 text-xs text-adm-muted">
+            <p className="mt-1 text-[13px] text-adm-muted">
               {v.title_source === "manual" ? "العنوان المعروض يدوي حالياً." : "العنوان المعروض يتبع YouTube."}
             </p>
             {canRestore ? (
@@ -455,7 +455,7 @@ export async function VideoCategoriesPage() {
                 actions={
                   <div className="flex flex-wrap items-center gap-2">
                     {c.is_published ? <Badge tone="success">منشور</Badge> : <Badge>مخفي</Badge>}
-                    <span className="text-xs text-adm-muted">{count.get(c.id) ?? 0} فيديو</span>
+                    <span className="text-[13px] text-adm-muted">{count.get(c.id) ?? 0} فيديو</span>
                     <ActionForm action={moveCategory} submitLabel="↑ أعلى" kind="ghost" inline disabled={i === 0}>
                       <input type="hidden" name="id" value={c.id} />
                       <input type="hidden" name="dir" value="up" />

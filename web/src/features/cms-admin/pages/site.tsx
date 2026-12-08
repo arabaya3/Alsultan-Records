@@ -105,7 +105,7 @@ export async function IdentityPage() {
   const box = "rounded-2xl border border-adm-ink/10 bg-adm-card p-5 shadow-[0_6px_18px_-16px_rgb(60_45_20/0.5)]";
   const boxTitle = (title: string) => (
     <div className="mb-4">
-      <h3 className=" text-xl font-bold">{title}</h3>
+      <h3 className=" text-xl font-semibold">{title}</h3>
       <span aria-hidden="true" className="mt-2 block h-0.5 w-12 rounded-full bg-adm-gold" />
     </div>
   );
@@ -151,7 +151,7 @@ export async function IdentityPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={(active ? urlOf.get(active.id) : null) ?? "/brand/logo-main.webp"} alt="الشعار الحالي" className="max-h-28 w-auto" />
             </div>
-            <p className="mt-1 text-xs text-adm-muted">{active ? "شعار مرفوع" : "الشعار الأصلي"}</p>
+            <p className="mt-1 text-[13px] text-adm-muted">{active ? "شعار مرفوع" : "الشعار الأصلي"}</p>
             <Modal
               title="تغيير الشعار"
               testId="logo-modal"
@@ -184,7 +184,7 @@ export async function IdentityPage() {
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={urlOf.get(l.id) ?? undefined} alt="معاينة على خلفية الرأس الداكنة" className="max-h-12 w-auto" />
                         </span>
-                        <span className="text-xs text-adm-muted">
+                        <span className="text-[13px] text-adm-muted">
                           {l.width}×{l.height} · {Math.round(l.bytes / 1024)} KB
                           {l.note ? ` · ${l.note}` : ""}
                         </span>
@@ -202,7 +202,7 @@ export async function IdentityPage() {
                 {logos.error ? <Notice tone="gold">إدارة نسخ الشعار تحتاج تحديث قاعدة البيانات.</Notice> : null}
               </div>
             </Modal>
-            <p className="mt-3 text-xs leading-relaxed text-adm-muted">
+            <p className="mt-3 text-[13px] leading-relaxed text-adm-muted">
               الصيغ المسموحة: WebP، PNG، JPG
               <br />
               الحد الأقصى للحجم: 2 ميغابايت
@@ -306,7 +306,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
             </Notice>
           </div>
           <div className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4 md:p-6" id="home-sections">
-            <h2 className=" text-xl font-bold">أقسام الصفحة</h2>
+            <h2 className=" text-xl font-semibold">أقسام الصفحة</h2>
             <span aria-hidden="true" className="mt-2 mb-4 block h-0.5 w-12 rounded-full bg-adm-gold" />
             <SectionsOrder sections={data.sections} />
           </div>
@@ -327,7 +327,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
         </div>
         <div className="grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <nav aria-label="أقسام الصفحة الرئيسية" className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4" data-testid="home-content-sections">
-            <h2 className=" text-lg font-bold">الأقسام في الصفحة الرئيسية</h2>
+            <h2 className=" text-lg font-semibold">الأقسام في الصفحة الرئيسية</h2>
             <p className="mb-3 text-sm text-adm-muted">اختر قسماً لتعديل محتواه.</p>
             <ul className="space-y-2">
               {data.sections.map((x) => {
@@ -339,15 +339,15 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
                       aria-current={on ? "page" : undefined}
                       data-testid="home-content-section-link"
                       data-key={x.key}
-                      className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${on ? "border-adm-gold bg-adm-gold/15 font-bold" : "border-adm-ink/10 hover:border-on-cream-muted"}`}
+                      className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${on ? "border-adm-gold bg-adm-gold/15 font-semibold" : "border-adm-ink/10 hover:border-on-cream-muted"}`}
                     >
                       <span className="min-w-0 flex-1 break-words">{x.title || SECTION_LABEL[x.key]}</span>
                       {x.is_visible ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-adm-pub/10 px-2 py-0.5 text-xs text-adm-pub">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-adm-pub/10 px-2 py-0.5 text-[13px] text-adm-pub">
                           <IconEyeOn size={14} /> ظاهر
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-adm-danger/10 px-2 py-0.5 text-xs text-adm-danger-text">مخفي</span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-adm-danger/10 px-2 py-0.5 text-[13px] text-adm-danger-text">مخفي</span>
                       )}
                     </Link>
                   </li>
@@ -357,7 +357,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
           </nav>
           {chosen ? (
             <section aria-labelledby="home-section-editor" className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4 md:p-6" id={`section-${chosen.key}-card`}>
-              <h2 id="home-section-editor" className=" text-2xl font-bold">
+              <h2 id="home-section-editor" className=" text-2xl font-semibold">
                 {SECTION_LABEL[chosen.key]}
               </h2>
               <span aria-hidden="true" className="mt-2 mb-4 block h-0.5 w-12 rounded-full bg-adm-gold" />
@@ -392,7 +392,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
       {tabs}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section aria-labelledby="home-hero-title" className="rounded-2xl border border-adm-ink/10 bg-adm-card p-4 md:p-6">
-          <h2 id="home-hero-title" className=" text-2xl font-bold">
+          <h2 id="home-hero-title" className=" text-2xl font-semibold">
             واجهة الصفحة
           </h2>
           <span aria-hidden="true" className="mt-2 mb-4 block h-0.5 w-12 rounded-full bg-adm-gold" />
@@ -418,13 +418,13 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
                 <label className="flex min-h-10 items-center gap-2">
                   <input type="radio" name="hero_cover_source" value="latest_album" defaultChecked={h.hero_cover_source === "latest_album"} /> تلقائياً من أحدث ألبوم منشور
                 </label>
-                <p className="text-xs text-adm-muted" data-testid="hero-slideshow-note">
+                <p className="text-[13px] text-adm-muted" data-testid="hero-slideshow-note">
                   هاي الصورة بتظهر أول ما تفتح الرئيسية، وبعدها الواجهة بتتنقل لحالها بين صور الألبومات المنشورة، من الأحدث للأقدم.
                 </p>
               </fieldset>
               <fieldset className="sm:col-span-2" data-testid="hero-stats">
                 <legend className="mb-1 text-sm font-medium">أرقام الواجهة</legend>
-                <p className="mb-3 text-xs text-adm-muted" data-testid="hero-stats-note">تظهر تحت العنوان. اكتب رقم البداية: كل صورة أو فيديو يُنشر على الموقع بعد الحفظ يُضاف إليه تلقائيًا، ويُطرح إذا أخفيته أو حذفته. الخانة الفارغة لا تظهر.</p>
+                <p className="mb-3 text-[13px] text-adm-muted" data-testid="hero-stats-note">تظهر تحت العنوان. اكتب رقم البداية: كل صورة أو فيديو يُنشر على الموقع بعد الحفظ يُضاف إليه تلقائيًا، ويُطرح إذا أخفيته أو حذفته. الخانة الفارغة لا تظهر.</p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field label="الفيديوهات: رقم البداية">
                     <input name="hero_stat_videos" type="number" inputMode="numeric" min={1} max={10000000} step={1} defaultValue={h.hero_stat_videos ?? ""} className={inputCls} data-testid="hero-stat-videos" />
@@ -436,7 +436,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
                   <Field label="عدد المناسبات">
                     <input type="hidden" name="hero_stat_events" value={h.hero_stat_events ?? ""} />
                     <input type="number" disabled defaultValue={h.hero_stat_events ?? ""} aria-describedby="hero-stat-events-why" className={`${inputCls} opacity-60`} data-testid="hero-stat-events" />
-                    <span id="hero-stat-events-why" className="mt-1 block text-xs text-adm-muted">لا يظهر في تصميم الواجهة الحالي (صور وفيديو فقط).</span>
+                    <span id="hero-stat-events-why" className="mt-1 block text-[13px] text-adm-muted">لا يظهر في تصميم الواجهة الحالي (صور وفيديو فقط).</span>
                   </Field>
                 </div>
               </fieldset>
@@ -445,7 +445,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
               </div>
               <div className="sm:col-span-2" data-testid="page-hero-photo">
                 <PhotoPicker name="page_hero_photo_id" label="خلفية الصفحات (اختياري)" photos={photos} defaultValue={h.page_hero_photo_id} />
-                <p className="mt-2 text-xs text-adm-muted">تظهر ثابتة خلف عنوان كل الصفحات (أعمالنا، العروض، البكجات، من نحن…). لا تتغيّر بها الرئيسية ولا صفحات الألبومات. بدون اختيار تُستعمل صورة الواجهة.</p>
+                <p className="mt-2 text-[13px] text-adm-muted">تظهر ثابتة خلف عنوان كل الصفحات (أعمالنا، العروض، البكجات، من نحن…). لا تتغيّر بها الرئيسية ولا صفحات الألبومات. بدون اختيار تُستعمل صورة الواجهة.</p>
               </div>
               <details className="group rounded-xl border border-adm-ink/10 sm:col-span-2" data-testid="home-advanced">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
@@ -455,7 +455,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
                   <span aria-hidden="true" className="transition-transform group-open:rotate-180">▾</span>
                 </summary>
                 <div className="grid gap-4 border-t border-adm-ink/10 p-4">
-                  <p className="text-xs text-adm-muted">
+                  <p className="text-[13px] text-adm-muted">
                     التلقائي: غلاف أحدث ألبوم منشور (أو أول صورة ظاهرة فيه إذا الغلاف مخفي). يتغيّر وحده لما تنشر ألبوماً جديداً أو تغيّر غلافه أو تخفي
                     الصورة. لا يستخدم أبداً صورة من مسودة أو ألبوم مخفي أو سلة المحذوفات. إذا ما في صورة ظاهرة تظهر أغلفة الألبومات المنشورة الأخرى، وإن لم توجد فلوحة داكنة بدون صورة. اختيارك
                     اليدوي يبقى محفوظاً ويرجع لما تختار «صورة أختارها بنفسي».
@@ -487,12 +487,12 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
               <img src={cover} alt="" className="absolute inset-0 size-full object-cover opacity-70" />
             ) : null}
             <div className="relative w-full bg-gradient-to-t from-navy-deep via-navy-deep/70 to-transparent p-4 text-center text-ivory">
-              <p className=" text-xl font-bold">{h.hero_title || "وراء كل مناسبة حكاية تستحق أن تُروى"}</p>
+              <p className=" text-xl font-semibold">{h.hero_title || "وراء كل مناسبة حكاية تستحق أن تُروى"}</p>
               <p className="mt-1 text-sm text-ivory/80">{h.hero_subtitle || "ستوديو وتسجيلات السلطان · ميثلون — جنين"}</p>
               <span className="mt-3 inline-flex min-h-10 items-center rounded-full bg-adm-gold px-4 text-sm font-semibold text-ink">{h.hero_primary_label || "تواصل عبر واتساب"}</span>
             </div>
           </div>
-          <p className="mt-2 text-xs text-adm-muted">المعاينة تعرض المسودة، والزوار يرون المنشور حتى تنشر.</p>
+          <p className="mt-2 text-[13px] text-adm-muted">المعاينة تعرض المسودة، والزوار يرون المنشور حتى تنشر.</p>
         </aside>
       </div>
     </>
