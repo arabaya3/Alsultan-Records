@@ -33,7 +33,7 @@ test("home on a phone: WhatsApp booking, menu without portal, no player, no over
   expect(await page.locator("iframe, video").count()).toBe(0);
 
   // Footer: phone readable LTR, no overflow.
-  const tel = page.locator('footer a[href^="tel:"]').first();
+  const tel = page.locator('footer a[href^="tel:"]:visible').first(); // the desktop line hides its own copy on phones;
   await expect(tel).toBeVisible();
   expect(await tel.evaluate((e) => e.getAttribute("dir") === "ltr" || !!e.closest('[dir="ltr"]') || !!e.querySelector('[dir="ltr"]'))).toBe(true);
   await page.screenshot({ path: "../docs/screenshots/live/live-home-mobile.png", fullPage: true });
