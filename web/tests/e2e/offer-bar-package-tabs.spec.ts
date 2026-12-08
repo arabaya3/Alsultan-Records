@@ -139,17 +139,18 @@ test("@mobile offer bar and tabs fit from 360 px: no horizontal page scroll, tar
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const page = await ctx.newPage();
     await skipSiteIntro(page);
-    // Home: the strip (no bar there); its link is a full-size touch target.
+    // Home (redesign v2): the phone offer card in «عروض التصوير» (no bar there); its link is a full-size touch target.
     await page.goto(`${BASE}/`);
-    await expect(page.locator("[data-offer-carousel]")).toBeVisible();
+    const homeOffer = page.locator('[data-home-section="offers"] a[href^="/offers/"]:visible');
+    await expect(homeOffer.first()).toBeVisible();
     expect(await overflowPx(page), `/@${width}`).toBe(0);
-    const homeTargets = page.locator("[data-offer-carousel] a, [data-offer-carousel] button:visible");
+    const homeTargets = homeOffer;
     for (const box of await homeTargets.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ h: r.height, w: r.width })))) {
       expect(box.h).toBeGreaterThanOrEqual(44);
       expect(box.w).toBeGreaterThanOrEqual(44);
     }
     await page.goto(`${BASE}/packages`);
-    await expect(bar(page)).toBeVisible();
+    await expect(page.getByRole("tablist", { name: "أنواع البكجات" })).toBeVisible(); // no offer bar on /packages since redesign v2 (see the test above)
     expect(await overflowPx(page), `/packages@${width}`).toBe(0);
     for (const box of await page.locator("[data-offer-bar] a, [role=tab]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) {
       expect(box).toBeGreaterThanOrEqual(44);
@@ -165,7 +166,7 @@ test("when the offers end, the bar, the card's offer line and the header «ال�
   for (const path of ["/", "/packages"]) {
     await page.goto(`${BASE}${path}`);
     await expect(bar(page), path).toHaveCount(0);
-    await expect(page.locator("[data-offer-carousel]"), path).toHaveCount(0);
+    await expect(page.locator('[data-home-section="offers"] a[href^="/offers/"]'), path).toHaveCount(0);
   }
   await expect(page.locator("[data-package-offer]")).toHaveCount(0);
   expect((await fetch(new URL(`/offers/${A.slug}`, BASE), { redirect: "manual" })).status).toBe(404);
