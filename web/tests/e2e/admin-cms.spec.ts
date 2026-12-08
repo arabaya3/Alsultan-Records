@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { anon, BASE, db, newLoggedIn, openRowMenu, reveal } from "./qa-helpers";
+import { anon, BASE, db, newLoggedIn, openRowMenu, refreshPublicCache, reveal } from "./qa-helpers";
 
 /**
  * Owner content area («محتوى الموقع»). Runs against a PRODUCTION build (cache components + updateTag), e.g.
@@ -14,6 +14,7 @@ const ANN_TEXT = `إعلان اختبار ${STAMP}`;
 const YT_ID = "e2eCmsVid01"; // 11 chars, like a real YouTube id
 
 let prevTagline: string | null = null;
+let prevFacebook: string | null = null;
 let navBefore: { id: string; label: string } | null = null;
 let navRetired: { id: string; label: string } | null = null;
 
@@ -30,19 +31,22 @@ async function publicText(page: Page, path: string) {
 }
 
 test.beforeAll(async () => {
-  prevTagline = (await db.from("business_settings").select("tagline").eq("id", 1).single()).data?.tagline ?? null;
+  const prevSettings = (await db.from("business_settings").select("tagline, facebook").eq("id", 1).single()).data;
+  prevTagline = prevSettings?.tagline ?? null;
+  prevFacebook = prevSettings?.facebook ?? null; // C1 clears it; the footer specs expect the seeded link
   navBefore = (await db.from("nav_items").select("id, label").eq("target", "packages").maybeSingle()).data ?? null;
   // Stored link to the removed services page (seeded by the CMS migration): kept in the table, retired in the UI.
   navRetired = (await db.from("nav_items").select("id, label").eq("target", "services").maybeSingle()).data ?? null;
   await db.from("showcase_videos").delete().eq("youtube_id", YT_ID);
 });
 
-test.afterAll(async () => {
-  await db.from("business_settings").update({ tagline: prevTagline }).eq("id", 1);
+test.afterAll(async ({ browser }) => {
+  await db.from("business_settings").update({ tagline: prevTagline, facebook: prevFacebook }).eq("id", 1);
   if (navBefore) await db.from("nav_items").update({ label: navBefore.label }).eq("id", navBefore.id);
   await db.from("announcements").delete().like("text", `%${STAMP}%`);
   await db.from("offers").delete().eq("slug", OFFER.slug);
   await db.from("showcase_videos").delete().eq("youtube_id", YT_ID);
+  await refreshPublicCache(browser); // the restored identity (footer Facebook link) must reach the cached public pages
 });
 
 test("C1: identity edit appears on the public site without a deploy", async ({ browser }) => {
