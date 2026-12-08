@@ -52,7 +52,13 @@ export const EXPORT_TABLES = [
   "packages", "package_items", "offers", "offer_items", "announcements",
   // reels + Facebook (0027–0035); the Page token lives in Vault and is never exported
   "reel_videos", "meta_page_connection", "facebook_reel_posts", "facebook_album_posts",
+  // people in an album + ZIP download jobs (0050)
+  "album_people", "album_faces", "album_face_scans", "album_download_jobs",
 ];
+/** Same rule as src/features/backups/core.ts: face vectors (biometric data) are never copied into a backup. */
+const EXPORT_COLUMNS = {
+  album_faces: "id, album_id, photo_id, face_index, bx, by, bw, bh, score, size_px, person_id, assigned_by, created_at, updated_at",
+};
 
 const parse = (p) => Object.fromEntries(fs.readFileSync(p, "utf8").split(/\r?\n/).filter((l) => l.includes("=") && !l.startsWith("#")).map((l) => [l.slice(0, l.indexOf("=")).trim(), l.slice(l.indexOf("=") + 1).trim()]));
 const env = parse(path.resolve(WEB, target === "local" ? ".env.local" : ".env.staging.app.local"));
@@ -112,12 +118,12 @@ for (const t of EXPORT_TABLES) {
   const tmp = `${file}.part`;
   const ws = fs.createWriteStream(tmp);
   let rows = 0;
-  let orderCol = "id";
+  let orderCol = t === "album_face_scans" ? "photo_id" : "id"; // its primary key (one row per photo, can pass 1000 rows)
   try {
     ws.write("[");
     for (let from = 0; ; from += 1000) {
-      let r = await sb.from(t).select("*").order(orderCol).range(from, from + 999);
-      if (r.error && orderCol && from === 0 && /column|order/i.test(r.error.message)) { orderCol = null; r = await sb.from(t).select("*").range(from, from + 999); }
+      let r = await sb.from(t).select(EXPORT_COLUMNS[t] ?? "*").order(orderCol).range(from, from + 999);
+      if (r.error && orderCol && from === 0 && /column|order/i.test(r.error.message)) { orderCol = null; r = await sb.from(t).select(EXPORT_COLUMNS[t] ?? "*").range(from, from + 999); }
       if (r.error) throw new Error(r.error.message);
       for (const row of r.data) ws.write((rows++ ? ",\n" : "\n") + JSON.stringify(row));
       if (r.data.length < 1000) break;

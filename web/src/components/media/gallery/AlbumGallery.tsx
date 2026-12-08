@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lightbox, type LightboxItem } from "./Lightbox";
 
 export type AlbumGalleryPhoto = { id: string; thumb: string; display: string; width: number | null; height: number | null; alt: string };
 
-function Thumb({ p, index, onOpen }: { p: AlbumGalleryPhoto; index: number; onOpen: () => void }) {
+/** Selection mode of the grid (public album page): a click picks the photo instead of opening it. */
+export type GallerySelection = { selected: ReadonlySet<string>; onToggle: (id: string) => void };
+
+function Thumb({ p, index, onOpen, selection }: { p: AlbumGalleryPhoto; index: number; onOpen: () => void; selection?: GallerySelection }) {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const imgRef = useRef<HTMLImageElement>(null);
   // An image decoded before hydration never fires onLoad: settle from the element itself.
@@ -16,18 +19,24 @@ function Thumb({ p, index, onOpen }: { p: AlbumGalleryPhoto; index: number; onOp
   }, []);
   // The tile keeps the photo's own aspect ratio (portrait stays portrait, landscape stays landscape).
   const ratio = p.width && p.height ? `${p.width} / ${p.height}` : "4 / 3";
+  const picked = selection ? selection.selected.has(p.id) : false;
   return (
     <button
       type="button"
       // Safari does not focus a button on click: focus it first, so the viewer returns focus here when it closes
       onClick={(e) => {
         e.currentTarget.focus();
-        onOpen();
+        if (selection) selection.onToggle(p.id);
+        else onOpen();
       }}
-      aria-haspopup="dialog"
-      aria-label={`عرض الصورة ${index + 1}${p.alt ? `: ${p.alt}` : ""}`}
+      aria-haspopup={selection ? undefined : "dialog"}
+      aria-pressed={selection ? picked : undefined}
+      aria-label={`${selection ? "تحديد الصورة" : "عرض الصورة"} ${index + 1}${p.alt ? `: ${p.alt}` : ""}`}
       data-album-photo={p.id}
-      className="group relative block w-full overflow-hidden bg-night-2 [&_img]:transition-[opacity,transform] [&_img]:duration-[600ms] hover:[&_img]:scale-[1.03] motion-reduce:hover:[&_img]:scale-100"
+      data-selected={selection ? (picked ? "1" : "0") : undefined}
+      className={`group relative block w-full overflow-hidden bg-night-2 [&_img]:transition-[opacity,transform] [&_img]:duration-[600ms] hover:[&_img]:scale-[1.03] motion-reduce:hover:[&_img]:scale-100 ${
+        picked ? "outline-2 -outline-offset-2 outline-gold" : ""
+      }`}
       style={{ aspectRatio: ratio }}
     >
       {state === "error" ? (
@@ -53,6 +62,19 @@ function Thumb({ p, index, onOpen }: { p: AlbumGalleryPhoto; index: number; onOp
         />
       )}
       {state === "loading" ? <span aria-hidden="true" className="absolute inset-0 animate-pulse bg-surface" /> : null}
+      {selection ? (
+        // the state is not colour alone: a filled gold badge with a check, or an empty ring
+        <span
+          aria-hidden="true"
+          className={`absolute start-2 top-2 grid size-7 place-items-center rounded-full border-2 ${
+            picked ? "border-gold bg-gold text-ink" : "border-ivory/90 bg-night-deep/55 text-transparent"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -95,7 +117,7 @@ function ShareButton({ title }: { title: string }) {
   );
 }
 
-const SLIDESHOW_EVENT = "album:slideshow";
+export const SLIDESHOW_EVENT = "album:slideshow";
 
 /**
  * Album actions (back, slideshow, share). Rendered by AlbumGallery itself by default, or placed elsewhere (the public
@@ -135,7 +157,9 @@ export function AlbumActions({ backHref, title, canSlideshow, onSlideshow, class
  * Album view: actions (back, slideshow, share — unless `actions={false}`, when <AlbumActions> is rendered elsewhere),
  * a masonry grid (CSS columns) where every tile keeps the photo's own ratio and shows it whole (contain; watermark
  * visible), and a fullscreen lightbox (display variant only) with source credit and an optional slideshow.
- * Props: photos, albumTitle, sourceLabel, sourceUrl, backHref? (shows «العودة للألبومات» when set), actions?.
+ * Props: photos, albumTitle, sourceLabel, sourceUrl, backHref? (shows «العودة للألبومات» when set), actions?,
+ * selection? (while set, a click picks a photo instead of opening it), viewerActions? (extra controls in the viewer
+ * for the photo on screen, e.g. «تنزيل»).
  */
 export function AlbumGallery({
   photos,
@@ -144,6 +168,8 @@ export function AlbumGallery({
   sourceUrl,
   backHref,
   actions = true,
+  selection,
+  viewerActions,
 }: {
   photos: AlbumGalleryPhoto[];
   albumTitle: string;
@@ -151,6 +177,8 @@ export function AlbumGallery({
   sourceUrl: string | null;
   backHref?: string;
   actions?: boolean;
+  selection?: GallerySelection;
+  viewerActions?: (photo: AlbumGalleryPhoto, index: number) => ReactNode;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const [slideshow, setSlideshow] = useState(false);
@@ -188,6 +216,7 @@ export function AlbumGallery({
             <Thumb
               p={p}
               index={i}
+              selection={selection}
               onOpen={() => {
                 setSlideshow(false);
                 setOpen(i);
@@ -204,6 +233,7 @@ export function AlbumGallery({
           fallbackFocus={(it) => document.querySelector<HTMLElement>(`[data-album-photo="${CSS.escape(it.id)}"]`)}
           onClose={() => setOpen(null)}
           slideshow={slideshow}
+          actions={viewerActions ? viewerActions(current, open) : undefined}
           label={`صور: ${albumTitle}`}
           footer={
             <div className="flex flex-col items-center gap-1">

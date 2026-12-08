@@ -22,7 +22,17 @@ export const BACKUP_TABLES = [
   "packages", "package_items", "offers", "offer_items", "announcements",
   // reels + Facebook (0027–0035); the Page token lives in Vault and is never exported
   "reel_videos", "meta_page_connection", "facebook_reel_posts", "facebook_album_posts",
+  // people in an album + ZIP download jobs (0050); face vectors are never exported (EXPORT_COLUMNS)
+  "album_people", "album_faces", "album_face_scans", "album_download_jobs",
 ] as const;
+/**
+ * Tables exported without some columns. Face vectors (album_faces.embedding) are biometric data: they stay in the
+ * database only, so «حذف بيانات التعرف» really removes them and no copy lives on in a backup. After a restore the
+ * reviewed groups, names and appearances are intact; only the automatic joining of new photos needs the vectors.
+ */
+export const EXPORT_COLUMNS: Record<string, string> = {
+  album_faces: "id, album_id, photo_id, face_index, bx, by, bw, bh, score, size_px, person_id, assigned_by, created_at, updated_at",
+};
 /** Buckets listed in the storage manifest (paths only, never bytes; S3 objects are added by the caller). */
 export const BACKUP_BUCKETS = ["public-media", "private-media", "album-media", "site-media", "reel-media"] as const;
 export const BACKUP_BUCKET = "backups"; // owner-only bucket (migration 0008)
@@ -51,12 +61,13 @@ export const ORDER_KEYS: Record<string, readonly string[]> = {
   site_sections: ["key"],
   home_drafts: ["kind", "key"],
   slug_redirects: ["from_path"],
+  album_face_scans: ["photo_id"],
 };
 
 async function exportTable(admin: Client, table: string): Promise<unknown[]> {
   const rows: unknown[] = [];
   for (let from = 0; ; from += PAGE) {
-    let q = admin.from(table).select("*");
+    let q = admin.from(table).select(EXPORT_COLUMNS[table] ?? "*");
     for (const k of ORDER_KEYS[table] ?? ["id"]) q = q.order(k);
     const { data, error } = await q.range(from, from + PAGE - 1);
     if (error) throw new Error(error.message);

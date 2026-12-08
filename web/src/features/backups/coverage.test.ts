@@ -79,3 +79,14 @@ describe("backup page order", () => {
     expect(wrong).toEqual([]);
   });
 });
+
+describe("backup privacy", () => {
+  it("never copies face vectors: album_faces is exported without `embedding`, by the app and by the operator script", async () => {
+    const { EXPORT_COLUMNS } = await import("./core");
+    expect(EXPORT_COLUMNS.album_faces).toBeTruthy();
+    expect(EXPORT_COLUMNS.album_faces).not.toMatch(/embedding/);
+    const script = readFileSync("scripts/backup-export.mjs", "utf8");
+    expect(/const EXPORT_COLUMNS = \{\s*album_faces: "([^"]+)"/.exec(script)?.[1]).toBe(EXPORT_COLUMNS.album_faces);
+    expect(script).not.toMatch(/\.select\("\*"\)\.(order|range)/);
+  });
+});

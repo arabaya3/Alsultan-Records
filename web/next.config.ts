@@ -44,6 +44,16 @@ const securityHeaders = [
 const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin : "";
 const OLD_HOST = "sultan-records.vercel.app";
 
+/** What the face worker reads at runtime: the models and the Linux build of ONNX Runtime. */
+const FACE_FILES = [
+  "./models/face/*.onnx",
+  "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**",
+  "./node_modules/onnxruntime-node/dist/**",
+  "./node_modules/onnxruntime-node/package.json",
+  "./node_modules/onnxruntime-common/dist/**",
+  "./node_modules/onnxruntime-common/package.json",
+];
+
 const nextConfig: NextConfig = {
   async redirects() {
     // The services pages were removed (the packages page covers them): old links and search results land there.
@@ -58,11 +68,19 @@ const nextConfig: NextConfig = {
   },
   // RAW decoding (src/features/photo-processing/raw.ts): LibRaw as WebAssembly, loaded at runtime from
   // node_modules; its .wasm must ship with every function that runs the photo worker.
-  serverExternalPackages: ["libraw-wasm"],
+  // Face grouping (src/features/face-grouping/model.ts): ONNX Runtime is a native addon loaded at runtime, and the
+  // two model files are read from disk; both must ship with the functions that run the face worker. The addon
+  // carries binaries for every platform (~300 MB): only Linux x64 (the server) is kept in the bundle.
+  serverExternalPackages: ["libraw-wasm", "onnxruntime-node"],
   outputFileTracingIncludes: {
     "/api/jobs/process-photos": ["./node_modules/libraw-wasm/dist/**", "./node_modules/libraw-wasm/package.json"],
     // keys are globs: brackets escaped so `[id]` is the literal route segment, not a character class
     "/admin/albums/\\[id\\]": ["./node_modules/libraw-wasm/dist/**", "./node_modules/libraw-wasm/package.json"],
+    "/api/jobs/process-faces": FACE_FILES,
+    "/admin/albums/\\[id\\]/people": FACE_FILES,
+  },
+  outputFileTracingExcludes: {
+    "*": ["./node_modules/onnxruntime-node/bin/napi-v6/darwin/**", "./node_modules/onnxruntime-node/bin/napi-v6/win32/**", "./node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**"],
   },
   cacheComponents: true,
   partialPrefetching: true,
