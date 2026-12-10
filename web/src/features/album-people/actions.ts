@@ -11,7 +11,7 @@ import { dbMessage, fail, FORBIDDEN, isUuid, ok, str, uuid, type ActionResult } 
 import { groupFinishedAlbums, runFaceJobs } from "@/features/face-grouping/runner";
 
 /**
- * Admin actions for «الأشخاص» of an album (migration 0050). Owner and admin only.
+ * Admin actions for «الأشخاص» of an album (migrations 0050, 0051). Owner and admin only.
  * As with facebook_album_posts, the tables are written by the server (service role) AFTER the role check here; every
  * action re-reads the rows it touches by album, so an id from another album does nothing.
  */
@@ -66,11 +66,14 @@ export async function setPeopleGrouping(_p: ActionResult, fd: FormData): Promise
   if (on) {
     if (a.deleted_at) return fail("استرجع الألبوم من سلة المحذوفات أولاً.");
     if (fd.get("consent") !== "1") return fail("أكّد وجود موافقة أصحاب الصور قبل تفعيل التجميع.");
-    const { error } = await sb.from("photo_albums").update({ people_grouping: true, people_consent_at: new Date().toISOString(), people_consent_by: me.userId }).eq("id", id);
+    // the owner's «تلقائي» switch (0051): the groups publish themselves, so the visitor view goes on with the grouping
+    const { data: s } = await sb.from("app_settings").select("album_people_auto").eq("id", 1).maybeSingle();
+    const auto = s?.album_people_auto === true;
+    const { error } = await sb.from("photo_albums").update({ people_grouping: true, people_consent_at: new Date().toISOString(), people_consent_by: me.userId, ...(auto ? { people_public: true } : {}) }).eq("id", id);
     if (error) return fail(dbMessage(error));
     kickWorker(id);
-    changed(false);
-    return ok("فُعّل التجميع. يبدأ تحليل الصور في الخلفية، ويمكنك متابعة عملك.");
+    changed(auto);
+    return ok(auto ? "فُعّل التجميع. يبدأ تحليل الصور في الخلفية، وتُنشر المجموعات للزوار تلقائياً عند انتهائه." : "فُعّل التجميع. يبدأ تحليل الصور في الخلفية، ويمكنك متابعة عملك.");
   }
   const { error } = await sb.from("photo_albums").update({ people_grouping: false }).eq("id", id);
   if (error) return fail(dbMessage(error));
@@ -78,7 +81,7 @@ export async function setPeopleGrouping(_p: ActionResult, fd: FormData): Promise
   return ok("أُوقف تحليل الصور الجديدة. المجموعات الحالية باقية كما هي.");
 }
 
-/** Show or hide «الأشخاص» for visitors of this album. Only published, named people are ever shown. */
+/** Show or hide «الأشخاص» for visitors of this album. Only published people are ever shown. */
 export async function setPeoplePublic(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
   const id = uuid(fd, "id");
@@ -124,7 +127,7 @@ export async function purgePeopleData(_p: ActionResult, fd: FormData): Promise<A
 }
 
 // ------------------------------------------------------------------ people
-/** Name typed by the studio. An empty name is allowed only while the group is not published. */
+/** Name typed by the studio. Optional: a group without a name is shown to visitors by its picture only. */
 export async function savePersonName(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   const me = await guard(ADMIN_ROLES);
   if (!me) return FORBIDDEN;
@@ -135,14 +138,13 @@ export async function savePersonName(_p: ActionResult, fd: FormData): Promise<Ac
   const sb = service();
   const p = await personOf(sb, id);
   if (!p) return fail("المجموعة غير موجودة.");
-  if (!name && p.status === "published") return fail("لا يمكن حذف اسم مجموعة منشورة. أخفِها أولاً.");
   const { error } = await sb.from("album_people").update({ name: name || null, updated_by: me.userId }).eq("id", id);
   if (error) return fail(dbMessage(error));
   changed(p.status === "published");
   return ok(name ? "حُفظ الاسم." : "أُزيل الاسم.");
 }
 
-/** publish (needs a name) · hide (kept, never shown, still collects the person's new photos) · draft */
+/** publish (a name is optional) · hide (kept, never shown, still collects the person's new photos) · draft */
 export async function setPersonStatus(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   const me = await guard(ADMIN_ROLES);
   if (!me) return FORBIDDEN;
@@ -152,22 +154,21 @@ export async function setPersonStatus(_p: ActionResult, fd: FormData): Promise<A
   const sb = service();
   const p = await personOf(sb, id);
   if (!p) return fail("المجموعة غير موجودة.");
-  if (status === "published" && !p.name) return fail("اكتب اسم الشخص قبل النشر.");
   const { error } = await sb.from("album_people").update({ status, updated_by: me.userId }).eq("id", id);
   if (error) return fail(dbMessage(error));
   changed();
   return ok(status === "published" ? "نُشرت المجموعة." : status === "hidden" ? "أُخفيت المجموعة عن الزوار." : "أُعيدت المجموعة إلى المراجعة.");
 }
 
-/** «انشر المجموعات المسمّاة»: every reviewed (named) draft group of the album becomes published. */
-export async function publishNamedPeople(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+/** «انشر كل المجموعات»: every group of the album that waits for review becomes published, named or not. */
+export async function publishDraftPeople(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   const me = await guard(ADMIN_ROLES);
   if (!me) return FORBIDDEN;
   const id = uuid(fd, "id");
   if (!id) return fail("سجل غير صالح.");
-  const { data, error } = await service().from("album_people").update({ status: "published", updated_by: me.userId }).eq("album_id", id).eq("status", "draft").not("name", "is", null).select("id");
+  const { data, error } = await service().from("album_people").update({ status: "published", updated_by: me.userId }).eq("album_id", id).eq("status", "draft").select("id");
   if (error) return fail(dbMessage(error));
-  if (!data?.length) return fail("لا توجد مجموعات مسمّاة بانتظار النشر. اكتب الأسماء أولاً.");
+  if (!data?.length) return fail("لا توجد مجموعات بانتظار النشر.");
   changed();
   return ok(`نُشرت ${data.length} مجموعة.`);
 }
@@ -238,7 +239,7 @@ export async function movePersonPhotos(_p: ActionResult, fd: FormData): Promise<
   }
   changed();
   const n = new Set(faces.map((f) => f.photo_id)).size;
-  return ok(to === "new" ? `أُنشئت مجموعة جديدة فيها ${n} صورة. اكتب اسمها من قائمة الأشخاص.` : to === "none" ? `أُزيلت ${n} صورة من هذه المجموعة.` : `نُقلت ${n} صورة.`, target ? { target } : undefined);
+  return ok(to === "new" ? `أُنشئت مجموعة جديدة فيها ${n} صورة. يمكنك تسميتها من قائمة الأشخاص.` : to === "none" ? `أُزيلت ${n} صورة من هذه المجموعة.` : `نُقلت ${n} صورة.`, target ? { target } : undefined);
 }
 
 /** The representative picture: one of the person's own photos. */

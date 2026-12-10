@@ -5,7 +5,9 @@ Two linked features of the public photo albums (migration `0050`):
 1. **«الأشخاص»** — after the studio uploads an album, the faces in its photos are grouped per person in the background. The studio reviews the groups, types the names and publishes them; visitors then get a «الأشخاص» view next to «كل الصور».
 2. **«تحديد الصور»** — visitors select photos and download one photo, or several as a ZIP.
 
-Both are off until the studio turns them on for an album: grouping needs a consent attestation, and the visitor view needs at least one published, named person.
+Both are off until the studio turns them on for an album: grouping needs a consent attestation, and the visitor view needs at least one published person (a name is optional since migration 0051).
+
+**Automatic mode (owner's decision, 2026-12-10).** Settings → «تجميع صور الأشخاص ونشرها تلقائياً في الألبومات الجديدة» (owner only, off by default, `app_settings.album_people_auto`). While it is on, every new album starts with grouping and the visitor view on, and the groups the worker creates are published at once without a name or a review. Turning the switch on is the owner's consent attestation for those albums. Existing albums are not changed; when grouping is turned on for one of them while the switch is on, its groups also publish themselves. The studio can still name, hide, merge, fix or delete any group, and turn the view or the grouping off per album.
 
 ## What the studio does
 
@@ -17,7 +19,7 @@ Both are off until the studio turns them on for an album: grouping needs a conse
 | Status | «بانتظار التحليل» → «جارٍ التحليل» → «بحاجة للمراجعة» → «جاهز», or «فشل» with «أعد المحاولة» (safe: a photo analysed again replaces its own result). |
 | Review | Per group: type the name, «راجع الصور» (choose the cover, move wrong photos to another person, to a **new** person, or out of the group), «ادمج» two groups of one person, «أخفِ», «احذف». |
 | Publish | «انشر» per group or «انشر المجموعات المسمّاة». A group without a name cannot be published (also enforced by the database). |
-| «أظهر «الأشخاص» للزوار» | Per album. Only published, named groups are ever shown. |
+| «أظهر «الأشخاص» للزوار» | Per album. Only published groups are ever shown; one without a name appears as a face picture and a photo count. |
 | «حذف بيانات التعرف» | Face vectors only (reviewed groups stay), or everything for the album. Deleting one person deletes that person's faces and vectors. |
 
 Rules the review relies on:

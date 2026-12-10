@@ -11,7 +11,7 @@ import { isUuid } from "@/features/admin/result";
 import { one, type IdParams, type SP } from "@/features/admin/query";
 import { FaceAvatar, type FaceBox } from "@/components/media/gallery/FaceAvatar";
 import { photoCountLabel } from "@/components/media/gallery/AlbumCard";
-import { deletePerson, mergePeople, publishNamedPeople, purgePeopleData, retryFaceScans, savePersonName, setPeopleGrouping, setPeoplePublic, setPersonStatus } from "./actions";
+import { deletePerson, mergePeople, publishDraftPeople, purgePeopleData, retryFaceScans, savePersonName, setPeopleGrouping, setPeoplePublic, setPersonStatus } from "./actions";
 import { countScans, peopleStatus, PEOPLE_STATUS_LABEL, PEOPLE_STATUS_TONE, scanErrorText, type PeopleStatus } from "./status";
 import { PeoplePoll } from "./PeoplePoll";
 import { PersonPhotos } from "./PersonPhotos";
@@ -36,7 +36,7 @@ const PERSON_STATUS: Record<Person["status"], { label: string; tone: "gold" | "s
   hidden: { label: "مخفية", tone: "neutral" },
 };
 
-/** A group without a name is never presented as somebody: it is «مجموعة n» until the studio types the name. */
+/** A group without a name is never presented as somebody: it is «مجموعة بلا اسم (n)» in the admin, and a picture only for visitors. */
 const groupLabel = (p: { name: string | null }, n: number) => p.name ?? `مجموعة بلا اسم (${n})`;
 
 async function sign(sb: SB, photos: Photo[], variant: "thumb" | "display"): Promise<Map<string, string>> {
@@ -108,7 +108,7 @@ export async function AlbumPeoplePage({ params, searchParams }: { params: IdPara
   const total = scans.length;
   const settled = c.done + c.failed;
   const published = groups.filter((g) => g.status === "published").length;
-  const namedDrafts = groups.filter((g) => g.status === "draft" && g.name).length;
+  const drafts = groups.filter((g) => g.status === "draft").length;
   const freeFaces = faces.filter((f) => !f.person_id && photos.get(f.photo_id) && !photos.get(f.photo_id)!.deleted_at).length;
   const firstError = scans.find((s) => s.status === "failed" && s.attempts >= 3)?.last_error;
   const covers = groups.map((g) => (g.cover ? photos.get(g.cover.photo_id) : undefined)).filter((p): p is Photo => !!p);
@@ -120,7 +120,7 @@ export async function AlbumPeoplePage({ params, searchParams }: { params: IdPara
       <PageHeader
         title="الأشخاص في الألبوم"
         back={back}
-        lead={<span data-testid="people-lead">يجمع النظام الوجوه المتشابهة داخل هذا الألبوم فقط. الاسم تكتبه أنت، ولا يظهر للزوار شيء قبل أن تراجعه وتنشره.</span>}
+        lead={<span data-testid="people-lead">يجمع النظام الوجوه المتشابهة داخل هذا الألبوم فقط. الاسم اختياري وتكتبه أنت، ولا يظهر للزوار إلا المجموعات المنشورة.</span>}
       />
       <div className="space-y-4">
         <Card title="تجميع صور الأشخاص" actions={<span data-testid="people-status" data-status={status}><StatusPill label={PEOPLE_STATUS_LABEL[status]} tone={PEOPLE_STATUS_TONE[status]} /></span>}>
@@ -173,7 +173,7 @@ export async function AlbumPeoplePage({ params, searchParams }: { params: IdPara
               <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-adm border border-adm-ink/15 bg-white p-3">
                 <input type="checkbox" name="consent" value="1" required className="mt-1 size-5 shrink-0" data-testid="people-consent" />
                 <span>
-                  أؤكد أن أصحاب المناسبة وافقوا على تجميع صور الحاضرين حسب الوجه في هذا الألبوم، وأن موافقة وليّ الأمر موجودة لصور الأطفال التي ستُنشر بأسمائهم.
+                  أؤكد أن أصحاب المناسبة وافقوا على تجميع صور الحاضرين حسب الوجه في هذا الألبوم، وأن موافقة وليّ الأمر موجودة لصور الأطفال التي ستُنشر.
                 </span>
               </label>
             </ActionForm>
@@ -195,7 +195,7 @@ export async function AlbumPeoplePage({ params, searchParams }: { params: IdPara
           title={`المجموعات (${groups.length})`}
           actions={
             groups.length ? (
-              <ActionForm action={publishNamedPeople} submitLabel={`انشر المجموعات المسمّاة${namedDrafts ? ` (${namedDrafts})` : ""}`} kind="primary" testId="people-publish-named" inline disabled={!namedDrafts}>
+              <ActionForm action={publishDraftPeople} submitLabel={`انشر كل المجموعات${drafts ? ` (${drafts})` : ""}`} kind="primary" testId="people-publish-all" inline disabled={!drafts}>
                 <input type="hidden" name="id" value={a.id} />
               </ActionForm>
             ) : null
@@ -223,7 +223,7 @@ export async function AlbumPeoplePage({ params, searchParams }: { params: IdPara
                             defaultValue={g.name ?? ""}
                             maxLength={80}
                             aria-label={`اسم ${groupLabel(g, g.n)}`}
-                            placeholder="اكتب اسم الشخص"
+                            placeholder="الاسم (اختياري)"
                             autoComplete="off"
                             className={`${inputCls} min-w-0 flex-1`}
                             data-testid="person-name"
@@ -236,7 +236,7 @@ export async function AlbumPeoplePage({ params, searchParams }: { params: IdPara
                         راجع الصور
                       </Link>
                       {g.status === "published" ? null : (
-                        <ActionForm action={setPersonStatus} submitLabel="انشر" kind="secondary" inline testId="person-publish" disabled={!g.name}>
+                        <ActionForm action={setPersonStatus} submitLabel="انشر" kind="secondary" inline testId="person-publish">
                           <input type="hidden" name="person" value={g.id} />
                           <input type="hidden" name="status" value="published" />
                         </ActionForm>
@@ -371,9 +371,9 @@ async function PersonView({ sb, album, group, groups, photos }: { sb: SB; album:
             <div className="min-w-0 flex-1 space-y-2">
               <ActionForm action={savePersonName} submitLabel="حفظ الاسم" kind="secondary" inline testId="person-name-form">
                 <input type="hidden" name="person" value={group.id} />
-                <input name="name" defaultValue={group.name ?? ""} maxLength={80} aria-label="اسم الشخص" placeholder="اكتب اسم الشخص" autoComplete="off" className={`${inputCls} min-w-0 flex-1`} data-testid="person-name" />
+                <input name="name" defaultValue={group.name ?? ""} maxLength={80} aria-label="اسم الشخص" placeholder="الاسم (اختياري)" autoComplete="off" className={`${inputCls} min-w-0 flex-1`} data-testid="person-name" />
               </ActionForm>
-              <p className="m-0 text-[13px] text-adm-muted">الاسم يظهر للزوار كما تكتبه بعد النشر. النظام لا يعرف من هو الشخص؛ هو يجمع الوجوه المتشابهة فقط.</p>
+              <p className="m-0 text-[13px] text-adm-muted">الاسم اختياري، ويظهر للزوار كما تكتبه بعد النشر؛ بدونه تظهر المجموعة بصورة الوجه فقط. النظام لا يعرف من هو الشخص؛ هو يجمع الوجوه المتشابهة فقط.</p>
             </div>
           </div>
         </Card>
