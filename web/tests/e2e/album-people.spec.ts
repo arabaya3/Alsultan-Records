@@ -249,7 +249,7 @@ test("admin: fix a wrong group — move a photo to a new person, merge, hide, de
   const b = page.locator(`[data-testid=people-group][data-person-id="${B}"]`);
   await b.getByTestId("person-merge-target").selectOption(A);
   await b.getByTestId("person-merge").getByRole("button", { name: "ادمج", exact: true }).click();
-  await page.getByTestId("confirm-yes").click();
+  await page.locator("dialog[open] [data-testid=confirm-yes]").click(); // every group carries its own dialog
   await expect(page.locator(`[data-testid=people-group][data-person-id="${B}"]`)).toHaveCount(0);
   await expect(page.locator(`[data-testid=people-group][data-person-id="${A}"]`).getByTestId("people-group-count")).toHaveText(/3/);
   expect((await db.from("album_faces").select("id").eq("person_id", A)).data).toHaveLength(3); // photos 1, 2, 4
@@ -266,7 +266,7 @@ test("admin: fix a wrong group — move a photo to a new person, merge, hide, de
 
   // delete everything
   await page.getByTestId("people-purge-all").getByRole("button", { name: "احذف كل شيء" }).click();
-  await page.getByTestId("confirm-yes").click();
+  await page.locator("dialog[open] [data-testid=confirm-yes]").click(); // every group carries its own dialog
   await expect(page.getByTestId("people-status")).toHaveAttribute("data-status", "off");
   for (const table of ["album_faces", "album_people", "album_face_scans"]) {
     expect((await db.from(table).select("album_id").eq("album_id", ALBUM.id)).data, table).toHaveLength(0);
