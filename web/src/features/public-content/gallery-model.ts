@@ -97,11 +97,11 @@ export const isPromoRole = (v: Pick<ShowcaseVideo, "role">) => v.role === "promo
 export const promoVideos = (g: VideoGallery) => g.videos.filter(isPromoRole);
 export type PhotoAlbum = PhotoAlbumRow & { photoCount: number; coverId: string | null };
 
-/** A person of an album as visitors get it (RPC album_people_public, migration 0050): the name the studio typed,
+/** A person of an album as visitors get it (RPC album_people_public, migrations 0050/0051): the name the studio typed (or none),
  *  the photos they appear in and where the face is in the cover photo. Never a face vector. */
 export const albumPersonRow = z.object({
   id: z.string(),
-  name: z.string().min(1),
+  name: z.string().min(1).nullable().optional().transform((v) => v ?? null),
   cover_photo_id: nullableText,
   cover_box: z.array(z.number()).length(4).nullable().optional().transform((v) => v ?? null),
   photo_ids: z.array(z.string()).min(1),

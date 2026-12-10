@@ -139,7 +139,7 @@ test("admin: grouping needs the consent box, then analyses in the background; ph
   await page.context().close();
 });
 
-test("admin: review — a group cannot be published before it is named; only named, published groups reach visitors", async ({ browser }) => {
+test("admin: review — only published groups reach visitors; a name is optional", async ({ browser }) => {
   await must(db.from("album_people").insert([{ id: A, album_id: ALBUM.id }, { id: B, album_id: ALBUM.id }]));
   await must(db.from("album_faces").insert([face(0, 0, A), face(0, 1, B), face(1, 0, A), face(2, 0, A), face(3, 0, B), face(4, 0, null)]));
   const page = await newLoggedIn(browser, "owner", peopleUrl);
@@ -147,8 +147,6 @@ test("admin: review — a group cannot be published before it is named; only nam
   await expect(page.getByTestId("people-group")).toHaveCount(2);
   const a = page.locator(`[data-testid=people-group][data-person-id="${A}"]`);
   await expect(a.getByTestId("people-group-count")).toHaveText(/3/);
-  await expect(a.getByTestId("person-publish").getByRole("button")).toBeDisabled();
-  await expect(page.getByTestId("people-publish-named").getByRole("button")).toBeDisabled();
   // turning the public view on is refused while nobody is published
   await page.getByTestId("people-public-toggle").getByRole("button").click();
   await expect(page.getByTestId("people-public-toggle").getByTestId("action-msg")).toHaveAttribute("data-ok", "0");
@@ -156,7 +154,7 @@ test("admin: review — a group cannot be published before it is named; only nam
   await a.getByTestId("person-name").fill(NAME_A);
   await a.getByTestId("person-name-form").getByRole("button", { name: "حفظ الاسم" }).click();
   await expect(a.getByTestId("person-name-form").getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
-  await page.getByTestId("people-publish-named").getByRole("button").click();
+  await a.getByTestId("person-publish").getByRole("button").click();
   await expect(page.locator(`[data-testid=people-group][data-person-id="${A}"]`)).toHaveAttribute("data-status", "published");
   await expect(page.locator(`[data-testid=people-group][data-person-id="${B}"]`)).toHaveAttribute("data-status", "draft");
 
@@ -177,6 +175,16 @@ test("admin: review — a group cannot be published before it is named; only nam
   const html = await visitor.content();
   expect(html).not.toContain(B);
   expect(html).not.toMatch(/embedding/i);
+
+  // «انشر كل المجموعات»: the group without a name is shown by its picture and photo count only
+  await page.getByTestId("people-publish-all").getByRole("button").click();
+  await expect(page.locator(`[data-testid=people-group][data-person-id="${B}"]`)).toHaveAttribute("data-status", "published");
+  await visitor.reload();
+  await visitor.locator("[data-album-tab=people]").click();
+  await expect(visitor.locator("[data-album-person-card]")).toHaveCount(2);
+  await expect(visitor.locator(`[data-album-person-card="${B}"]`)).toHaveAttribute("aria-label", /شخص بلا اسم/);
+  await visitor.locator(`[data-album-person-card="${B}"]`).click();
+  await expect(visitor.locator("[data-album-person] h3")).toHaveText("صور هذا الشخص");
   await visitor.close();
   await page.context().close();
 });
@@ -279,4 +287,26 @@ test("an unpublished album gives no page, no people and no download", async ({ b
   expect((await page.goto(publicUrl))?.status()).toBe(404);
   const r = await page.request.post(`${BASE}/api/album-download`, { headers: { origin: BASE }, data: { album: ALBUM.slug, ids: [PHOTOS[0].id, PHOTOS[1].id] } });
   expect(r.status()).toBe(404);
+});
+
+test("owner: the automatic switch makes a new album group and show its people by itself", async ({ browser }) => {
+  const auto = randomUUID();
+  const page = await newLoggedIn(browser, "owner", "/admin/settings");
+  const box = page.locator("input[name=album_people_auto]");
+  try {
+    await expect(box).not.toBeChecked();
+    await box.check();
+    await page.getByRole("button", { name: "حفظ الإعدادات" }).click();
+    await page.locator("dialog[open] [data-testid=confirm-yes]").click();
+    await expect.poll(async () => (await db.from("app_settings").select("album_people_auto").eq("id", 1).single()).data?.album_people_auto).toBe(true);
+    await must(db.from("photo_albums").insert({ id: auto, slug: `qa-people-auto-${Date.now().toString(36)}`, title: "ألبوم اختبار — تلقائي", sort_order: 1 }));
+    const a = (await db.from("photo_albums").select("people_grouping, people_public, people_consent_at").eq("id", auto).single()).data;
+    expect(a?.people_grouping).toBe(true);
+    expect(a?.people_public).toBe(true);
+    expect(a?.people_consent_at).toBeTruthy();
+  } finally {
+    await db.from("photo_albums").delete().eq("id", auto);
+    await db.from("app_settings").update({ album_people_auto: false }).eq("id", 1);
+    await page.context().close();
+  }
 });

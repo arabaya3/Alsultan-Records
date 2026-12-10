@@ -6,8 +6,8 @@ import { arNum, photoCountLabel } from "./AlbumCard";
 import { FaceAvatar, type FaceBox } from "./FaceAvatar";
 import { downloadPhoto, useZipDownload } from "./useZipDownload";
 
-/** A person the studio named and published in this album (features/public-content/gallery-queries.ts). */
-export type AlbumPerson = { id: string; name: string; coverPhotoId: string | null; coverBox: FaceBox | null; photoIds: string[] };
+/** A person published in this album; `name` is null when the studio did not name the group (features/public-content/gallery-queries.ts). */
+export type AlbumPerson = { id: string; name: string | null; coverPhotoId: string | null; coverBox: FaceBox | null; photoIds: string[] };
 
 type View = { tab: "all" | "people"; person: string | null };
 
@@ -247,7 +247,7 @@ export function AlbumBrowser({
               />
               <div>
                 <h3 ref={headRef} tabIndex={-1} className="m-0 font-amiri text-[30px] leading-[1.3] font-bold outline-none md:text-[38px]">
-                  صور <bdi>{person.name}</bdi>
+                  {person.name ? <>صور <bdi>{person.name}</bdi></> : "صور هذا الشخص"}
                 </h3>
                 <p className="m-0 mt-1 text-[15px] text-ivory-muted">{photoCountLabel(person.photos.length)}</p>
               </div>
@@ -264,6 +264,7 @@ export function AlbumBrowser({
                   <button
                     type="button"
                     data-album-person-card={p.id}
+                    aria-label={p.name ? undefined : `شخص بلا اسم، ${photoCountLabel(p.photos.length)}`}
                     onClick={() => go({ tab: "people", person: p.id })}
                     className="group flex w-full flex-col items-center gap-3 rounded-md border-0 bg-transparent p-2 text-center text-ivory"
                   >
@@ -276,9 +277,11 @@ export function AlbumBrowser({
                       className="ring-1 ring-hairline-gold transition-shadow group-hover:ring-2 group-hover:ring-gold"
                     />
                     <span className="block">
-                      <span className="block text-base font-medium group-hover:text-gold">
-                        <bdi>{p.name}</bdi>
-                      </span>
+                      {p.name ? (
+                        <span className="block text-base font-medium group-hover:text-gold">
+                          <bdi>{p.name}</bdi>
+                        </span>
+                      ) : null}
                       <span className="block text-sm text-ivory-muted">{photoCountLabel(p.photos.length)}</span>
                     </span>
                   </button>
@@ -289,7 +292,7 @@ export function AlbumBrowser({
         ) : (
           <AlbumGallery
             key={person ? person.id : "all"}
-            albumTitle={person ? `${albumTitle} — ${person.name}` : albumTitle}
+            albumTitle={person?.name ? `${albumTitle} — ${person.name}` : albumTitle}
             sourceLabel={sourceLabel}
             sourceUrl={sourceUrl}
             actions={false}

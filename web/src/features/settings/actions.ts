@@ -11,13 +11,14 @@ import { MODULES } from "@/features/admin/nav";
  *  (docs/ui-audit-followup.md §9), so it is left exactly as stored — never overwritten from this form.
  *  turnstile_enabled is not written either: form protection is decided by the server's Turnstile keys
  *  (features/bookings/public/turnstile-policy.ts), not by this value, so the page shows it disabled with that reason and
- *  saving keeps whatever is stored. */
+ *  saving keeps whatever is stored.
+ *  album_people_auto (migration 0051): new albums group their photos by face and publish the groups by themselves. */
 export async function saveAppSettings(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(OWNER_ONLY))) return FORBIDDEN;
   const sb = await createClient();
   const { error } = await sb
     .from("app_settings")
-    .update({ require_staff_mfa: fd.get("require_staff_mfa") === "on" })
+    .update({ require_staff_mfa: fd.get("require_staff_mfa") === "on", album_people_auto: fd.get("album_people_auto") === "on" })
     .eq("id", 1);
   if (error) return fail(dbMessage(error));
   refresh();

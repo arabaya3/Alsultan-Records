@@ -122,8 +122,8 @@ export async function getPublishedAlbums(): Promise<Loaded<PhotoAlbum[]>> {
 }
 
 /**
- * Published people of a public album (anon RPC; empty unless the album's «الأشخاص» view is on and the studio named
- * and published them). A failure here never fails the album: the page simply has no «الأشخاص» view.
+ * Published people of a public album (anon RPC; empty unless the album's «الأشخاص» view is on and the groups are
+ * published; a group may have no name). A failure here never fails the album: the page simply has no «الأشخاص» view.
  */
 async function albumPeople(sb: NonNullable<ReturnType<typeof getPublicClient>>, albumId: string, visible: Set<string>): Promise<AlbumPersonRow[]> {
   try {

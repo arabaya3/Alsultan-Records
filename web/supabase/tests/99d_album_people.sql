@@ -84,8 +84,8 @@ select (select person_id from public.album_faces where photo_id = pg_temp.pid(2)
 insert into public.album_people (id, album_id, name, status) values ('00000000-0000-4000-8000-0000000d0bff', '00000000-0000-4000-8000-0000000d0b00', 'Person B-album', 'published');
 select throws_ok($$update public.album_faces set person_id = '00000000-0000-4000-8000-0000000d0bff' where photo_id = pg_temp.pid(2)$$, '23503', null,
   'a face can never be attached to a person of another album');
-select throws_ok($$update public.album_people set status = 'published' where id = (select a from t_people)$$, '23514', null,
-  'a group cannot be published before the studio names it');
+select lives_ok($$update public.album_people set status = 'published' where id = (select a from t_people)$$,
+  'a group can be published without a name (0051)');
 
 -- ---------------------------------------------------------------- what visitors get
 update public.album_people set name = 'Test Person A', status = 'published' where id = (select a from t_people);
@@ -105,7 +105,7 @@ reset role;
 update public.photo_albums set people_public = true where id = '00000000-0000-4000-8000-0000000d0a00';
 set local role anon;
 select is((select array_agg(name) from public.album_people_public('00000000-0000-4000-8000-0000000d0a00')), array['Test Person A'],
-  'only the named, published person is shown (the draft is not)');
+  'only the published person is shown (the draft is not)');
 select is((select photo_ids from public.album_people_public('00000000-0000-4000-8000-0000000d0a00')), array[pg_temp.pid(1), pg_temp.pid(2)],
   'with the photos they appear in');
 reset role;

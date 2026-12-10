@@ -13,7 +13,7 @@ export async function SettingsPage() {
   const sb = await createClient();
   // Studio details live in their own tab («بيانات النشاط والشعار»); this page holds the panel settings only.
   const app = isOwner
-    ? await sb.from("app_settings").select("require_staff_mfa, turnstile_enabled, enabled_modules").eq("id", 1).maybeSingle()
+    ? await sb.from("app_settings").select("require_staff_mfa, turnstile_enabled, enabled_modules, album_people_auto").eq("id", 1).maybeSingle()
     : { data: null, error: null };
   if (app.error) return <LoadError what="الإعدادات" />;
   return (
@@ -27,8 +27,16 @@ export async function SettingsPage() {
         ) : null}
         {isOwner && app.data ? (
           <Card title="إعدادات النظام (المالك فقط)">
-            <ActionForm action={saveAppSettings} submitLabel="حفظ الإعدادات" confirm={{ title: "حفظ إعدادات النظام؟", body: "تؤثر على أمان الدخول ونماذج الحجز لكل المستخدمين." }}>
+            <ActionForm action={saveAppSettings} submitLabel="حفظ الإعدادات" confirm={{ title: "حفظ إعدادات النظام؟", body: "تؤثر على أمان الدخول لكل المستخدمين، وعلى تجميع صور الأشخاص في الألبومات الجديدة." }}>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="require_staff_mfa" defaultChecked={app.data.require_staff_mfa} /> إلزام الطاقم والإدارة بالتحقق بخطوتين</label>
+              <div data-testid="album-people-auto-setting">
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="album_people_auto" aria-describedby="album-people-auto-why" defaultChecked={app.data.album_people_auto} /> تجميع صور الأشخاص ونشرها تلقائياً في الألبومات الجديدة
+                </label>
+                <p id="album-people-auto-why" className="ms-6 mt-1 text-[13px] text-adm-muted">
+                  عند التفعيل: كل ألبوم جديد تُحلَّل صوره بعد الرفع، وتُجمع حسب الوجه، ويظهر تبويب «الأشخاص» للزوار بلا أسماء ومن دون مراجعة. تفعيلك هنا إقرار بأن أصحاب المناسبات يوافقون على ذلك. يمكنك دائماً إخفاء مجموعة أو إيقاف «الأشخاص» لألبوم بعينه من صفحته. الألبومات الحالية لا تتغير: فعّلها من صفحة «الأشخاص» لكل ألبوم.
+                </p>
+              </div>
               {/* Shown disabled with its reason: the server's Turnstile keys decide the protection, not this switch. Not submitted, not overwritten. */}
               <div data-testid="turnstile-setting">
                 <label className="flex items-center gap-2 text-sm text-adm-muted">
