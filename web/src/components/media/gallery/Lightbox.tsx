@@ -129,6 +129,25 @@ export function Lightbox({
     };
   }, []);
 
+  // A control that held focus can disappear or become disabled when the photo changes («التالي» on the last photo):
+  // the browser then drops focus to <body> and Esc and the arrows stop working. Bring it back into the dialog.
+  useEffect(() => {
+    // either the element is still "focused" but disabled, or the browser has already moved focus out
+    const restore = () => {
+      const el = document.activeElement as (HTMLElement & { disabled?: boolean }) | null;
+      if (dialogRef.current && (!el || !dialogRef.current.contains(el) || el.disabled === true)) closeRef.current?.focus();
+    };
+    restore();
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(restore);
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [index]);
+
   // Preload only the neighbours of the current photo (display variant), so arrows feel instant without fetching the
   // whole album. Kept in a ref so the requests are not garbage-collected mid-flight.
   useEffect(() => {

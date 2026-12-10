@@ -56,8 +56,9 @@ function Tabs({ tab, promos }: { tab: WorkQuery["tab"]; promos: boolean }) {
   return (
     <nav aria-label="نوع الأعمال" className="mb-7">
       <ul className="m-0 flex list-none gap-7 border-b border-[rgb(236_226_208/0.14)] p-0 lg:gap-10">
-        {item("videos", "الفيديوهات")}
+        {/* owner's order (2026-12-10): albums first; /work without a tab still opens the videos */}
         {item("photos", "ألبومات الصور")}
+        {item("videos", "الفيديوهات")}
         {promos || tab === "promos" ? item("promos", "البروموهات") : null}
       </ul>
     </nav>
