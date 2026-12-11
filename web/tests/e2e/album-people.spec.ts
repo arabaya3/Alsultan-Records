@@ -139,6 +139,56 @@ test("admin: grouping needs the consent box, then analyses in the background; ph
   await page.context().close();
 });
 
+/** A made-up 128-number vector (no real face): one direction plus noise, in the database's storage form. */
+function vector(seed: number, noise: number): string {
+  let a = 7, b = seed;
+  const next = (x: number) => (Math.imul(x, 1664525) + 1013904223) >>> 0;
+  const v = Array.from({ length: 128 }, () => {
+    a = next(a);
+    b = next(b);
+    return (a / 2 ** 32 - 0.5) + (b / 2 ** 32 - 0.5) * noise;
+  });
+  const len = Math.hypot(...v);
+  const buf = Buffer.alloc(512);
+  v.forEach((x, i) => buf.writeFloatLE(x / len, i * 4));
+  return "\\x" + buf.toString("hex");
+}
+
+test("worker: free faces become one group, and its cover is a clear face, not the largest unclear one", async ({ browser }) => {
+  // one made-up person in four photos: three clear appearances, and a larger one that resembles the others least
+  const rows = [
+    { ...face(0, 0, null), size_px: 200, embedding: vector(1, 0.25) },
+    { ...face(1, 0, null), size_px: 190, embedding: vector(2, 0.25) },
+    { ...face(2, 0, null), size_px: 180, embedding: vector(3, 0.25) },
+    { ...face(3, 0, null), size_px: 300, embedding: vector(4, 1.1) },
+  ];
+  const inserted = (await must(db.from("album_faces").insert(rows).select("id, photo_id"))).data as { id: string; photo_id: string }[];
+  const unclear = inserted.find((f) => f.photo_id === PHOTOS[3].id)!.id;
+  // a photo without seeded faces goes back to the queue, so the worker's run includes this album
+  await must(db.from("album_face_scans").update({ status: "pending", attempts: 0 }).eq("photo_id", PHOTOS[5].id));
+  const page = await newLoggedIn(browser, "owner", peopleUrl);
+  await runWorker(page);
+
+  const people = (await db.from("album_people").select("id, status, cover_face_id").eq("album_id", ALBUM.id)).data ?? [];
+  expect(people, "one group").toHaveLength(1);
+  expect(people[0].status).toBe("draft");
+  const faces = (await db.from("album_faces").select("id, person_id").eq("album_id", ALBUM.id)).data ?? [];
+  expect(faces.filter((f) => f.person_id === people[0].id)).toHaveLength(4);
+  expect(people[0].cover_face_id, "the worker chose a cover").toBeTruthy();
+  expect(people[0].cover_face_id).not.toBe(unclear);
+  expect(inserted.map((f) => f.id)).toContain(people[0].cover_face_id);
+
+  // a cover the studio chose is not replaced by a later run
+  await must(db.from("album_people").update({ cover_face_id: unclear }).eq("id", people[0].id));
+  await must(db.from("album_face_scans").update({ status: "pending", attempts: 0 }).eq("photo_id", PHOTOS[5].id));
+  await runWorker(page);
+  expect((await db.from("album_people").select("cover_face_id").eq("id", people[0].id).single()).data?.cover_face_id).toBe(unclear);
+
+  await must(db.from("album_faces").delete().eq("album_id", ALBUM.id));
+  await must(db.from("album_people").delete().eq("album_id", ALBUM.id));
+  await page.context().close();
+});
+
 test("admin: review — only published groups reach visitors; a name is optional", async ({ browser }) => {
   await must(db.from("album_people").insert([{ id: A, album_id: ALBUM.id }, { id: B, album_id: ALBUM.id }]));
   await must(db.from("album_faces").insert([face(0, 0, A), face(0, 1, B), face(1, 0, A), face(2, 0, A), face(3, 0, B), face(4, 0, null)]));

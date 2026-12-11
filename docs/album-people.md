@@ -63,7 +63,14 @@ To compute for an album: `photos × ~1 s` of function time (measured on a deskto
 Measured on the public LFW benchmark, outside the repository (no face image is committed):
 
 - same-person pairs accepted at similarity ≥ 0.45: 97.3 %, with 5 in 100,000 different-person pairs accepted; at ≥ 0.55: 88.6 % and 3 in a million.
-- grouping with the thresholds in `cluster.ts`: 60 of 60 people with several photos each came out as one group; 1 wrong face among 652; 200 people with a single photo were left alone.
+- grouping, first version (two groups joined on one strong pair): on a larger sample (7,490 faces: 1,680 people with 2–12 photos, 800 with one) 50 wrong faces among 6,467 grouped; 1,593 people as one group, 2 split in two, 85 not grouped.
+- grouping, current version (two groups joined only when all their faces resemble each other **on average** ≥ 0.55): 13 wrong faces among 6,370; 1,575 people as one group, 27 split, 78 not grouped.
+
+Why it changed: in the first real album the first version put several children into one group. A chain of look-alike faces was enough to join groups. Children are faces the model separates badly, and the benchmark has almost none, so this was reproduced by pulling every benchmark vector towards a common direction (different people then look 0.25 similar on average instead of 0.10): the first version collapsed (4,904 wrong faces, one group holding 1,194 people), the current one did not (45 wrong faces, no group with more than 2 people). This is a simulation, not a measurement on children. The price is more people split into two groups, which the studio can merge.
+
+**Cover of a group.** The worker sets the cover once, when a group has none: the face most like the rest of the group, among faces at least half as large as its largest (`pickCover`). On the benchmark, with one face of six blurred, the blurred one became the cover in 0 of 150 groups (strong blur) and 7 of 150 (light blur); the earlier rule (largest face × detector score) chose it in 23–40 of 150. A cover the studio chooses is never replaced.
+
+**An album grouped by the first version** keeps its groups: grouping only ever touches faces that are still free. To group it again, delete the album's people data («احذف كل شيء») and turn grouping on again; the photos are analysed and grouped from scratch.
 
 Real wedding photos are harder (veils, profile views, children, twins, motion blur). Expect some people split into two groups and an occasional wrong photo: that is what the review step is for, and why nothing is shown before it.
 
