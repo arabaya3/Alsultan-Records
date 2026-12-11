@@ -6,7 +6,7 @@ import { albumStore } from "@/lib/album-storage";
 import { allRows } from "@/lib/supabase/all-rows";
 import { TAGS } from "@/lib/cache-tags";
 import { FACE_MODEL, embeddingFromDb, embeddingToBase64 } from "./geometry";
-import { groupFaces, type FreeFace, type KnownPerson } from "./cluster";
+import { groupFaces, pickCover, type CoverFace, type FreeFace, type KnownPerson } from "./cluster";
 import { analysePhoto } from "./model";
 
 /**
@@ -105,6 +105,41 @@ export async function groupAlbumFaces(sb: Untyped, albumId: string): Promise<{ a
   return { assigned: g.assign.length, created: Number(data ?? 0) };
 }
 
+type CoverRow = { id: string; person_id: string; size_px: number; embedding: unknown };
+
+/**
+ * Gives every person of the album that has no cover yet its clearest face (pickCover). A cover the studio chose, or
+ * one set by an earlier run, is never replaced: the update only touches rows whose cover is still empty.
+ * Returns how many covers were set. A failure here is not a grouping failure: the page falls back to the largest face.
+ */
+export async function chooseCovers(sb: Untyped, albumId: string): Promise<number> {
+  const { data: people, error } = await sb.from("album_people").select("id").eq("album_id", albumId).is("cover_face_id", null);
+  if (error) throw new Error(`covers: ${error.message}`);
+  const open = new Set((people ?? []).map((p: { id: string }) => p.id));
+  if (!open.size) return 0;
+  const rows = await allRows<CoverRow, unknown>((a, b) =>
+    sb.from("album_faces").select("id, person_id, size_px, embedding").eq("album_id", albumId).not("person_id", "is", null).not("embedding", "is", null).order("id").range(a, b),
+  );
+  const byPerson = new Map<string, CoverFace[]>();
+  for (const r of rows) {
+    if (!open.has(r.person_id)) continue;
+    const e = embeddingFromDb(r.embedding);
+    if (!e) continue;
+    const list = byPerson.get(r.person_id);
+    if (list) list.push({ id: r.id, e, px: r.size_px });
+    else byPerson.set(r.person_id, [{ id: r.id, e, px: r.size_px }]);
+  }
+  const picks = [...byPerson].map(([person, faces]) => ({ person, face: pickCover(faces) })).filter((x): x is { person: string; face: string } => !!x.face);
+  let n = 0;
+  for (let i = 0; i < picks.length; i += 20) {
+    const res = await Promise.all(
+      picks.slice(i, i + 20).map((x) => sb.from("album_people").update({ cover_face_id: x.face }).eq("id", x.person).eq("album_id", albumId).is("cover_face_id", null)),
+    );
+    for (const r of res) if (!r.error) n++;
+  }
+  return n;
+}
+
 /** Albums whose queue is empty get grouped (the albums of a run; or one album, when the admin asks to continue). */
 export async function groupFinishedAlbums(sb: Untyped, albumIds: string[]): Promise<number> {
   let n = 0;
@@ -114,6 +149,11 @@ export async function groupFinishedAlbums(sb: Untyped, albumIds: string[]): Prom
     try {
       const r = await groupAlbumFaces(sb, id);
       n += r.assigned + r.created;
+      try {
+        n += await chooseCovers(sb, id);
+      } catch (e) {
+        console.error("[faces] covers not set (the largest face is shown meanwhile):", e instanceof Error ? e.message : e);
+      }
     } catch (e) {
       console.error("[faces] grouping failed (retried on the next run that touches the album, or by «أعد المحاولة»):", e instanceof Error ? e.message : e);
     }

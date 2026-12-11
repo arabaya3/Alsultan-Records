@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupFaces, type FreeFace, type KnownPerson } from "./cluster";
+import { groupFaces, pickCover, type FreeFace, type KnownPerson } from "./cluster";
 import { EMBEDDING_DIM, dot, normalize } from "./geometry";
 
 // Synthetic vectors only (no real faces): a "person" is a random direction, an appearance is that direction plus noise.
@@ -88,5 +88,54 @@ describe("groupFaces", () => {
 
   it("returns nothing for an album without faces", () => {
     expect(groupFaces([])).toEqual({ assign: [], groups: [] });
+  });
+});
+
+describe("groupFaces: look-alike chains", () => {
+  it("a face that resembles two people does not pull them into one group", () => {
+    const A = identity(11), B = identity(12);
+    const between = normalize(A.map((v, i) => v + B[i])); // ≈ 0.7 similar to each of them
+    const faces: FreeFace[] = [
+      ...[1, 2, 3, 4].map((k) => face(`a${k}`, `pa${k}`, appearance(A, 100 + k))),
+      ...[1, 2, 3, 4].map((k) => face(`b${k}`, `pb${k}`, appearance(B, 200 + k))),
+      face("x", "px", between),
+    ];
+    expect(dot(faces[0].e, between)).toBeGreaterThan(0.55);
+    expect(dot(faces[4].e, between)).toBeGreaterThan(0.55);
+    const g = groupFaces(faces);
+    const withA = g.groups.find((x) => x.includes("a1"))!;
+    const withB = g.groups.find((x) => x.includes("b1"))!;
+    expect(withA).not.toBe(withB);
+    expect(withA.filter((id) => id.startsWith("a"))).toHaveLength(4);
+    expect(withB.filter((id) => id.startsWith("b"))).toHaveLength(4);
+    expect(withA.some((id) => id.startsWith("b"))).toBe(false);
+  });
+
+  it("a face joins a known person by its average similarity, not by one close face", () => {
+    const A = identity(21), B = identity(22);
+    const between = normalize(A.map((v, i) => v + B[i] * 0.6));
+    const known: KnownPerson[] = [{ id: "P", faces: [{ photoId: "k1", e: appearance(B, 1) }, { photoId: "k2", e: appearance(B, 2) }, { photoId: "k3", e: between }] }];
+    const g = groupFaces([face("f", "pf", appearance(A, 3))], known);
+    expect(g.assign).toEqual([]);
+  });
+});
+
+describe("pickCover", () => {
+  const A = identity(31);
+  it("prefers the face most like the rest of the group over a larger unclear one", () => {
+    const faces = [
+      { id: "big-unclear", e: appearance(A, 1, 0.2), px: 300 },
+      { id: "clear-1", e: appearance(A, 2), px: 200 },
+      { id: "clear-2", e: appearance(A, 3), px: 180 },
+      { id: "clear-3", e: appearance(A, 4), px: 190 },
+    ];
+    expect(pickCover(faces)).not.toBe("big-unclear");
+  });
+  it("never picks a tiny face, and handles one face or none", () => {
+    const tiny = { id: "tiny", e: A, px: 40 };
+    const faces = [tiny, { id: "n1", e: appearance(A, 5, 0.08), px: 200 }, { id: "n2", e: appearance(A, 6, 0.08), px: 210 }];
+    expect(pickCover(faces)).not.toBe("tiny");
+    expect(pickCover([tiny])).toBe("tiny");
+    expect(pickCover([])).toBeNull();
   });
 });
