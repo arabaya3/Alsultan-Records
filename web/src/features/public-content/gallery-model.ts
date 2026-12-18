@@ -190,8 +190,10 @@ export function parseWorkQuery(sp: Record<string, string | string[] | undefined>
     const v = sp[k];
     return typeof v === "string" ? v : Array.isArray(v) ? v[0] : undefined;
   };
+  // Owner (2026-12-18): /work opens the photo albums. Old video links (?cat= or ?page= without a tab) still open the videos.
   const rawTab = one("tab");
-  const tab = rawTab === "photos" ? "photos" : rawTab === "promos" ? "promos" : "videos";
+  const tab =
+    rawTab === "photos" || rawTab === "promos" || rawTab === "videos" ? rawTab : one("cat") || one("page") ? "videos" : "photos";
   const rawCat = one("cat");
   const cat = rawCat && SLUG.test(rawCat) && rawCat.length <= 64 ? rawCat : null;
   const n = Number.parseInt(one("page") ?? "1", 10);
@@ -205,6 +207,7 @@ export function workHref(q: Partial<WorkQuery>): string {
     p.set("tab", q.tab);
     if (q.tab === "photos" && q.cat) p.set("cat", q.cat);
   } else {
+    p.set("tab", "videos");
     if (q.cat) p.set("cat", q.cat);
     if (q.page && q.page > 1) p.set("page", String(q.page));
   }

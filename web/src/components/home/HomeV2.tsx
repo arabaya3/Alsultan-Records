@@ -291,55 +291,16 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
           </Link>
         </div>
         {/* Phone head */}
-        {videos.length ? (
-          <div className="flex items-baseline justify-between px-5 lg:hidden">
-            <h2 className="m-0 font-amiri text-[28px] font-bold">أعمالنا</h2>
-            <Link href="/work" className="text-[15px] text-gold no-underline">
-              كل الفيديوهات<Arrow />
-            </Link>
-          </div>
-        ) : null}
-
-        {videos.length ? (
-          <>
-            <ul className="mt-16 hidden list-none grid-cols-3 items-start gap-x-6 gap-y-12 p-0 lg:grid">
-              {videos.map((v, i) => {
-                const large = big && i === 0;
-                return (
-                  <li key={v.id} className={large ? "col-span-2 row-span-2" : ""}>
-                    <Link href={v.href} data-home-work={v.id} data-reveal="up" className="v2-zoom flex flex-col gap-3.5 text-ivory no-underline">
-                      <span className="relative block aspect-video overflow-hidden bg-night-2">
-                        <YtThumb id={v.id} quality={large ? "maxresdefault" : "mqdefault"} className="size-full object-cover" />
-                        <VideoTag dur={v.dur} />
-                      </span>
-                      <span>
-                        <span className={`block leading-normal font-medium ${large ? "text-2xl" : "text-[17px]"}`}>{v.title}</span>
-                        {v.cats ? <span className="mt-1 block text-sm text-ivory-muted">{v.cats}</span> : null}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <ul className="v2-noscroll mt-5 flex list-none snap-x gap-3.5 overflow-x-auto p-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-5 lg:hidden max-sm:[&>li:first-child]:ms-5 max-sm:[&>li:last-child]:me-5">
-              {videos.map((v) => (
-                <li key={v.id} className="w-[290px] flex-none snap-start sm:w-auto">
-                  <Link href={v.href} className="flex flex-col gap-2.5 text-ivory no-underline">
-                    <span className="relative block aspect-video overflow-hidden rounded-[2px] bg-[#18223a]">
-                      <YtThumb id={v.id} quality="mqdefault" className="size-full object-cover" />
-                      {v.dur ? <span className="absolute bottom-2 left-2 rounded px-2 text-xs bg-[rgb(9_13_24/0.82)]">{v.dur}</span> : null}
-                    </span>
-                    <span className="text-[15px] leading-normal font-medium">{v.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
+        <div className="flex items-baseline justify-between px-5 lg:hidden">
+          <h2 className="m-0 font-amiri text-[28px] font-bold">أعمالنا</h2>
+          <Link href="/work" className="text-[15px] text-gold no-underline">
+            كل الأعمال<Arrow />
+          </Link>
+        </div>
 
         {albums.length ? (
           <div data-home-section="albums">
-            <div className="mt-10 flex items-baseline justify-between px-5 lg:mt-[110px] lg:px-0">
+            <div className="mt-8 flex items-baseline justify-between px-5 lg:mt-16 lg:px-0">
               <h3 id="albums-title" data-reveal="up" className="m-0 font-amiri text-2xl font-bold lg:text-[40px]">ألبومات الصور</h3>
               <Link href="/work?tab=photos" data-home-all-albums className="text-[15px] font-medium text-gold no-underline lg:text-[17px]">
                 كل الألبومات<Arrow />
@@ -369,6 +330,49 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
                     <img src={a.thumb} alt="" loading="lazy" decoding="async" className="block aspect-[4/5] w-full rounded-[2px] bg-[#18223a] object-cover" />
                     <span className="text-sm leading-normal">{a.title}</span>
                     <span className="text-[13px] text-[#a9afbd]">{a.count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {videos.length ? (
+          <div data-home-section="videos">
+            <div className="mt-10 flex items-baseline justify-between px-5 lg:mt-[110px] lg:px-0">
+              <h3 id="videos-title" data-reveal="up" className="m-0 font-amiri text-2xl font-bold lg:text-[40px]">الفيديوهات</h3>
+              <Link href="/work?tab=videos" data-home-all-videos className="text-[15px] font-medium text-gold no-underline lg:text-[17px]">
+                كل الفيديوهات<Arrow />
+              </Link>
+            </div>
+            <ul className="mt-10 hidden list-none grid-cols-3 items-start gap-x-6 gap-y-12 p-0 lg:grid">
+              {videos.map((v, i) => {
+                const large = big && i === 0;
+                return (
+                  <li key={v.id} className={large ? "col-span-2 row-span-2" : ""}>
+                    <Link href={v.href} data-home-work={v.id} data-reveal="up" className="v2-zoom flex flex-col gap-3.5 text-ivory no-underline">
+                      <span className="relative block aspect-video overflow-hidden bg-night-2">
+                        <YtThumb id={v.id} quality={large ? "maxresdefault" : "mqdefault"} className="size-full object-cover" />
+                        <VideoTag dur={v.dur} />
+                      </span>
+                      <span>
+                        <span className={`block leading-normal font-medium ${large ? "text-2xl" : "text-[17px]"}`}>{v.title}</span>
+                        {v.cats ? <span className="mt-1 block text-sm text-ivory-muted">{v.cats}</span> : null}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <ul className="v2-noscroll mt-5 flex list-none snap-x gap-3.5 overflow-x-auto p-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-5 lg:hidden max-sm:[&>li:first-child]:ms-5 max-sm:[&>li:last-child]:me-5">
+              {videos.map((v) => (
+                <li key={v.id} className="w-[290px] flex-none snap-start sm:w-auto">
+                  <Link href={v.href} className="flex flex-col gap-2.5 text-ivory no-underline">
+                    <span className="relative block aspect-video overflow-hidden rounded-[2px] bg-[#18223a]">
+                      <YtThumb id={v.id} quality="mqdefault" className="size-full object-cover" />
+                      {v.dur ? <span className="absolute bottom-2 left-2 rounded px-2 text-xs bg-[rgb(9_13_24/0.82)]">{v.dur}</span> : null}
+                    </span>
+                    <span className="text-[15px] leading-normal font-medium">{v.title}</span>
                   </Link>
                 </li>
               ))}

@@ -118,7 +118,7 @@ test.describe("with a temporary published album", () => {
     await expect(card.locator("img")).toHaveCSS("object-fit", "contain");
     await expect.poll(() => card.locator("img").evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
     await page.locator("[data-work-tab='videos']").click();
-    await expect(page).toHaveURL(/\/work$/);
+    await expect(page).toHaveURL(/tab=videos/);
     await page.goBack();
     await expect(page).toHaveURL(/tab=photos/);
   });

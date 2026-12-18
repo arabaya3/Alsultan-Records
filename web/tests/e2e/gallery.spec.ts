@@ -58,7 +58,7 @@ async function axe(page: Page) {
 }
 
 test("chips: «الكل» + only categories with ≥1 published video; filter is in the URL (refresh + back)", async ({ page }) => {
-  await page.goto("/work");
+  await page.goto("/work?tab=videos");
   const chips = page.locator("nav[aria-label='تصنيفات الفيديو'] a");
   const labels = (await chips.allInnerTexts()).map((t) => t.replace(/[\d٠-٩]+/g, "").trim());
   expect(labels[0]).toBe("الكل");
@@ -92,7 +92,7 @@ test("unknown category shows an honest empty state; bad params are ignored", asy
 
 test("pagination: 9 per page, «تحميل المزيد» keeps URL state, no iframe in the grid", async ({ page }) => {
   const all = vids; // the is_promo YouTube work is a normal grid item now (hero/feature use the self-hosted promo)
-  await page.goto("/work");
+  await page.goto("/work?tab=videos");
   expect(await page.locator("iframe").count()).toBe(0);
   expect((await cardIds(page)).length).toBe(Math.min(9, all.length));
   await page.locator("[data-load-more]").click();
@@ -128,7 +128,7 @@ test("dialog: plays in-page, shows title + category links + video page link", as
   test.skip(process.env.REELS_VIEWER === "1", "with reels mode on, cards open the viewer (reels-player spec)");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await ctx.newPage();
-  await page.goto(process.env.BASE_URL + "/work");
+  await page.goto(process.env.BASE_URL + "/work?tab=videos");
   const card = page.locator("[data-video-grid]:visible [data-youtube-card]").first();
   const id = (await card.getAttribute("data-youtube-card"))!;
   const db = vids.find((v) => v.youtube_id === id)!;
@@ -217,7 +217,7 @@ test("home «من أعمالنا»: works up to the section limit the owner save
 test("axe: /work (videos + filtered) has no serious/critical issues", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto(process.env.BASE_URL + "/work");
+  await page.goto(process.env.BASE_URL + "/work?tab=videos");
   await axe(page);
   await page.goto(process.env.BASE_URL + `/work?cat=${nonEmptyCats()[0].slug}`);
   await axe(page);
@@ -234,7 +234,7 @@ test("screenshots: videos tab, filtered category, video page (desktop + mobile)"
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce", deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     for (const [url, name] of [
-      ["/work", "work-videos"],
+      ["/work?tab=videos", "work-videos"],
       [`/work?cat=${target}`, "work-filtered"],
       [`/work/v/${v.youtube_id}`, "video-page"],
     ]) {

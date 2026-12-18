@@ -56,7 +56,7 @@ function Tabs({ tab, promos }: { tab: WorkQuery["tab"]; promos: boolean }) {
   return (
     <nav aria-label="نوع الأعمال" className="mb-7">
       <ul className="m-0 flex list-none gap-7 border-b border-[rgb(236_226_208/0.14)] p-0 lg:gap-10">
-        {/* owner's order (2026-12-10): albums first; /work without a tab still opens the videos */}
+        {/* owner's order (2026-12-10): albums first; /work without a tab opens the albums (2026-12-18) */}
         {item("photos", "ألبومات الصور")}
         {item("videos", "الفيديوهات")}
         {promos || tab === "promos" ? item("promos", "البروموهات") : null}
@@ -145,7 +145,7 @@ async function Videos({ q }: { q: WorkQuery }) {
         {shown.length === 0 ? (
           <div className="py-24 text-center">
             <p className="m-0 font-amiri text-[36px] font-bold">لا توجد فيديوهات في هذا التصنيف بعد</p>
-            <Link href="/work" className="mt-3 inline-block text-gold no-underline">عرض كل الفيديوهات ←</Link>
+            <Link href="/work?tab=videos" className="mt-3 inline-block text-gold no-underline">عرض كل الفيديوهات ←</Link>
           </div>
         ) : (
           <ul data-video-grid className="m-0 grid list-none items-start gap-x-6 gap-y-12 p-0 sm:grid-cols-2 lg:grid-cols-3">

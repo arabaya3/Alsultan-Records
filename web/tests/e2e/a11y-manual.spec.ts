@@ -290,7 +290,7 @@ test("public mobile menu dialog: role, aria-modal, label, trap, Esc", async ({ b
 
 test("RTL: directional chevrons and bidi isolation of Latin user content", async ({ browser }) => {
   const page = await newPage(browser);
-  await page.goto(`${BASE}/work`);
+  await page.goto(`${BASE}/work?tab=videos`);
   // Redesign v2: forward links are text links ending in «←» (left = forward in RTL), never «→».
   const forward = await page.locator("main a").evaluateAll((as) => as.map((a) => a.textContent?.trim() ?? "").filter((t) => /[←→]$/.test(t)));
   expect(forward.length).toBeGreaterThan(0);
