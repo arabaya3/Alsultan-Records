@@ -306,7 +306,7 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
                 كل الألبومات<Arrow />
               </Link>
             </div>
-            <ul className="mt-10 hidden list-none items-end gap-6 p-0 lg:grid lg:grid-cols-[3fr_2fr_2.5fr_2fr]">
+            <ul className="mt-10 hidden list-none items-start gap-6 p-0 lg:grid lg:grid-cols-4">
               {albums.map((a, i) => (
                 <li key={a.href}>
                   <Link href={a.href} data-album-card={a.slug} className="v2-zoom flex flex-col gap-3 text-ivory no-underline">
