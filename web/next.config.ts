@@ -58,6 +58,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     // The services pages were removed (the packages page covers them): old links and search results land there.
     const removed = [
+      // Browsers still ask for /favicon.ico on their own: send them to the studio icon.
+      { source: "/favicon.ico", destination: "/icons/icon-192.png", permanent: true },
       { source: "/services", destination: "/packages", permanent: true },
       { source: "/services/:slug", destination: "/packages", permanent: true },
       { source: "/admin/content/services", destination: "/admin/content/process", permanent: false },
