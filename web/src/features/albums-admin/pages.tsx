@@ -246,7 +246,8 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
   q = view === "trash" ? q.not("deleted_at", "is", null) : view === "archived" ? q.is("deleted_at", null).not("archived_at", "is", null) : q.is("deleted_at", null).is("archived_at", null);
   const [{ data, error }, photos, cats] = await Promise.all([
     q,
-    allRowsResult((a, b) => sb.from("album_photos").select("album_id, is_published, upload_status").is("deleted_at", null).order("id").range(a, b)),
+    // One grouped query (migration 0052) instead of reading every photo row through RLS.
+    sb.rpc("admin_album_photo_counts"),
     sb.from("album_categories").select("id, slug, title, sort_order, is_published").order("sort_order").order("title"),
   ]);
   if (error) return <LoadError what="الألبومات" />;
@@ -260,12 +261,8 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
   const categories = (cats.data ?? []) as Category[];
   const catTitle = new Map(categories.map((c) => [c.id, c.title]));
   const counts = new Map<string, { all: number; visible: number; open: number }>();
-  for (const p of photos.data ?? []) {
-    const c = counts.get(p.album_id) ?? { all: 0, visible: 0, open: 0 };
-    c.all++;
-    if (p.is_published && p.upload_status === "ready") c.visible++;
-    if (p.upload_status !== "ready") c.open++;
-    counts.set(p.album_id, c);
+  for (const r of (photos.data ?? []) as { album_id: string; total: number; visible: number; open: number }[]) {
+    counts.set(r.album_id, { all: r.total, visible: r.visible, open: r.open });
   }
   const params = { ...(view !== "active" ? { view } : {}), ...(status ? { status } : {}), ...(search ? { q: search } : {}) };
   const cols = "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_6.5rem]";
