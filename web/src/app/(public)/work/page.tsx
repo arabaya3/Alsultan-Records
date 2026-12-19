@@ -152,7 +152,7 @@ async function Videos({ q }: { q: WorkQuery }) {
             {shown.map((v, i) => {
               const large = !active && page === 1 && i === 0 && shown.length > 2;
               return (
-                <li key={v.id} className={large ? "lg:col-span-2 lg:row-span-2" : ""} data-large={large ? "1" : undefined}>
+                <li key={v.id} className={large ? "lg:col-span-2 lg:row-span-2 lg:self-stretch" : ""} data-large={large ? "1" : undefined}>
                   <YouTubeCard video={toCardVideo(v, durationLabel(v.duration_seconds))} priority={page === 1 && i < 3} large={large} reelHref={reelsOn ? withReel(base, v.id) : undefined} />
                 </li>
               );

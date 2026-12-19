@@ -487,3 +487,16 @@ html[data-site-intro="on"] .site-intro {
 .v2-noscroll::-webkit-scrollbar { display: none; }
 /* Offer page on phones: the sticky WhatsApp bar never covers the end of the footer. */
 @media (max-width: 1023.98px) { body:has(article[data-offer]) [data-site-footer] { padding-bottom: 96px; } }
+/* Login: the wave between the night panel and the form drifts slowly downwards (one period of two, seamless loop). */
+@keyframes auth-wave { from { translate: 0 -50%; } to { translate: 0 0; } }
+.auth-wave { animation: auth-wave 14s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .auth-wave { animation: none; } }
+/* Login brand panel motion: glow breathes, logo floats, the two lines rise in once. */
+@keyframes auth-glow { 0%, 100% { opacity: 0.35; scale: 0.92; } 50% { opacity: 0.7; scale: 1.05; } }
+@keyframes auth-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes auth-rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+.auth-glow { background: radial-gradient(closest-side, rgb(201 164 92 / 0.22), transparent); animation: auth-glow 7s ease-in-out infinite; }
+.auth-float { animation: auth-float 6s ease-in-out infinite; }
+.auth-rise { animation: auth-rise 0.9s cubic-bezier(.2,.7,.2,1) 0.15s both; }
+.auth-rise-2 { animation-delay: 0.35s; }
+@media (prefers-reduced-motion: reduce) { .auth-glow, .auth-float, .auth-rise { animation: none; } }
