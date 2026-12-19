@@ -500,3 +500,29 @@ html[data-site-intro="on"] .site-intro {
 .auth-rise { animation: auth-rise 0.9s cubic-bezier(.2,.7,.2,1) 0.15s both; }
 .auth-rise-2 { animation-delay: 0.35s; }
 @media (prefers-reduced-motion: reduce) { .auth-glow, .auth-float, .auth-rise { animation: none; } }
+
+/* About image: slow looping drift, like a short clip of the still (owner, 2026-12-19). */
+@keyframes about-drift {
+  0% { transform: scale(1.04) translate(0, 0); }
+  50% { transform: scale(1.12) translate(-2.5%, -1.5%); }
+  100% { transform: scale(1.06) translate(2%, 1%); }
+}
+.about-drift { animation: about-drift 18s ease-in-out infinite alternate; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .about-drift { animation: none; } }
+
+/* About image as a short clip: camera flash every 7 s, logo fades and settles in a loop (owner, 2026-12-19). */
+@keyframes about-flash {
+  0%, 62%, 66%, 100% { opacity: 0; }
+  63% { opacity: 0.55; }
+}
+.about-flash { opacity: 0; animation: about-flash 7s linear infinite; }
+@keyframes about-logo {
+  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  12%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+.about-logo { animation: about-logo 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .about-flash { animation: none; }
+  .about-logo { animation: none; }
+}

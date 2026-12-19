@@ -159,6 +159,8 @@ export function AboutImage({ ratio = "4/5", position = "35% center", sticky = fa
       <div aria-hidden="true" className="v2-marks -inset-3.5 hidden lg:block" />
       <div data-reveal="wipe" className="relative overflow-hidden rounded-[2px] bg-[#e2d8c4] lg:rounded-none" style={{ aspectRatio: ratio }}>
         {/* Illustrative image (owner-approved, alt="", no caption, no names). */}
+        {/* Slow, looping camera drift (zoom and pan) so the still plays like a short clip; off under reduced motion. */}
+        <div className="about-drift size-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-kb="1"
@@ -171,6 +173,13 @@ export function AboutImage({ ratio = "4/5", position = "35% center", sticky = fa
           className="block size-full object-cover"
           style={{ objectPosition: position }}
         />
+        </div>
+        {/* Plays like a short clip: a camera flash now and then (the photographer is shooting), a soft shade at the
+            foot and the studio logo fading in over it. Decorative only; off under reduced motion. */}
+        <div aria-hidden="true" className="about-flash pointer-events-none absolute inset-0 bg-white" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[rgb(10_14_26/0.75)] to-transparent" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img aria-hidden="true" src="/brand/logo-main.webp" alt="" loading="lazy" decoding="async" className="about-logo pointer-events-none absolute bottom-4 start-4 w-[28%] max-w-[150px] drop-shadow-[0_2px_8px_rgb(0_0_0/0.6)]" />
       </div>
     </div>
   );
