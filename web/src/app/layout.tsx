@@ -31,7 +31,7 @@ const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `${SITE_NAME_AR} | تصوير وأفلام أعراس ومناسبات`,
+    default: SITE_NAME_AR,
     template: `%s | ${SITE_NAME_AR}`,
   },
   description:
