@@ -15,6 +15,7 @@ import { AlbumGallery } from "@/components/media/gallery/AlbumGallery";
 import { AlbumUploader } from "./AlbumUploader";
 import { PublishGate } from "./PublishGate";
 import { NewAlbumForm } from "./NewAlbumForm";
+import { AlbumAutoFill } from "./AlbumAutoFill";
 import { PhotoReorder } from "./PhotoReorder";
 import { albumStore } from "@/lib/album-storage";
 import { dateAr } from "@/features/portal/format";
@@ -121,9 +122,10 @@ function AlbumFields({ a, categories }: { a?: Album; categories: Category[] }) {
         يُسجَّل تلقائياً أول مرة تنشر فيها الألبوم، والألبوم الأحدث نشراً يظهر أولاً. تعديل الألبوم أو إضافة صور له لا يغيّر مكانه.
         {a?.published_at ? ` نُشر أول مرة: ${dateAr(a.published_at)}.` : ""}
       </p>
-      <Field label="اسم المصدر (يظهر للعامة)" hint="مثال: فيسبوك — ستوديو السلطان">
+      <Field label="اسم المصدر (يظهر للعامة)" hint={a ? "مثال: فيسبوك — ستوديو وتسجيلات السلطان" : "يُعبّأ تلقائياً من رابط المصدر، ويمكنك تعديله."}>
         <input name="source_label" maxLength={120} defaultValue={a?.source_label ?? ""} className={inputCls} />
       </Field>
+      {a ? null : <AlbumAutoFill categories={categories.map((c) => ({ id: c.id, title: c.title }))} />}
       <Field label="رابط المصدر (يظهر للعامة)" hint="https://www.facebook.com/…" className="sm:col-span-2">
         <input name="source_url" type="url" maxLength={500} dir="ltr" defaultValue={a?.source_url ?? ""} className={inputCls} />
       </Field>
