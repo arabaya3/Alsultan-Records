@@ -24,7 +24,7 @@ test.describe("phone width", () => {
   test.beforeEach(async ({ page }) => skipSiteIntro(page));
 
   test("C1: deep link to the last category shows it inside the row; page does not jump", async ({ page }) => {
-    await page.goto(`${BASE}/work`);
+    await page.goto(`${BASE}/work?tab=videos`);
     const slugs = await page.locator("[data-cat-chip]").evaluateAll((as) => as.map((a) => a.getAttribute("data-cat-chip")));
     await page.goto(`${BASE}/work?cat=${slugs.at(-1)}`);
     await settle(page);
@@ -33,7 +33,7 @@ test.describe("phone width", () => {
   });
 
   test("C2: click → back → forward keeps the selected chip visible each time", async ({ page }) => {
-    await page.goto(`${BASE}/work`);
+    await page.goto(`${BASE}/work?tab=videos`);
     const last = page.locator("[data-cat-chip]").last();
     await last.scrollIntoViewIfNeeded();
     await last.click();
@@ -48,7 +48,7 @@ test.describe("phone width", () => {
   });
 
   test("C3: resize phone → desktop → phone: wraps on desktop, selected chip visible again on phone", async ({ page }) => {
-    await page.goto(`${BASE}/work`);
+    await page.goto(`${BASE}/work?tab=videos`);
     const slugs = await page.locator("[data-cat-chip]").evaluateAll((as) => as.map((a) => a.getAttribute("data-cat-chip")));
     await page.goto(`${BASE}/work?cat=${slugs.at(-1)}`);
     await settle(page);
@@ -61,7 +61,7 @@ test.describe("phone width", () => {
   });
 
   test("C4: keyboard — every focused chip is fully visible; navigating keeps focus on the chosen chip", async ({ page }) => {
-    await page.goto(`${BASE}/work`);
+    await page.goto(`${BASE}/work?tab=videos`);
     const chips = page.locator("[data-cat-chip]");
     const n = await chips.count();
     await chips.first().focus();
@@ -88,7 +88,7 @@ test.describe("phone width", () => {
 test("C5: reduced motion — row scrolls instantly (no smooth behavior)", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "ar", reducedMotion: "reduce" });
   const page = await ctx.newPage();
-  await page.goto(`${BASE}/work`);
+  await page.goto(`${BASE}/work?tab=videos`);
   const slugs = await page.locator("[data-cat-chip]").evaluateAll((as) => as.map((a) => a.getAttribute("data-cat-chip")));
   await page.goto(`${BASE}/work?cat=${slugs.at(-1)}`);
   expect(await activeFullyVisible(page)).toBe(true); // immediately, no polling

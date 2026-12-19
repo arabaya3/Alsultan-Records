@@ -101,7 +101,7 @@ for (const width of [1440, 390]) {
     bad.push(...fmt(await scan(page, `book@${width}`)));
 
     // YouTube player dialog open (from a work card: the home page has no player since the poster design).
-    await page.goto(`${BASE}/work`);
+    await page.goto(`${BASE}/work?tab=videos`);
     await page.locator("[data-video-grid] [data-youtube-card]").first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.waitForTimeout(600);

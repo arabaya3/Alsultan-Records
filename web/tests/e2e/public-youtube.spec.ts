@@ -29,7 +29,7 @@ async function playbackState(page: Page) {
 
 test("no iframe before click; the former YouTube promo (now a normal work on /work) opens, plays, closes and returns focus", async ({ page }) => {
   test.skip(process.env.REELS_VIEWER === "1", "with reels mode on, cards open the viewer (reels-player spec)");
-  await page.goto("/work", { waitUntil: "networkidle" });
+  await page.goto("/work?tab=videos", { waitUntil: "networkidle" });
   expect(await page.locator("iframe").count(), "no iframe on load (no autoplay)").toBe(0);
 
   const trigger = page.locator(`[data-video-grid] [data-youtube-card="${PROMO}"]`);
@@ -67,7 +67,7 @@ test("no iframe before click; the former YouTube promo (now a normal work on /wo
 
 test("dialog traps keyboard focus", async ({ page }) => {
   test.skip(process.env.REELS_VIEWER === "1", "with reels mode on, cards open the viewer (reels-player spec)");
-  await page.goto("/work", { waitUntil: "networkidle" });
+  await page.goto("/work?tab=videos", { waitUntil: "networkidle" });
   await page.locator(`[data-video-grid] [data-youtube-card="${PROMO}"]`).focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -81,7 +81,7 @@ test("dialog traps keyboard focus", async ({ page }) => {
 
 test("works grid on /work opens each video", async ({ page }) => {
   test.skip(process.env.REELS_VIEWER === "1", "with reels mode on, cards open the viewer (reels-player spec)");
-  await page.goto("/work", { waitUntil: "networkidle" });
+  await page.goto("/work?tab=videos", { waitUntil: "networkidle" });
   const cards = page.locator("[data-youtube-card]");
   const n = await cards.count();
   test.info().annotations.push({ type: "work-cards", description: String(n) });
@@ -160,7 +160,7 @@ test("reduced motion: content visible with no transforms; dialog still works", a
   await expect(page.locator("#hero-title")).toBeVisible();
   const style = await page.locator("#hero-title").evaluate((e) => ({ o: getComputedStyle(e).opacity, t: getComputedStyle(e).transform }));
   expect(style).toEqual({ o: "1", t: "none" });
-  await page.goto(process.env.BASE_URL + "/work");
+  await page.goto(process.env.BASE_URL + "/work?tab=videos");
   await page.locator("[data-video-grid] [data-youtube-card]").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");

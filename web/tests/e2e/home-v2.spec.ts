@@ -65,7 +65,9 @@ test("H3 works: up to three videos (the first large) linking to their pages; fou
   const albums = works.locator("[data-album-card]");
   expect(await albums.count()).toBeLessThanOrEqual(4);
   for (const t of await albums.allTextContents()) expect(t).not.toMatch(/[٠-٩]/);
-  await expect(works.getByRole("link", { name: /كل الأعمال/ })).toHaveAttribute("href", "/work");
+  // Desktop: no section-wide head or «كل الأعمال» (owner, 2026-12-19); albums and videos each link to their tab.
+  await expect(works.getByRole("link", { name: /كل الأعمال/ })).toBeHidden();
+  await expect(works.getByRole("link", { name: /كل الفيديوهات/ })).toHaveAttribute("href", "/work?tab=videos");
   await expect(works.getByRole("link", { name: /كل الألبومات/ })).toHaveAttribute("href", "/work?tab=photos");
 });
 

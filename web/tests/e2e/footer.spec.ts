@@ -11,14 +11,13 @@ const WIDTHS = [360, 390, 768, 1440, 1920];
 
 test.describe.configure({ mode: "serial" });
 
-test("footer: closing line, one primary WhatsApp button, desktop links line", async ({ browser }) => {
+test("footer: no closing «فرحتك إلها حكاية.» block (owner, 2026-12-18), desktop links line", async ({ browser }) => {
   for (const width of [1440, 1920]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     await page.goto("/", { waitUntil: "networkidle" });
     const f = page.locator("[data-site-footer]");
-    await expect(f).toContainText("فرحتك إلها حكاية.");
-    await expect(f.locator("a[data-whatsapp-cta]")).toHaveCount(1);
-    await expect(f.locator("a[data-whatsapp-cta]")).toHaveText("تواصل عبر واتساب");
+    await expect(f).not.toContainText("فرحتك إلها حكاية.");
+    await expect(f.locator("a[data-whatsapp-cta]")).toHaveCount(0);
     const links = await f.locator("a:visible").evaluateAll((as) => as.map((a) => a.textContent?.trim()));
     for (const t of ["Facebook", "YouTube", "تواصل معنا", "الخصوصية", "الشروط"]) expect(links).toContain(t);
     await expect(f).toContainText("© جميع الحقوق محفوظة");
@@ -52,8 +51,12 @@ test("footer content: ltr phone, no duplicates on screen, no portal/track", asyn
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const f = page.locator("[data-site-footer]");
+  // Desktop: the phone left with the closing block (owner, 2026-12-18); phones keep it in their contact grid, ltr.
+  await expect(f.locator('a[href^="tel:"]:visible')).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(f.locator('a[href^="tel:"]:visible')).toHaveAttribute("dir", "ltr");
   await expect(f.locator('a[href^="tel:"]:visible')).toHaveText("+970598677477");
+  await page.setViewportSize({ width: 1440, height: 900 });
   const hrefs = await f.locator("a:visible").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(new Set(hrefs).size).toBe(hrefs.length);
   // Desktop: site pages are in the header nav; the footer line keeps contact and the legal links.

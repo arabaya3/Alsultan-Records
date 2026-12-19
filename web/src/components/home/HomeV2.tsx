@@ -159,6 +159,8 @@ export function AboutImage({ ratio = "4/5", position = "35% center", sticky = fa
       <div aria-hidden="true" className="v2-marks -inset-3.5 hidden lg:block" />
       <div data-reveal="wipe" className="relative overflow-hidden rounded-[2px] bg-[#e2d8c4] lg:rounded-none" style={{ aspectRatio: ratio }}>
         {/* Illustrative image (owner-approved, alt="", no caption, no names). */}
+        {/* Slow, looping camera drift (zoom and pan) so the still plays like a short clip; off under reduced motion. */}
+        <div className="about-drift size-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-kb="1"
@@ -171,6 +173,13 @@ export function AboutImage({ ratio = "4/5", position = "35% center", sticky = fa
           className="block size-full object-cover"
           style={{ objectPosition: position }}
         />
+        </div>
+        {/* Plays like a short clip: a camera flash now and then (the photographer is shooting), a soft shade at the
+            foot and the studio logo fading in over it. Decorative only; off under reduced motion. */}
+        <div aria-hidden="true" className="about-flash pointer-events-none absolute inset-0 bg-white" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[rgb(10_14_26/0.75)] to-transparent" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img aria-hidden="true" src="/brand/logo-main.webp" alt="" loading="lazy" decoding="async" className="about-logo pointer-events-none absolute bottom-4 start-4 w-[28%] max-w-[150px] drop-shadow-[0_2px_8px_rgb(0_0_0/0.6)]" />
       </div>
     </div>
   );
@@ -209,9 +218,6 @@ export function HomeAbout({ stats }: { stats: HomeStat[] }) {
           <div className="mt-6 lg:hidden">
             <AboutImage />
           </div>
-          <p data-reveal="up" data-delay="220" className="mt-7 mb-0 hidden font-amiri text-[27px] leading-[1.7] lg:block">
-            نحب أن نفهم مناسبتك قبل يومها: مين أهم الناس، شو اللحظات اللي ما بدك تفوتك، وكيف بدك تتذكر اليوم. وعلى هذا الأساس نرتّب التغطية.
-          </p>
           {/* Phones: the two services. */}
           <div className="mt-6 flex flex-col gap-4 lg:hidden">
             {SERVICES.map((s) => (
@@ -248,7 +254,7 @@ export function HomeAbout({ stats }: { stats: HomeStat[] }) {
               </div>
             ) : null}
             <div className="flex-1" />
-            <Link href="/about" className="font-medium text-gold-deep no-underline hover:text-deep-ink">
+            <Link href="/about" className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-[2px] border border-[rgb(122_92_30/0.6)] px-5 font-medium text-gold-deep no-underline transition-colors hover:bg-gold-deep hover:text-stone">
               تعرّف على الاستوديو<Arrow />
             </Link>
           </div>
@@ -278,74 +284,23 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
     <section data-home-section="works" aria-labelledby="work-title" className="relative overflow-hidden">
       <div aria-hidden="true" className="v2-works-glow absolute inset-x-0 top-0 h-[700px]" />
       <div className="relative mx-auto max-w-[1280px] py-14 lg:px-10 lg:py-[140px]">
-        {/* Desktop head */}
-        <div className="hidden items-end justify-between gap-10 lg:flex">
-          <div>
-            <p data-reveal="up" className="m-0 text-[15px] text-gold">الأعمال</p>
-            <h2 id="work-title" data-reveal="up" data-delay="80" className="mt-3.5 mb-0 max-w-[760px] font-amiri text-[60px] leading-[1.25] font-bold">
-              فيديوهات وصور من أعراس ومناسبات وثّقناها.
-            </h2>
-          </div>
-          <Link href="/work" className="font-medium whitespace-nowrap text-gold no-underline hover:text-gold-press">
+        {/* Section head: «أعمالنا» on phones; on desktop the albums and videos headings lead (owner, 2026-12-19). */}
+        <div className="flex items-baseline justify-between px-5 lg:block lg:px-0">
+          <h2 id="work-title" className="m-0 font-amiri text-[28px] font-bold lg:sr-only">أعمالنا</h2>
+          <Link href="/work" className="text-[15px] text-gold no-underline lg:hidden">
             كل الأعمال<Arrow />
           </Link>
         </div>
-        {/* Phone head */}
-        {videos.length ? (
-          <div className="flex items-baseline justify-between px-5 lg:hidden">
-            <h2 className="m-0 font-amiri text-[28px] font-bold">أعمالنا</h2>
-            <Link href="/work" className="text-[15px] text-gold no-underline">
-              كل الفيديوهات<Arrow />
-            </Link>
-          </div>
-        ) : null}
-
-        {videos.length ? (
-          <>
-            <ul className="mt-16 hidden list-none grid-cols-3 items-start gap-x-6 gap-y-12 p-0 lg:grid">
-              {videos.map((v, i) => {
-                const large = big && i === 0;
-                return (
-                  <li key={v.id} className={large ? "col-span-2 row-span-2" : ""}>
-                    <Link href={v.href} data-home-work={v.id} data-reveal="up" className="v2-zoom flex flex-col gap-3.5 text-ivory no-underline">
-                      <span className="relative block aspect-video overflow-hidden bg-night-2">
-                        <YtThumb id={v.id} quality={large ? "maxresdefault" : "mqdefault"} className="size-full object-cover" />
-                        <VideoTag dur={v.dur} />
-                      </span>
-                      <span>
-                        <span className={`block leading-normal font-medium ${large ? "text-2xl" : "text-[17px]"}`}>{v.title}</span>
-                        {v.cats ? <span className="mt-1 block text-sm text-ivory-muted">{v.cats}</span> : null}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <ul className="v2-noscroll mt-5 flex list-none snap-x gap-3.5 overflow-x-auto p-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-5 lg:hidden max-sm:[&>li:first-child]:ms-5 max-sm:[&>li:last-child]:me-5">
-              {videos.map((v) => (
-                <li key={v.id} className="w-[290px] flex-none snap-start sm:w-auto">
-                  <Link href={v.href} className="flex flex-col gap-2.5 text-ivory no-underline">
-                    <span className="relative block aspect-video overflow-hidden rounded-[2px] bg-[#18223a]">
-                      <YtThumb id={v.id} quality="mqdefault" className="size-full object-cover" />
-                      {v.dur ? <span className="absolute bottom-2 left-2 rounded px-2 text-xs bg-[rgb(9_13_24/0.82)]">{v.dur}</span> : null}
-                    </span>
-                    <span className="text-[15px] leading-normal font-medium">{v.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : null}
 
         {albums.length ? (
           <div data-home-section="albums">
-            <div className="mt-10 flex items-baseline justify-between px-5 lg:mt-[110px] lg:px-0">
+            <div className="mt-8 flex items-baseline justify-between px-5 lg:mt-0 lg:px-0">
               <h3 id="albums-title" data-reveal="up" className="m-0 font-amiri text-2xl font-bold lg:text-[40px]">ألبومات الصور</h3>
-              <Link href="/work?tab=photos" data-home-all-albums className="text-[15px] font-medium text-gold no-underline lg:text-[17px]">
+              <Link href="/work?tab=photos" data-home-all-albums className="text-[15px] font-medium text-gold no-underline underline-offset-8 hover:underline lg:text-[17px]">
                 كل الألبومات<Arrow />
               </Link>
             </div>
-            <ul className="mt-10 hidden list-none items-end gap-6 p-0 lg:grid lg:grid-cols-[3fr_2fr_2.5fr_2fr]">
+            <ul className="mt-10 hidden list-none items-start gap-6 p-0 lg:grid lg:grid-cols-4">
               {albums.map((a, i) => (
                 <li key={a.href}>
                   <Link href={a.href} data-album-card={a.slug} className="v2-zoom flex flex-col gap-3 text-ivory no-underline">
@@ -369,6 +324,58 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
                     <img src={a.thumb} alt="" loading="lazy" decoding="async" className="block aspect-[4/5] w-full rounded-[2px] bg-[#18223a] object-cover" />
                     <span className="text-sm leading-normal">{a.title}</span>
                     <span className="text-[13px] text-[#a9afbd]">{a.count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        {videos.length ? (
+          <div data-home-section="videos">
+            <div className="mt-10 flex items-baseline justify-between px-5 lg:mt-[110px] lg:px-0">
+              <h3 id="videos-title" data-reveal="up" className="m-0 font-amiri text-2xl font-bold lg:text-[40px]">الفيديوهات</h3>
+              <Link href="/work?tab=videos" data-home-all-videos className="text-[15px] font-medium text-gold no-underline underline-offset-8 hover:underline lg:text-[17px]">
+                كل الفيديوهات<Arrow />
+              </Link>
+            </div>
+            <ul className="mt-10 hidden list-none grid-cols-3 items-start gap-x-6 gap-y-12 p-0 lg:grid">
+              {videos.map((v, i) => {
+                const large = big && i === 0;
+                return (
+                  <li key={v.id} className={large ? "col-span-2 row-span-2 self-stretch" : ""}>
+                    <Link href={v.href} data-home-work={v.id} data-reveal="up" className={`v2-zoom flex flex-col gap-3.5 text-ivory no-underline ${large ? "h-full" : ""}`}>
+                      <span className={`relative block overflow-hidden bg-night-2 ${large ? "min-h-0 flex-1" : "aspect-video"}`}>
+                        {large ? (
+                          <>
+                            {/* The box is taller than 16:9 so both columns end level: the still is shown whole (contain)
+                                over a blurred copy of itself, never cropped. */}
+                            <YtThumb id={v.id} quality="mqdefault" className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
+                            <YtThumb id={v.id} quality="maxresdefault" className="relative size-full object-contain" />
+                          </>
+                        ) : (
+                          <YtThumb id={v.id} quality="mqdefault" className="size-full object-cover" />
+                        )}
+                        <VideoTag dur={v.dur} />
+                      </span>
+                      <span>
+                        <span className={`block leading-normal font-medium ${large ? "text-2xl" : "text-[17px]"}`}>{v.title}</span>
+                        {v.cats ? <span className="mt-1 block text-sm text-ivory-muted">{v.cats}</span> : null}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <ul className="v2-noscroll mt-5 flex list-none snap-x gap-3.5 overflow-x-auto p-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-5 lg:hidden max-sm:[&>li:first-child]:ms-5 max-sm:[&>li:last-child]:me-5">
+              {videos.map((v) => (
+                <li key={v.id} className="w-[290px] flex-none snap-start sm:w-auto">
+                  <Link href={v.href} className="flex flex-col gap-2.5 text-ivory no-underline">
+                    <span className="relative block aspect-video overflow-hidden rounded-[2px] bg-[#18223a]">
+                      <YtThumb id={v.id} quality="mqdefault" className="size-full object-cover" />
+                      {v.dur ? <span className="absolute bottom-2 left-2 rounded px-2 text-xs bg-[rgb(9_13_24/0.82)]">{v.dur}</span> : null}
+                    </span>
+                    <span className="text-[15px] leading-normal font-medium">{v.title}</span>
                   </Link>
                 </li>
               ))}
@@ -399,7 +406,7 @@ export function HomeOfferPackages({ offer, tiles }: { offer: HomeOffer | null; t
                 data-reveal="up"
                 data-delay="80"
                 data-home-offer
-                className="v2-row mt-5 grid grid-cols-[5fr_4fr_3fr] gap-12 border-t border-b border-t-deep-ink border-b-[rgb(22_27_41/0.18)] py-10 text-deep-ink no-underline hover:text-deep-ink"
+                className="v2-row group mt-5 grid grid-cols-[5fr_4fr_3fr] gap-12 border-t border-b border-t-deep-ink border-b-[rgb(22_27_41/0.18)] py-10 text-deep-ink no-underline hover:text-deep-ink"
               >
                 <div>
                   <div className="font-amiri text-[56px] leading-[1.25] font-bold">{offer.name}</div>
@@ -425,7 +432,7 @@ export function HomeOfferPackages({ offer, tiles }: { offer: HomeOffer | null; t
                     </div>
                   ) : null}
                   <div className="flex-1" />
-                  <div className="font-medium text-gold-deep">
+                  <div className="inline-flex h-11 shrink-0 items-center self-start whitespace-nowrap rounded-[2px] border border-[rgb(122_92_30/0.6)] px-5 font-medium text-gold-deep transition-colors group-hover:bg-gold-deep group-hover:text-stone">
                     عرض التفاصيل<Arrow />
                   </div>
                 </div>
@@ -438,7 +445,7 @@ export function HomeOfferPackages({ offer, tiles }: { offer: HomeOffer | null; t
                 <span className="block text-[13px] text-gold">لفترة محدودة</span>
                 <span className="mt-1.5 block font-amiri text-[26px] font-bold">{offer.name}</span>
                 {offer.period ? <span className="block text-sm text-[#a9afbd]">{offer.period}</span> : null}
-                <span className="mt-4 block text-[15px] font-medium text-gold">
+                <span className="mt-4 inline-flex h-11 items-center whitespace-nowrap rounded-[2px] border border-[rgb(200_164_92/0.6)] px-5 text-[15px] font-medium text-gold">
                   عرض التفاصيل<Arrow />
                 </span>
               </Link>
@@ -456,16 +463,6 @@ export function HomeOfferPackages({ offer, tiles }: { offer: HomeOffer | null; t
           <div className={`hidden grid-cols-[4fr_8fr] gap-12 lg:grid ${offer ? "mt-[72px]" : ""}`}>
             <div>
               <h3 id="packages-title" data-reveal="up" className="m-0 font-amiri text-[40px] font-bold">البكجات</h3>
-              <div className="mt-4 flex gap-7">
-                <Link href="/packages" className="font-medium text-gold-deep no-underline hover:text-deep-ink">
-                  كل البكجات<Arrow />
-                </Link>
-                {offer ? (
-                  <Link href="/offers" className="font-medium text-gold-deep no-underline hover:text-deep-ink">
-                    كل العروض<Arrow />
-                  </Link>
-                ) : null}
-              </div>
             </div>
             <ul className="m-0 grid list-none grid-cols-4 gap-6 p-0">
               {tiles.map((c, i) => (
@@ -482,6 +479,12 @@ export function HomeOfferPackages({ offer, tiles }: { offer: HomeOffer | null; t
                 </li>
               ))}
             </ul>
+            {/* «كل البكجات» closes the row as a button, in the same column as the offer's «عرض التفاصيل» above (owner, 2026-12-19). */}
+            <div className="col-span-2 grid grid-cols-[5fr_4fr_3fr] gap-12">
+              <Link href="/packages" className="col-start-3 inline-flex h-11 items-center self-start justify-self-start whitespace-nowrap rounded-[2px] border border-[rgb(122_92_30/0.6)] px-5 font-medium text-gold-deep no-underline transition-colors hover:bg-gold-deep hover:text-stone">
+                كل البكجات<Arrow />
+              </Link>
+            </div>
           </div>
         ) : null}
       </div>

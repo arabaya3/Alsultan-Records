@@ -62,7 +62,7 @@ async function VideoView({ params }: { params: PageProps<"/work/v/[youtubeId]">[
           <nav aria-label="مسار التنقل" className="mb-4 text-sm text-ivory-muted">
             <ol className="flex flex-wrap items-center justify-center gap-x-2">
               <li>
-                <Link href="/work" className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-gold">
+                <Link href="/work?tab=videos" className="inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-gold">
                   أعمالنا
                 </Link>
               </li>

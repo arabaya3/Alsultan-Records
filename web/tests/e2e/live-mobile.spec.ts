@@ -41,7 +41,7 @@ test("home on a phone: WhatsApp booking, menu without portal, no player, no over
 });
 
 test("works page on a phone opens every video @mobile", async ({ page }) => {
-  await page.goto(`${BASE}/work`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/work?tab=videos`, { waitUntil: "networkidle" });
   const cards = page.locator("main button:has(img[src*='i.ytimg.com'])");
   const n = await cards.count();
   expect(n).toBeGreaterThanOrEqual(5);
