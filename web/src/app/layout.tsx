@@ -31,7 +31,7 @@ const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: `${SITE_NAME_AR} | تصوير وأفلام أعراس ومناسبات`,
+    default: SITE_NAME_AR,
     template: `%s | ${SITE_NAME_AR}`,
   },
   description:
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME_AR,
     images: [{ url: "/brand/logo-main.webp", width: 900, height: 748, alt: SITE_NAME_AR }],
   },
-  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
   // iOS home-screen app (Android uses app/manifest.ts).
   appleWebApp: { capable: true, title: "السلطان", statusBarStyle: "black" },
   ...(googleVerification ? { verification: { google: googleVerification } } : {}),
