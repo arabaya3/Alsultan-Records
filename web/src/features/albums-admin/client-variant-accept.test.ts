@@ -31,7 +31,7 @@ function fakes(files: Record<string, Buffer | null>, opts: { claimRows?: number;
 describe("acceptClientVariants", () => {
   it("valid copies → row claimed from `uploading` and completed with the fixed variant paths", async () => {
     const base = "albums/a/00000000-0000-4000-8000-000000000001/";
-    const { deps, calls } = fakes({ [`${base}thumb.webp`]: await webp(480, 320), [`${base}display.webp`]: await webp(1600, 1067) });
+    const { deps, calls } = fakes({ [`${base}thumb.webp`]: await webp(720, 480), [`${base}display.webp`]: await webp(3200, 2133) });
     expect(await acceptClientVariants(deps, row, original, "jpeg")).toBe("ready");
     const claim = calls[0].args as { payload: { upload_status: string }; filters: unknown[][] };
     expect(claim.payload.upload_status).toBe("processing");
@@ -44,24 +44,24 @@ describe("acceptClientVariants", () => {
 
   it("a wrong or missing copy changes nothing (server worker fallback)", async () => {
     const base = "albums/a/00000000-0000-4000-8000-000000000001/";
-    const wrong = fakes({ [`${base}thumb.webp`]: await webp(480, 320), [`${base}display.webp`]: await webp(800, 600) });
+    const wrong = fakes({ [`${base}thumb.webp`]: await webp(720, 480), [`${base}display.webp`]: await webp(800, 600) });
     expect(await acceptClientVariants(wrong.deps, row, original, "jpeg")).toBe("fallback");
     expect(wrong.calls).toEqual([]);
-    const missing = fakes({ [`${base}thumb.webp`]: await webp(480, 320) });
+    const missing = fakes({ [`${base}thumb.webp`]: await webp(720, 480) });
     expect(await acceptClientVariants(missing.deps, row, original, "jpeg")).toBe("fallback");
     expect(missing.calls).toEqual([]);
   });
 
   it("a row no longer `uploading` (cancelled meanwhile) is not touched", async () => {
     const base = "albums/a/00000000-0000-4000-8000-000000000001/";
-    const { deps, calls } = fakes({ [`${base}thumb.webp`]: await webp(480, 320), [`${base}display.webp`]: await webp(1600, 1067) }, { claimRows: 0 });
+    const { deps, calls } = fakes({ [`${base}thumb.webp`]: await webp(720, 480), [`${base}display.webp`]: await webp(3200, 2133) }, { claimRows: 0 });
     expect(await acceptClientVariants(deps, row, original, "jpeg")).toBe("fallback");
     expect(calls.map((c) => c.op)).toEqual(["update"]);
   });
 
   it("complete refused → handed to the worker as `pending`", async () => {
     const base = "albums/a/00000000-0000-4000-8000-000000000001/";
-    const { deps, calls } = fakes({ [`${base}thumb.webp`]: await webp(480, 320), [`${base}display.webp`]: await webp(1600, 1067) }, { completeOk: false });
+    const { deps, calls } = fakes({ [`${base}thumb.webp`]: await webp(720, 480), [`${base}display.webp`]: await webp(3200, 2133) }, { completeOk: false });
     expect(await acceptClientVariants(deps, row, original, "jpeg")).toBe("queued");
     expect((calls[2].args as { payload: { upload_status: string } }).payload.upload_status).toBe("pending");
   });

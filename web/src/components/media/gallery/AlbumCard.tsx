@@ -7,8 +7,8 @@ import { bidiDir } from "@/lib/bidi";
 export { arNum };
 export const photoCountLabel = (n: number) => (n === 1 ? "صورة واحدة" : n === 2 ? "صورتان" : n <= 10 ? `${arNum(n)} صور` : `${arNum(n)} صورة`);
 
-/** Variants fit inside a square (thumb 480px, display 1600px), so in this 2:3 frame the thumb is sharp up to ~320px
- *  of rendered width and the display up to ~1066px — the srcset widths say exactly that, the browser picks. */
+/** Variants fit inside a square (thumb 480px, display 1600px for photos uploaded before 2026-12-20; 720/3200 after),
+ *  so the srcset keeps the older, smaller widths: true for every cover, and newer covers are only sharper. */
 /** One column of a grid inside the content width (max 1440px, gutters 2×3.5rem, 24px gaps). */
 export const coverColumn = (cols: number) => `calc((min(100vw, 1440px) - 7rem - ${(cols - 1) * 24}px) / ${cols})`;
 const COVER_SIZES = `(max-width: 767px) 50vw, (max-width: 1023px) 33vw, ${coverColumn(4)}`;

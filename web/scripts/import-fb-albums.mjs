@@ -6,8 +6,8 @@
  *
  * - Source images: web/.cache/fb-import/<fb_album_id>/<fbid>.jpg (downloaded from the studio's own page
  *   through an owner-authorized session; gitignored). Originals are uploaded untouched (watermarks kept)
- *   to the PRIVATE bucket album-media at albums/<album>/<photo>/original.jpg; thumb (480, q76) and display
- *   (1600, q82) WebP variants — the same recipe as src/features/photo-processing/core.ts.
+ *   to the PRIVATE bucket album-media at albums/<album>/<photo>/original.jpg; thumb (720, q82) and display
+ *   (3200, q90) WebP variants — the same recipe as src/features/photo-processing/core.ts.
  * - Manifest + resumable: every listed file gets an import_items row (file_name, sha256, bytes, status,
  *   error, photo_id). Rows already `processed` / `skipped_duplicate` are skipped; `failed` / `pending` are
  *   retried. A crash mid-file leaves `pending` (or `uploaded`) and the next run resumes it.
@@ -57,8 +57,8 @@ async function makeVariants(buf) {
   const img = sharp(buf, { failOn: "error" }).rotate();
   const meta = await img.metadata();
   const [thumb, display] = await Promise.all([
-    img.clone().resize({ width: 480, height: 480, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer(),
-    img.clone().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer(),
+    img.clone().resize({ width: 720, height: 720, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer(),
+    img.clone().resize({ width: 3200, height: 3200, fit: "inside", withoutEnlargement: true }).webp({ quality: 90 }).toBuffer(),
   ]);
   const oriented = (meta.orientation ?? 1) >= 5;
   return { thumb, display, width: oriented ? meta.height : meta.width, height: oriented ? meta.width : meta.height };

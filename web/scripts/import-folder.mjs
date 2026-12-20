@@ -6,7 +6,7 @@
  * - Files: .jpg/.jpeg/.png/.webp/.avif (checked by content with sharp, not just the extension), ≤ 25 MB,
  *   in the folder and its sub-folders, imported in path order.
  * - Originals are uploaded untouched to the PRIVATE bucket album-media; thumb/display WebP variants use the
- *   same recipe as the server worker (480/q76, 1600/q82).
+ *   same recipe as the server worker (720/q82, 3200/q90).
  * - Manifest: one public.import_items row per file (source='folder', source_ref='<album-slug>/<relative path>',
  *   file_name, sha256, bytes, status, error, photo_id). Resumable: processed/skipped files are skipped on
  *   re-run; failed/pending ones are retried.
@@ -99,8 +99,8 @@ for (const file of files) {
     const base = `albums/${album.id}/${photoId}`;
     const img = sharp(buf, { failOn: "error" }).rotate();
     const [thumb, display] = await Promise.all([
-      img.clone().resize({ width: 480, height: 480, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer(),
-      img.clone().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer(),
+      img.clone().resize({ width: 720, height: 720, fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toBuffer(),
+      img.clone().resize({ width: 3200, height: 3200, fit: "inside", withoutEnlargement: true }).webp({ quality: 90 }).toBuffer(),
     ]);
     const up = { upsert: true, cacheControl: "31536000" };
     must(await sb.storage.from(BUCKET).upload(`${base}/original.${ext}`, buf, { ...up, contentType: mime }), "upload original");

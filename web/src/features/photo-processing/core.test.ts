@@ -11,17 +11,17 @@ describe("photo-processing core", () => {
     expect(secretMatches("x".repeat(32), undefined)).toBe(false);
   });
   it("keeps the exact variant recipe", () => {
-    expect(VARIANTS).toEqual({ thumb: { size: 480, quality: 76 }, display: { size: 1600, quality: 82 } });
+    expect(VARIANTS).toEqual({ thumb: { size: 720, quality: 82 }, display: { size: 3200, quality: 90 } });
     expect(variantPaths("albums/a/p/original.jpg")).toEqual({ thumb: "albums/a/p/thumb.webp", display: "albums/a/p/display.webp" });
   });
   it("makes fit-inside webp variants without enlarging", async () => {
-    const src = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: "#c90" } }).jpeg().toBuffer();
+    const src = await sharp({ create: { width: 4000, height: 2000, channels: 3, background: "#c90" } }).jpeg().toBuffer();
     const v = await makeVariants(src);
-    expect([v.width, v.height]).toEqual([2000, 1000]);
+    expect([v.width, v.height]).toEqual([4000, 2000]);
     const t = await sharp(v.thumb).metadata();
     const d = await sharp(v.display).metadata();
-    expect([t.format, t.width, t.height]).toEqual(["webp", 480, 240]);
-    expect([d.width, d.height]).toEqual([1600, 800]);
+    expect([t.format, t.width, t.height]).toEqual(["webp", 720, 360]);
+    expect([d.width, d.height]).toEqual([3200, 1600]);
     expect(sha256Hex(src)).toMatch(/^[0-9a-f]{64}$/);
   });
 });

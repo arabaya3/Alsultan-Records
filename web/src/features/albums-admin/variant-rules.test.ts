@@ -38,14 +38,14 @@ describe("webpSize", () => {
 describe("checkClientVariant", () => {
   const original = { width: 6000, height: 4000 };
   it("accepts a copy with the recipe's size (±1 px)", async () => {
-    expect(checkClientVariant("display", new Uint8Array(await webp(1600, 1067)), original)).toBeNull();
-    expect(checkClientVariant("display", new Uint8Array(await webp(1600, 1066)), original)).toBeNull();
-    expect(checkClientVariant("thumb", new Uint8Array(await webp(480, 320)), original)).toBeNull();
+    expect(checkClientVariant("display", new Uint8Array(await webp(3200, 2133)), original)).toBeNull();
+    expect(checkClientVariant("display", new Uint8Array(await webp(3200, 2134)), original)).toBeNull();
+    expect(checkClientVariant("thumb", new Uint8Array(await webp(720, 480)), original)).toBeNull();
   });
 
   it("refuses a wrong size, a non-WebP, a missing or an oversized copy", async () => {
-    expect(checkClientVariant("display", new Uint8Array(await webp(1200, 800)), original)).toBe("unexpected size");
-    expect(checkClientVariant("thumb", new Uint8Array(await webp(1600, 1067)), original)).toBe("unexpected size");
+    expect(checkClientVariant("display", new Uint8Array(await webp(1600, 1067)), original)).toBe("unexpected size");
+    expect(checkClientVariant("thumb", new Uint8Array(await webp(3200, 2133)), original)).toBe("unexpected size");
     const jpg = await sharp({ create: { width: 480, height: 320, channels: 3, background: "#000" } }).jpeg().toBuffer();
     expect(checkClientVariant("thumb", new Uint8Array(jpg), original)).toBe("not webp");
     expect(checkClientVariant("thumb", null, original)).toBe("missing");
