@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getPublicClient } from "@/features/public-content/client";
 import { clientIp, getFormRpcClient, hashIp } from "@/features/bookings/public/server";
-import { readPublishedDisplay } from "./source";
+import { readPublishedPhoto } from "./source";
 import { ZipWriter, downloadLabel, partFileName, photoFileName } from "./zip-stream";
 
 /**
@@ -18,7 +18,7 @@ import { ZipWriter, downloadLabel, partFileName, photoFileName } from "./zip-str
  * assembled in the browser's memory or stored on our side.
  *
  * Permissions: the job only ever holds photos a visitor could see when it was created (checked in the database),
- * and every photo is checked again when it is streamed (readPublishedDisplay). Only the display copy is delivered.
+ * and every photo is checked again when it is streamed (readPublishedPhoto). The original is delivered (display copy only where the original cannot be served).
  */
 export const PART_BUDGET_MS = 40_000;
 /** A part that has been "streaming" this long was cut off (function limit is 60 s). */
@@ -146,7 +146,7 @@ export async function partResponse(id: string, opts: { budgetMs?: number } = {})
     while (index < total) {
       if (zip.count > 0 && Date.now() - started > budget) break;
       const photoId = job.photo_ids[index];
-      const got = await readPublishedDisplay(anon, photoId, abort.signal);
+      const got = await readPublishedPhoto(anon, photoId, abort.signal);
       if (!got) skipped++;
       else {
         if (zip.count > 0 && !zip.canAdd(got.data.length)) break;

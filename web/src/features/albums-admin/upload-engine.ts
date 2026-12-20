@@ -80,6 +80,9 @@ export class AlbumUploadQueue {
   private poll: ReturnType<typeof setInterval> | null = null;
   private polling = false;
   private seq = 0;
+  /** Reservations run one after another in queue order (the server gives each the next place in the album), while
+   *  checks and transfers still run in parallel. Each run waits for the previous run's reservation to settle. */
+  private reserveTurn: Promise<void> = Promise.resolve();
   private readyAt = 0;
   private disposed = false;
   private supabase = createClient();
@@ -104,8 +107,11 @@ export class AlbumUploadQueue {
     return this.items.some((i) => i.state === "checking" || i.state === "uploading" || i.state === "waiting");
   }
 
+  /** Files are queued in file-name order (natural: «IMG_2» before «IMG_10»), and each takes its place in the album in
+   *  that order (see `reserveTurn`), so the album's photos are numbered 1, 2, 3 … as the files were named. */
   add(files: File[]) {
-    for (const file of files) {
+    const ordered = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+    for (const file of ordered) {
       this.items.push({ key: `u${Date.now().toString(36)}-${this.seq++}`, name: file.name, size: file.size, state: "waiting", sent: 0, message: "", file });
     }
     this.emit();
@@ -261,11 +267,16 @@ export class AlbumUploadQueue {
   private async run(task: Task) {
     const it = task.it;
     const file = it.file!;
+    const myTurnAfter = this.reserveTurn;
+    let endTurn = () => {};
+    this.reserveTurn = new Promise<void>((r) => (endTurn = r));
     try {
       const checked = await this.guard(task, checkAlbumFileContent(file));
       if ("error" in checked) return this.set(it, { state: "failed", failedAt: "upload", message: checked.error });
       const sha256 = await this.guard(task, fileSha256(file));
+      await this.guard(task, myTurnAfter);
       const reserving = reserveAlbumUpload(this.albumId, { name: file.name, size: file.size, sha256, format: checked.format });
+      void reserving.then(endTurn, endTurn);
       // Whenever the reservation lands, a file cancelled meanwhile gives it back (no orphan `uploading` row).
       void reserving
         .then((r) => {
@@ -302,6 +313,8 @@ export class AlbumUploadQueue {
     } catch (e) {
       if (e instanceof Stopped || task.stopped) return;
       this.set(it, { state: "failed", failedAt: "upload", locked: false, message: e instanceof Error && e.message ? e.message : "انقطع الرفع." });
+    } finally {
+      endTurn(); // a file that failed or was cancelled before reserving never holds up the next one
     }
   }
 
