@@ -3,7 +3,7 @@ import { ALBUM_MAX_PIXELS, type FormatId } from "./rules";
 
 /**
  * Web copies made in the admin's browser (Vercel Hobby CPU budget: resizing on the server was the largest share of
- * function CPU). Same recipe as the server worker (photo-processing/core.ts): fit inside 480 / 1600 px, never
+ * function CPU). Same recipe as the server worker (photo-processing/core.ts): fit inside 720 / 3200 px, never
  * enlarged, EXIF orientation applied, WebP at the same quality. A canvas re-encode carries no EXIF/GPS/XMP, so
  * location data in the original never reaches the public — the same guarantee as the server path.
  *

@@ -1,16 +1,17 @@
 /**
  * Web-copy recipe and checks shared by the browser (client-variants.ts), the server action that accepts browser-made
  * copies (actions.ts → completeAlbumUpload) and the server worker (photo-processing/core.ts). Pure: no I/O.
- * Do not change the recipe casually: existing variants were produced with exactly these values.
+ * Do not change the recipe casually. Photos uploaded before 2026-12-20 have 480/q76 and 1600/q82 copies; the owner
+ * raised it to 720/q82 and 3200/q90 because photos looked soft on large and sharp screens. Originals stay private.
  */
 export const VARIANT_RECIPE = {
-  thumb: { size: 480, quality: 76 },
-  display: { size: 1600, quality: 82 },
+  thumb: { size: 720, quality: 82 },
+  display: { size: 3200, quality: 90 },
 } as const;
 export type VariantKey = keyof typeof VARIANT_RECIPE;
 
-/** Upper bounds for a browser-made copy (a 1600 px WebP at q82 is typically 150–600 KB). */
-export const CLIENT_VARIANT_MAX_BYTES: Record<VariantKey, number> = { thumb: 1024 * 1024, display: 6 * 1024 * 1024 };
+/** Upper bounds for a browser-made copy (a 3200 px WebP at q90 is typically 0.8–3 MB). */
+export const CLIENT_VARIANT_MAX_BYTES: Record<VariantKey, number> = { thumb: 2 * 1024 * 1024, display: 12 * 1024 * 1024 };
 
 /** Fit inside a size×size box, never enlarged, aspect kept (sharp `fit: "inside", withoutEnlargement`). */
 export function fitInside(width: number, height: number, size: number): { width: number; height: number } {
