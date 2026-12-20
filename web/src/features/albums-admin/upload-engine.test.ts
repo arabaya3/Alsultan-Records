@@ -421,3 +421,39 @@ describe("web copies made in the browser (Vercel CPU budget)", () => {
     cq.dispose();
   });
 });
+
+describe("album numbering follows the file names (owner 2026-12-20: photos named 1, 2, 3 …)", () => {
+  it("files are queued and reserved in natural file-name order", async () => {
+    const { reserveAlbumUpload } = await import("./actions");
+    const calls = vi.mocked(reserveAlbumUpload).mock.calls;
+    const before = calls.length;
+    q.add([jpeg("IMG_10.jpg", 10), jpeg("IMG_2.jpg", 2), jpeg("img_1.jpg", 1), jpeg("IMG_3.jpg", 3)]);
+    expect(snap.map((s) => s.name)).toEqual(["img_1.jpg", "IMG_2.jpg", "IMG_3.jpg", "IMG_10.jpg"]);
+    await finishAll();
+    await until(() => calls.length - before === 4, "4 reservations");
+    expect(calls.slice(before).map((c) => c[1].name)).toEqual(["img_1.jpg", "IMG_2.jpg", "IMG_3.jpg", "IMG_10.jpg"]);
+  });
+
+  it("one reservation at a time: the next waits until the previous has its place", async () => {
+    const { reserveAlbumUpload } = await import("./actions");
+    const calls = vi.mocked(reserveAlbumUpload).mock.calls;
+    const before = calls.length;
+    const gate = h.deferred<void>();
+    server.reserveGate = gate.promise;
+    q.add([jpeg("a.jpg", 1), jpeg("b.jpg", 2), jpeg("c.jpg", 3)]);
+    await until(() => calls.length - before === 1, "first reservation");
+    await new Promise((r) => setTimeout(r, 30));
+    expect(calls.length - before).toBe(1);
+    server.reserveGate = null;
+    gate.resolve();
+    await finishAll();
+    await until(() => calls.length - before === 3, "all reservations");
+  });
+
+  it("a file rejected before reserving does not hold up the next one", async () => {
+    q.add([new File([new Uint8Array([1, 2, 3])], "a.jpg", { type: "image/jpeg" }), jpeg("b.jpg", 2)]);
+    await finishAll();
+    await until(() => states().includes("ready") || states().includes("processing"), "b uploads");
+    expect(states()[0]).toBe("failed");
+  });
+});

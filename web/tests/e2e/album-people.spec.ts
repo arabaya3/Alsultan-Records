@@ -102,7 +102,9 @@ test("an album without people looks as before, plus «تحديد الصور»", 
   // a normal click still opens the viewer, which offers the photo for download
   await page.locator("[data-album-browser] img").first().click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator("[data-lightbox-download]")).toHaveAttribute("download", `sultan-records-${ALBUM.slug}-0001.webp`);
+  // «تنزيل» saves the original, named by its number in the album
+  const [shown] = await Promise.all([page.waitForEvent("download"), page.locator("[data-lightbox-download]").click()]);
+  expect(shown.suggestedFilename()).toMatch(/^1\.(jpg|png|webp|avif)$/);
   await page.keyboard.press("Escape");
 });
 
@@ -254,7 +256,7 @@ test("visitor: a person's photos, selection and downloads (one photo, ZIP of a g
   await expect(page.getByRole("dialog")).toHaveCount(0); // selecting does not open the viewer
   await expect(page.locator("[data-selection-count]")).toHaveText("صورة واحدة محددة");
   const [one] = await Promise.all([page.waitForEvent("download"), page.locator("[data-selection-download]").click()]);
-  expect(one.suggestedFilename()).toBe(`sultan-records-${ALBUM.slug}-0001.webp`);
+  expect(one.suggestedFilename()).toMatch(/^1\.(jpg|png|webp|avif)$/);
 
   await page.locator("[data-select-all]").check();
   await expect(page.locator("[data-selection-count]")).toHaveText("3 صور محددة");

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { AlbumGallery, SLIDESHOW_EVENT, type AlbumGalleryPhoto } from "./AlbumGallery";
 import { arNum, photoCountLabel } from "./AlbumCard";
 import { FaceAvatar, type FaceBox } from "./FaceAvatar";
-import { downloadPhoto, useZipDownload } from "./useZipDownload";
+import { useZipDownload } from "./useZipDownload";
+import { isIOS, isMobileDevice, useDeviceSave, type SaveItem, type SaveState } from "./useDeviceSave";
 
 /** A person published in this album; `name` is null when the studio did not name the group (features/public-content/gallery-queries.ts). */
 export type AlbumPerson = { id: string; name: string | null; coverPhotoId: string | null; coverBox: FaceBox | null; photoIds: string[] };
@@ -14,8 +15,6 @@ type View = { tab: "all" | "people"; person: string | null };
 const selectedLabel = (n: number) =>
   n === 0 ? "لم تُحدَّد أي صورة" : n === 1 ? "صورة واحدة محددة" : n === 2 ? "صورتان محددتان" : n <= 10 ? `${arNum(n)} صور محددة` : `${arNum(n)} صورة محددة`;
 
-/** «sultan-records-<album>-0012.webp» — the same name the ZIP gives the photo. */
-const fileName = (slug: string, position: number) => `sultan-records-${slug}-${String(position).padStart(4, "0")}.webp`;
 
 function readView(people: AlbumPerson[]): View {
   const q = new URLSearchParams(window.location.search);
@@ -43,8 +42,10 @@ const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-ful
  *   the photo as before.
  * - The view lives in the address (?view=people, ?person=<id>), so Back returns from a person to the album and a
  *   link to a person can be shared. It is read after hydration: the server always renders «كل الصور».
- * - Download: one photo is saved directly; several become a ZIP made by the server (useZipDownload). Only the
- *   published display copy is ever downloaded.
+ * - Download (owner 2026-12-20): the uploaded original, full size, named by its number in the album («12.jpg»).
+ *   On a phone the photos go to the device as separate images (iPhone: the share sheet's «حفظ الصور» puts them in
+ *   Photos; Android: normal image downloads, shown in the gallery) — never a ZIP. One photo is saved the same way on
+ *   a computer; several on a computer become a ZIP made by the server (useZipDownload).
  */
 export function AlbumBrowser({
   photos,
@@ -65,6 +66,7 @@ export function AlbumBrowser({
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
   const zip = useZipDownload(albumSlug);
+  const device = useDeviceSave();
   const uid = useId();
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const headRef = useRef<HTMLHeadingElement>(null);
@@ -147,18 +149,20 @@ export function AlbumBrowser({
     setSelecting(false);
     setSelected(new Set());
     zip.reset();
+    device.reset();
   };
 
-  const busy = zip.state.phase === "starting" || zip.state.phase === "downloading";
+  const saveItem = (p: AlbumGalleryPhoto): SaveItem => ({ id: p.id, original: p.original, display: p.display, position: byId.get(p.id)?.position ?? 1 });
+  const busy = zip.state.phase === "starting" || zip.state.phase === "downloading" || device.state.phase === "preparing";
   const download = () => {
     const ids = photos.filter((p) => selected.has(p.id)).map((p) => p.id); // album order
     if (!ids.length || busy) return;
-    if (ids.length === 1) {
-      const one = byId.get(ids[0])!;
+    if (ids.length === 1 || isMobileDevice()) {
       zip.reset();
-      downloadPhoto(one.photo.display, fileName(albumSlug, one.position));
+      void device.save(ids.map((id) => saveItem(byId.get(id)!.photo)));
       return;
     }
+    device.reset();
     void zip.start(ids);
   };
 
@@ -298,17 +302,7 @@ export function AlbumBrowser({
             actions={false}
             photos={shown}
             selection={selecting ? { selected, onToggle: toggle } : undefined}
-            viewerActions={(p) => (
-              <a
-                href={p.display}
-                download={fileName(albumSlug, byId.get(p.id)?.position ?? 1)}
-                data-lightbox-download
-                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-hairline px-4 text-sm text-ivory no-underline transition-colors hover:border-gold hover:text-gold"
-              >
-                <DownloadIcon />
-                <span>تنزيل</span>
-              </a>
-            )}
+            viewerActions={(p) => <ViewerSave key={p.id} item={saveItem(p)} />}
           />
         )}
       </div>
@@ -335,6 +329,7 @@ export function AlbumBrowser({
               onClick={() => {
                 setSelected(new Set());
                 zip.reset();
+                device.reset();
               }}
               className="inline-flex min-h-11 items-center border-0 bg-transparent p-0 text-base text-ivory underline decoration-ivory/50 underline-offset-8 hover:text-gold disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline"
             >
@@ -348,13 +343,64 @@ export function AlbumBrowser({
               className={`${pill} ms-auto border-gold bg-gold text-ink hover:bg-gold-press disabled:cursor-not-allowed disabled:border-ivory/25 disabled:bg-transparent disabled:text-ivory-muted max-sm:w-full`}
             >
               <DownloadIcon />
-              {busy ? "جارٍ التنزيل…" : count > 1 ? "تنزيل المحدد (ZIP)" : "تنزيل المحدد"}
+              {busy ? "جارٍ التنزيل…" : count > 1 && !isMobileDevice() ? "تنزيل المحدد (ZIP)" : "تنزيل المحدد"}
             </button>
-            <DownloadProgress state={zip.state} onRetry={() => void zip.retry()} />
+            {device.state.phase === "share" ? (
+              <button type="button" data-save-share onClick={() => void device.shareNext()} className={`${pill} border-gold text-gold hover:bg-gold hover:text-ink max-sm:w-full`}>
+                {shareLabel(device.state)}
+              </button>
+            ) : null}
+            {device.state.phase !== "idle" ? <DeviceSaveProgress state={device.state} /> : <DownloadProgress state={zip.state} onRetry={() => void zip.retry()} />}
           </div>
         </div>
       ) : null}
     </div>
+  );
+}
+
+const shareLabel = (s: Extract<SaveState, { phase: "share" }>) =>
+  s.batches > 1 ? `حفظ في الصور (${arNum(s.batch)} من ${arNum(s.batches)})` : "حفظ في الصور";
+
+/** Progress and result of saving photos to the device (useDeviceSave), one polite live region. */
+function DeviceSaveProgress({ state }: { state: SaveState }) {
+  let body = "";
+  if (state.phase === "preparing") body = `جارٍ تحميل الصور بجودتها الأصلية… ${arNum(state.done)} من ${arNum(state.total)}`;
+  else if (state.phase === "share") body = isIOS() ? "الصور جاهزة. اضغط «حفظ في الصور» ثم اختر «حفظ الصور»." : "";
+  else if (state.phase === "done")
+    body = `تم تنزيل ${photoCountLabel(state.count)}${state.skipped ? `، وتعذّر تنزيل ${photoCountLabel(state.skipped)}` : ""}.`;
+  else if (state.phase === "error") body = state.message;
+  return (
+    <div role="status" aria-live="polite" data-save-state={state.phase} className="flex basis-full flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ivory-muted">
+      <span className={state.phase === "error" ? "text-[#ffb4a8]" : undefined}>{body}</span>
+    </div>
+  );
+}
+
+/** «تنزيل» in the viewer: the photo on screen, original size, to the device (iPhone: to Photos). */
+function ViewerSave({ item }: { item: SaveItem }) {
+  const { state, save, shareNext } = useDeviceSave();
+  const cls = "inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 text-sm transition-colors";
+  if (state.phase === "share")
+    return (
+      <button type="button" data-lightbox-save-share onClick={() => void shareNext()} className={`${cls} border-gold text-gold hover:bg-gold hover:text-ink`}>
+        <DownloadIcon />
+        <span>حفظ في الصور</span>
+      </button>
+    );
+  const label = state.phase === "preparing" ? "جارٍ التحميل…" : state.phase === "done" ? "تم التنزيل" : state.phase === "error" ? "أعد المحاولة" : "تنزيل";
+  return (
+    <button
+      type="button"
+      data-lightbox-download
+      disabled={state.phase === "preparing"}
+      aria-busy={state.phase === "preparing"}
+      title={state.phase === "error" ? state.message : undefined}
+      onClick={() => void save([item])}
+      className={`${cls} border-hairline text-ivory hover:border-gold hover:text-gold disabled:opacity-60`}
+    >
+      <DownloadIcon />
+      <span aria-live="polite">{label}</span>
+    </button>
   );
 }
 

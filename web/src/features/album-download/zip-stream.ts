@@ -127,10 +127,15 @@ export class ZipWriter {
 
 const EXT: Record<string, string> = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png", "image/avif": "avif" };
 
-/** «sultan-records-<album>-0012.webp»: the number is the photo's place in the album, so names match across parts. */
-export function photoFileName(label: string, position: number, contentType: string): string {
-  const ext = EXT[contentType.split(";")[0].trim().toLowerCase()] ?? "webp";
-  return `${label}-${String(position).padStart(4, "0")}.${ext}`;
+/** Extension for a served image type (the original keeps its own type: JPEG stays .jpg). */
+export function photoExt(contentType: string): string {
+  return EXT[contentType.split(";")[0].trim().toLowerCase()] ?? "jpg";
+}
+
+/** «12.jpg»: the photo's number in the album (owner 2026-12-20: photos are named 1, 2, 3 …), so names match across
+ *  parts and between a single download and the ZIP. `label` is kept for the call sites; the archive carries it. */
+export function photoFileName(_label: string, position: number, contentType: string): string {
+  return `${position}.${photoExt(contentType)}`;
 }
 
 /** Archive name of a part: the first is «<label>.zip», later ones «<label>-2.zip», … */

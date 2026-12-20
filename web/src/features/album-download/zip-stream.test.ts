@@ -63,8 +63,8 @@ describe("ZipWriter", () => {
   it("names photos by their place in the album and parts by their number", () => {
     const label = downloadLabel("hfl-zfaf-2026");
     expect(label).toBe("sultan-records-hfl-zfaf-2026");
-    expect(photoFileName(label, 12, "image/webp")).toBe("sultan-records-hfl-zfaf-2026-0012.webp");
-    expect(photoFileName(label, 965, "image/jpeg; charset=binary")).toBe("sultan-records-hfl-zfaf-2026-0965.jpg");
+    expect(photoFileName(label, 12, "image/webp")).toBe("12.webp");
+    expect(photoFileName(label, 965, "image/jpeg; charset=binary")).toBe("965.jpg");
     expect(partFileName(label, 1)).toBe("sultan-records-hfl-zfaf-2026.zip");
     expect(partFileName(label, 3)).toBe("sultan-records-hfl-zfaf-2026-3.zip");
     expect(downloadLabel('x"/../y')).toBe("sultan-records-xy");
