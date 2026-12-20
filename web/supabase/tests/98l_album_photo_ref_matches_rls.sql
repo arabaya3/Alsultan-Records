@@ -51,7 +51,11 @@ select is(
 -- Not vacuous: exactly the published, ready, live photo of the published, live album passes, on both sides.
 select is((select count(*)::int from pg_temp.ref_rls_ids t where exists (select 1 from public.album_photos x where x.id = t.id)), 1, 'anon RLS shows exactly one of the 20 photos');
 select is((select count(*)::int from pg_temp.ref_rls_ids t where exists (select 1 from public.album_photo_object_ref(t.id, 'thumb'))), 1, 'the function answers for exactly one of the 20 photos');
-select is((select count(*)::int from pg_temp.ref_rls_ids t where exists (select 1 from public.album_photo_object_ref(t.id, 'original'))), 0, 'the original is never returned, whatever the state');
+select is(
+  (select count(*)::int from pg_temp.ref_rls_ids t
+    where exists (select 1 from public.album_photos x where x.id = t.id)
+          is distinct from exists (select 1 from public.album_photo_object_ref(t.id, 'original'))),
+  0, 'original: same agreement (shown since the owner decision of 2026-12-20, only while published)');
 
 reset role;
 select * from finish();

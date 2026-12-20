@@ -105,6 +105,7 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
               id: p.id,
               thumb: photoUrl(p.id, "thumb"),
               display: photoUrl(p.id, "display"),
+              original: photoUrl(p.id, "original"),
               width: p.width,
               height: p.height,
               alt: p.alt_text ?? "",

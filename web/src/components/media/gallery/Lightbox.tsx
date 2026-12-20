@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, useLayoutEffect } from "react";
 
-export type LightboxItem = { id: string; src: string | null; width: number | null; height: number | null; alt: string };
+/** `src` is shown directly (for albums: the original, owner 2026-12-20). `fallbackSrc` is used only if `src` fails
+ *  (e.g. a RAW/HEIC original a browser cannot show), before the error state. */
+export type LightboxItem = { id: string; src: string | null; fallbackSrc?: string | null; width: number | null; height: number | null; alt: string };
 
 const SLIDE_MS = 4000;
 const CLOSE_MS = 200;
@@ -19,7 +21,7 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("
  * - Optional slideshow (`slideshow` starts it playing; a toggle is always shown when there is >1 item).
  * - Loading shows a visible «جارِ تحميل الصورة…» status; a failed photo shows an error with «إعادة المحاولة» (a fresh
  *   request), never a blank frame. A late load/error event of a photo that is no longer shown is ignored.
- * - Only the previous and next photos are preloaded (display variant), never the whole album.
+ * - Only the previous and next photos are preloaded (same file as shown), never the whole album.
  * - If the opener is gone when the viewer closes, focus goes to `fallbackFocus()` or the page's <main>.
  * - Back (phone back button / browser Back) closes the viewer instead of leaving the page: opening pushes a history
  *   entry (same URL), Back pops it; closing any other way removes that entry again.
@@ -60,6 +62,7 @@ export function Lightbox({
   const count = items.length;
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  const [useFallback, setUseFallback] = useState<Set<string>>(() => new Set());
   // Retry count per photo: a retry bumps it, which remounts the <img> with a cache-busting query (a new request).
   const [attempt, setAttempt] = useState<Record<string, number>>({});
   const currentToken = useRef("");
@@ -148,7 +151,7 @@ export function Lightbox({
     };
   }, [index]);
 
-  // Preload only the neighbours of the current photo (display variant), so arrows feel instant without fetching the
+  // Preload only the neighbours of the current photo (the same file the viewer shows), so arrows feel instant without fetching the
   // whole album. Kept in a ref so the requests are not garbage-collected mid-flight.
   useEffect(() => {
     for (const n of [items[index + 1], items[index - 1]]) {
@@ -217,7 +220,8 @@ export function Lightbox({
 
   if (!item) return null;
   const tries = attempt[item.id] ?? 0;
-  const src = item.src && tries ? `${item.src}${item.src.includes("?") ? "&" : "?"}r=${tries}` : item.src;
+  const base = useFallback.has(item.id) && item.fallbackSrc ? item.fallbackSrc : item.src;
+  const src = base && tries ? `${base}${base.includes("?") ? "&" : "?"}r=${tries}` : base;
   const retry = () => {
     setFailed((s) => {
       const n = new Set(s);
@@ -313,7 +317,7 @@ export function Lightbox({
                   <span>جارِ تحميل الصورة…</span>
                 </div>
               ) : null}
-              {/* Gated short-lived display variant (never the original): plain <img>, whole image (contain). */}
+              {/* Gated image (album original, or `fallbackSrc` if it cannot be shown): plain <img>, whole image (contain). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 key={token}
@@ -329,7 +333,9 @@ export function Lightbox({
                   if (token === currentToken.current) markLoaded(); // ignore a photo we already navigated away from
                 }}
                 onError={() => {
-                  if (token === currentToken.current) setFailed((s) => new Set(s).add(item.id));
+                  if (token !== currentToken.current) return;
+                  if (item.fallbackSrc && !useFallback.has(item.id)) setUseFallback((s) => new Set(s).add(item.id));
+                  else setFailed((s) => new Set(s).add(item.id));
                 }}
                 className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${loaded.has(item.id) ? "opacity-100" : "opacity-0"}`}
               />

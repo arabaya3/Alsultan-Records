@@ -2,7 +2,7 @@
 -- and each cleanup worker only ever claims its own store's items.
 -- Users (LOCAL DEV seed): owner a1, admin a2, customer b1.
 begin;
-select plan(22);
+select plan(24);
 
 insert into public.photo_albums (id, slug, title, is_published) values
   ('00000000-0000-4000-8000-00000000ba01', 'pgtap-s3-album', 'pgTAP S3', true);
@@ -21,7 +21,9 @@ select throws_ok($$select storage_provider from public.album_photos$$, '42501', 
 select throws_ok($$select s3_upload_id from public.album_photos$$, '42501', null, 'anon cannot read s3_upload_id');
 select is((select provider from public.album_photo_object_ref('00000000-0000-4000-8000-00000000bb01', 'thumb')), 's3', 'published: store returned');
 select ok((select path is null from public.album_photo_object_ref('00000000-0000-4000-8000-00000000bb01', 'display')) is false, 'display path returned');
-select is((select count(*)::int from public.album_photo_object_ref('00000000-0000-4000-8000-00000000bb01', 'original')), 0, 'the original is never returned');
+select is((select path from public.album_photo_object_ref('00000000-0000-4000-8000-00000000bb01', 'original')), 'albums/00000000-0000-4000-8000-00000000ba01/00000000-0000-4000-8000-00000000bb01/original.jpg', 'published: the original path is returned (owner decision 2026-12-20)');
+select is((select count(*)::int from public.album_photo_object_ref('00000000-0000-4000-8000-00000000bb02', 'original')), 0, 'unpublished: no original');
+select is((select count(*)::int from public.album_photo_object_ref('00000000-0000-4000-8000-00000000bb01', 'raw')), 0, 'an unknown variant returns nothing');
 select throws_ok($$select public.album_s3_upload_set('00000000-0000-4000-8000-00000000bb02', 'x')$$, '42501', null, 'anon cannot set an upload id');
 select throws_ok($$select * from public.claim_s3_cleanup(1)$$, '42501', null, 'anon cannot claim S3 cleanup');
 reset role;
