@@ -7,7 +7,7 @@ Arabic-first (RTL) wedding, photography and video studio site. App: `web/` (Next
 ## Privacy and security (non-negotiable)
 
 - Customer media is sensitive. Never download it needlessly, copy production media into fixtures, or print storage URLs or credentials.
-- Originals are never public. Public images go only through `/p/<id>/<thumb|display>`, which checks publication on every request.
+- Public images go only through `/p/<id>/<thumb|display|original>`, which checks publication on every request. Since 2026-12-20 the owner chose to show published album originals unchanged in the viewer (accepting downloads and camera/GPS metadata); thumb and display copies stay metadata-free, and client/portal originals stay private.
 - Do not change storage policies, widen anonymous access, or change or bypass consent withdrawal.
 - Staff MFA is off by the owner's decision (2026-11-30), via `app_settings.require_staff_mfa = false`. The MFA code and the owner's switch in settings stay, so it can be turned back on.
 - Preserve YouTube titles, video references, category assignments and media access rules.

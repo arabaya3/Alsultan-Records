@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode, useLayoutEffect } from "react";
 
-export type LightboxItem = { id: string; src: string | null; width: number | null; height: number | null; alt: string };
+/** `fullSrc`: optional full-quality file (the album original). Loaded only for the photo on screen, after `src` has
+ *  shown, and laid over it once it arrives; if it fails or is not viewable, `src` simply stays. */
+export type LightboxItem = { id: string; src: string | null; fullSrc?: string | null; width: number | null; height: number | null; alt: string };
 
 const SLIDE_MS = 4000;
 const CLOSE_MS = 200;
@@ -60,6 +62,8 @@ export function Lightbox({
   const count = items.length;
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  const [fullLoaded, setFullLoaded] = useState<Set<string>>(() => new Set());
+  const [fullFailed, setFullFailed] = useState<Set<string>>(() => new Set());
   // Retry count per photo: a retry bumps it, which remounts the <img> with a cache-busting query (a new request).
   const [attempt, setAttempt] = useState<Record<string, number>>({});
   const currentToken = useRef("");
@@ -313,7 +317,7 @@ export function Lightbox({
                   <span>جارِ تحميل الصورة…</span>
                 </div>
               ) : null}
-              {/* Gated short-lived display variant (never the original): plain <img>, whole image (contain). */}
+              {/* Gated display variant first (fast), then the original over it when `fullSrc` is set: whole image (contain). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 key={token}
@@ -333,6 +337,24 @@ export function Lightbox({
                 }}
                 className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${loaded.has(item.id) ? "opacity-100" : "opacity-0"}`}
               />
+              {item.fullSrc && loaded.has(item.id) && !fullFailed.has(item.id) ? (
+                // Full-quality original over the display copy, only once it has fully arrived (owner, 2026-12-20).
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={`full-${item.id}`}
+                  src={item.fullSrc}
+                  alt=""
+                  aria-hidden="true"
+                  decoding="async"
+                  data-lightbox-full={item.id}
+                  ref={(el) => {
+                    if (el?.complete && el.naturalWidth > 0 && !fullLoaded.has(item.id)) setFullLoaded((s) => new Set(s).add(item.id));
+                  }}
+                  onLoad={() => setFullLoaded((s) => new Set(s).add(item.id))}
+                  onError={() => setFullFailed((s) => new Set(s).add(item.id))}
+                  className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-300 ${fullLoaded.has(item.id) ? "opacity-100" : "opacity-0"}`}
+                />
+              ) : null}
             </>
           ) : (
             <div role="status" className="absolute inset-0 animate-pulse rounded-sm bg-surface" aria-label="جارِ التحميل" />

@@ -109,7 +109,7 @@ export const albumPersonRow = z.object({
 export type AlbumPersonRow = z.infer<typeof albumPersonRow>;
 
 export const PAGE_SIZE = 9;
-export const PHOTO_VARIANTS = ["thumb", "display"] as const;
+export const PHOTO_VARIANTS = ["thumb", "display", "original"] as const;
 export type PhotoVariant = (typeof PHOTO_VARIANTS)[number];
 
 /** Same-origin, publication-checked photo URL (app/p/[photoId]/[variant]/route.ts). Never the original. */

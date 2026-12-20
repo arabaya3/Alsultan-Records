@@ -136,6 +136,7 @@ test.describe("with a temporary published album", () => {
     const disp = await request.get(`/p/${PHOTOS[0].id}/display`);
     expect(disp.status()).toBe(200);
     expect(Math.max((await sharp(await disp.body()).metadata()).width!)).toBeLessThanOrEqual(1200);
+    // Seeded originals live on Supabase Storage, whose policies stay closed to anon: still 404 (S3 originals: album-s3).
     for (const u of [`/p/${PHOTOS[0].id}/original`, `/p/${randomUUID()}/thumb`, "/p/not-a-uuid/thumb", `/p/${PHOTOS[0].id}/..%2Foriginal`]) {
       const r = await request.get(u);
       expect(r.status(), u).toBe(404);

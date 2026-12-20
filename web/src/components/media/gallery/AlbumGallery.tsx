@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Lightbox, type LightboxItem } from "./Lightbox";
 
-export type AlbumGalleryPhoto = { id: string; thumb: string; display: string; width: number | null; height: number | null; alt: string };
+export type AlbumGalleryPhoto = { id: string; thumb: string; display: string; original?: string; width: number | null; height: number | null; alt: string };
 
 /** Selection mode of the grid (public album page): a click picks the photo instead of opening it. */
 export type GallerySelection = { selected: ReadonlySet<string>; onToggle: (id: string) => void };
@@ -156,7 +156,7 @@ export function AlbumActions({ backHref, title, canSlideshow, onSlideshow, class
 /**
  * Album view: actions (back, slideshow, share — unless `actions={false}`, when <AlbumActions> is rendered elsewhere),
  * a masonry grid (CSS columns) where every tile keeps the photo's own ratio and shows it whole (contain; watermark
- * visible), and a fullscreen lightbox (display variant only) with source credit and an optional slideshow.
+ * visible), and a fullscreen lightbox (display variant, then the original over it) with source credit and an optional slideshow.
  * Props: photos, albumTitle, sourceLabel, sourceUrl, backHref? (shows «العودة للألبومات» when set), actions?,
  * selection? (while set, a click picks a photo instead of opening it), viewerActions? (extra controls in the viewer
  * for the photo on screen, e.g. «تنزيل»).
@@ -192,7 +192,7 @@ export function AlbumGallery({
     window.addEventListener(SLIDESHOW_EVENT, on);
     return () => window.removeEventListener(SLIDESHOW_EVENT, on);
   }, [actions]);
-  const items: LightboxItem[] = photos.map((p) => ({ id: p.id, src: p.display, width: p.width, height: p.height, alt: p.alt || albumTitle }));
+  const items: LightboxItem[] = photos.map((p) => ({ id: p.id, src: p.display, fullSrc: p.original ?? null, width: p.width, height: p.height, alt: p.alt || albumTitle }));
   const current = open !== null ? photos[open] : null;
   const credit = sourceLabel ? (
     <span data-lightbox-credit>

@@ -122,10 +122,16 @@ test("S3: /p is the only way in — published 200 private no-cache, 304 only whi
   const etag = ok.headers.get("etag")!;
   expect(etag).toBeTruthy();
   expect((await fetch(url, { headers: { "if-none-match": etag } })).status).toBe(304);
-  expect((await fetch(`${BASE}/p/${photo.id}/original`)).status).toBe(404);
+  // Owner decision 2026-12-20: the published original is served unchanged, under the same publication check.
+  const orig = await fetch(`${BASE}/p/${photo.id}/original`);
+  expect(orig.status).toBe(200);
+  expect(orig.headers.get("content-type")).toBe("image/jpeg");
+  expect(orig.headers.get("cdn-cache-control")).toBe("no-store");
+  expect(sha(Buffer.from(await orig.arrayBuffer()))).toBe(sha(fs.readFileSync(path.join(TMP, "big.jpg"))));
   await db.from("album_photos").update({ is_published: false }).eq("id", photo.id);
   const gone = await fetch(url, { headers: { "if-none-match": etag } });
   expect(gone.status).toBe(404);
+  expect((await fetch(`${BASE}/p/${photo.id}/original`)).status).toBe(404);
   expect(gone.headers.get("cache-control")).toBe("no-store");
   await db.from("album_photos").update({ is_published: true }).eq("id", photo.id);
   await db.from("photo_albums").update({ is_published: false }).eq("id", album);

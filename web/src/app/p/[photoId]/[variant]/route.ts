@@ -4,7 +4,9 @@ import { PHOTO_VARIANTS } from "@/features/public-content/gallery-model";
 import { s3Read } from "@/lib/album-storage/s3";
 
 /**
- * Published album photos: GET /p/{photoId}/{thumb|display}. The original is NEVER served.
+ * Published album photos: GET /p/{photoId}/{thumb|display|original}. Since the owner's decision of 2026-12-20 the
+ * uploaded original is served unchanged (with its camera metadata) for the viewer; only originals on S3 can be, as
+ * the storage policies on Supabase were not widened. Browser-viewable types only (JPEG/PNG/WebP/AVIF), else 404.
  *
  * `album-media` is a private bucket. Every request:
  *   1. Authorization, in ONE database round trip: the anon RPC public.album_photo_object_ref(id, variant) (migration
@@ -12,8 +14,8 @@ import { s3Read } from "@/lib/album-storage/s3";
  *      deleted AND its album is published, not archived and not deleted. No row → 404. Its conditions are the anon
  *      RLS policy album_photos_public_read's (+ the variant), so a separate RLS read of the row added nothing; the
  *      pgTAP test 98l_album_photo_ref_matches_rls.sql fails if the two ever disagree. Paths are not anon-selectable
- *      columns, so no secret key is needed for the check. The variant is whitelisted to thumb|display BEFORE the
- *      call (and again inside the function) — "original" is never requested.
+ *      columns, so no secret key is needed for the check. The variant is whitelisted to thumb|display|original
+ *      BEFORE the call (and again inside the function, migration 0053).
  *   2. downloads the object: on Supabase with the ANONYMOUS key (the storage policy re-checks publication in the
  *      database); on S3 with the server's keys, which is why step 1 must have passed first.
  *   3. streams the bytes.
