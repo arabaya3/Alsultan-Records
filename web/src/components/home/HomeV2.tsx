@@ -179,7 +179,7 @@ export function AboutImage({ ratio = "4/5", position = "35% center", sticky = fa
         <div aria-hidden="true" className="about-flash pointer-events-none absolute inset-0 bg-white" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[rgb(10_14_26/0.75)] to-transparent" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img aria-hidden="true" src="/brand/logo-main.webp" alt="" loading="lazy" decoding="async" className="about-logo pointer-events-none absolute bottom-4 start-4 w-[28%] max-w-[150px] drop-shadow-[0_2px_8px_rgb(0_0_0/0.6)]" />
+        <img aria-hidden="true" src="/brand/logo-main.webp" alt="" loading="lazy" decoding="async" className="about-logo pointer-events-none absolute inset-0 m-auto w-[85%] drop-shadow-[0_2px_8px_rgb(0_0_0/0.6)]" />
       </div>
     </div>
   );
