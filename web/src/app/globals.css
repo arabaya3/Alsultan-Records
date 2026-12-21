@@ -516,13 +516,15 @@ html[data-site-intro="on"] .site-intro {
   63% { opacity: 0.55; }
 }
 .about-flash { opacity: 0; animation: about-flash 7s linear infinite; }
+/* Logo the size of the photo, shrinking slowly toward the lower part, then fading out and back (owner, 2026-12-21). */
 @keyframes about-logo {
-  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
-  12%, 88% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-4px); }
+  0% { opacity: 0; transform: scale(1); }
+  10% { opacity: 1; transform: scale(1); }
+  75% { opacity: 1; transform: scale(0.35); }
+  90%, 100% { opacity: 0; transform: scale(0.3); }
 }
-.about-logo { animation: about-logo 9s ease-in-out infinite; }
+.about-logo { transform-origin: 50% 85%; animation: about-logo 10s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .about-flash { animation: none; }
-  .about-logo { animation: none; }
+  .about-logo { animation: none; transform: scale(0.35); }
 }
