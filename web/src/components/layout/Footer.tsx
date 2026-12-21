@@ -108,6 +108,13 @@ export async function Footer() {
             </Link>
           </span>
         </div>
+        {/* Designer credit (owner request, 2026-12-21): opens a WhatsApp chat with the designer. */}
+        <p className="mt-6 border-t border-[rgb(237_230_214/0.06)] pt-4 text-center text-xs text-ivory-muted lg:mt-8">
+          تصميم وتطوير{" "}
+          <a href="https://wa.me/972592941591" target="_blank" rel="noopener noreferrer" className="font-medium text-gold no-underline underline-offset-4 hover:underline">
+            م. عايد ربايعة
+          </a>
+        </p>
       </div>
     </footer>
   );
