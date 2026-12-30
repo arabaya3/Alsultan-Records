@@ -195,7 +195,7 @@ export function relatedVideos(g: VideoGallery, v: GalleryVideo, max = 3): Galler
   return g.videos.filter((x) => x.id !== v.id && !x.is_promo && isWork(x) && x.categories.some((c) => c.slug === v.primary!.slug)).slice(0, max);
 }
 
-export type WorkQuery = { tab: "videos" | "photos" | "promos"; cat: string | null; page: number };
+export type WorkQuery = { tab: "videos" | "photos" | "promos"; cat: string | null; page: number; q?: string | null };
 
 export function parseWorkQuery(sp: Record<string, string | string[] | undefined>): WorkQuery {
   const one = (k: string) => {
@@ -210,7 +210,9 @@ export function parseWorkQuery(sp: Record<string, string | string[] | undefined>
   const cat = rawCat && SLUG.test(rawCat) && rawCat.length <= 64 ? rawCat : null;
   const n = Number.parseInt(one("page") ?? "1", 10);
   const page = Number.isFinite(n) && n > 0 && n < 10_000 ? n : 1;
-  return { tab, cat, page };
+  // Free-text search (videos: filtered on the server; albums: filtered in the page). Trimmed, at most 80 chars.
+  const q = (one("q") ?? "").replace(/\s+/g, " ").trim().slice(0, 80) || null;
+  return { tab, cat, page, q };
 }
 
 export function workHref(q: Partial<WorkQuery>): string {
@@ -221,6 +223,7 @@ export function workHref(q: Partial<WorkQuery>): string {
   } else {
     p.set("tab", "videos");
     if (q.cat) p.set("cat", q.cat);
+    if (q.q) p.set("q", q.q);
     if (q.page && q.page > 1) p.set("page", String(q.page));
   }
   const s = p.toString();

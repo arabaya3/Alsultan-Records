@@ -3,6 +3,7 @@ import { cacheTag } from "next/cache";
 import { TAGS } from "@/lib/cache-tags";
 import { Suspense } from "react";
 import { AlbumCard } from "@/components/media/gallery/AlbumCard";
+import { matchesSearch } from "@/features/public-content/search-text";
 import { AlbumFilter } from "@/components/media/gallery/AlbumFilter";
 import { ProjectTile } from "@/components/media/ProjectTile";
 import { ReelsViewer, type Reel } from "@/components/media/reels/ReelsViewer";
@@ -164,7 +165,10 @@ async function Videos({ q }: { q: WorkQuery }) {
     ? (g.categories.find((c) => c.slug === q.cat) ?? null)
     : null;
   // Unfiltered: every published YouTube work, including the one flagged is_promo (a real work, no longer featured).
-  const list = active ? filterVideos(g, active.slug) : g.videos.filter(isWork);
+  const inCat = active ? filterVideos(g, active.slug) : g.videos.filter(isWork);
+  // Search by groom name, town, occasion or year: every word must appear in the title, description or category.
+  const catTitles = (v: (typeof inCat)[number]) => g.categories.filter((c) => filterVideos(g, c.slug).some((x) => x.id === v.id)).map((c) => c.title).join(" ");
+  const list = q.q ? inCat.filter((v) => matchesSearch([v.title, v.description, catTitles(v), v.published_at?.slice(0, 4)].filter(Boolean).join(" "), q.q!)) : inCat;
   const { shown, page, hasMore, total } = paginate(
     q.cat && !active ? [] : list,
     q.page,
@@ -172,7 +176,7 @@ async function Videos({ q }: { q: WorkQuery }) {
   // Same launch gate as the promos. Every video of the current filter, not only the loaded page.
   const reelsOn = process.env.REELS_VIEWER === "1";
   const s = settings.status === "ok" ? settings.data : null;
-  const base = workHref({ cat: active?.slug ?? null });
+  const base = workHref({ cat: active?.slug ?? null, q: q.q });
   const reels = toReels(list, files, (v) =>
     bookingHref(s, `مرحبا، شفت الفيديو «${v.title}» وبدي أستفسر`),
   );
@@ -210,6 +214,18 @@ async function Videos({ q }: { q: WorkQuery }) {
         </nav>
       ) : null}
 
+      {/* Plain GET form: works without JavaScript; keeps the chosen category. */}
+      <form role="search" action="/work" method="get" className="mb-10 flex flex-wrap items-end gap-3" data-video-search>
+        <input type="hidden" name="tab" value="videos" />
+        {active ? <input type="hidden" name="cat" value={active.slug} /> : null}
+        <label className="flex min-w-0 flex-1 basis-60 flex-col gap-1 text-sm text-ivory-muted">
+          ابحث في الفيديوهات
+          <input name="q" type="search" maxLength={80} defaultValue={q.q ?? ""} placeholder="اسم العريس، البلدة، السنة…" className="min-h-11 rounded-sm border border-hairline bg-surface px-3 text-base text-ivory placeholder:text-ivory-muted focus:border-gold focus:outline-none" />
+        </label>
+        <button type="submit" className="min-h-11 rounded-sm bg-gold px-5 font-semibold text-night-deep hover:opacity-90">بحث</button>
+        {q.q ? <Link href={workHref({ cat: active?.slug ?? null })} className="inline-flex min-h-11 items-center text-sm text-gold no-underline">مسح البحث</Link> : null}
+      </form>
+
       {reelsOn && list.length ? <ReelsViewer reels={reels} /> : null}
 
       <h2 className="sr-only">
@@ -219,7 +235,7 @@ async function Videos({ q }: { q: WorkQuery }) {
         {shown.length === 0 ? (
           <div className="py-24 text-center">
             <p className="m-0 font-amiri text-[36px] font-bold">
-              لا توجد فيديوهات في هذا التصنيف بعد
+              {q.q ? "لا توجد فيديوهات مطابقة للبحث" : "لا توجد فيديوهات في هذا التصنيف بعد"}
             </p>
             <Link
               href="/work?tab=videos"
@@ -260,7 +276,7 @@ async function Videos({ q }: { q: WorkQuery }) {
       <div className="mt-[72px] flex flex-col items-center gap-3">
         {hasMore ? (
           <Link
-            href={workHref({ cat: active?.slug ?? null, page: page + 1 })}
+            href={workHref({ cat: active?.slug ?? null, q: q.q, page: page + 1 })}
             scroll={false}
             data-load-more
             className="flex h-[52px] w-full items-center justify-center rounded-[2px] border border-[rgb(237_230_214/0.3)] px-8 text-ivory no-underline hover:border-gold hover:text-gold sm:w-auto"
@@ -469,17 +485,17 @@ async function WorkBody({
   searchParams: PageProps<"/work">["searchParams"];
 }) {
   const q = parseWorkQuery(await searchParams);
-  return <WorkContent tab={q.tab} cat={q.cat} page={q.page} />;
+  return <WorkContent tab={q.tab} cat={q.cat} page={q.page} q={q.tab === "videos" ? q.q : null} />;
 }
 
 /** The query-dependent body, cached per (tab, cat, page): the page reads searchParams so it renders per request,
  *  but the render itself is a cache hit until an admin change expires these tags (Vercel Hobby CPU budget). */
-async function WorkContent({ tab, cat, page }: WorkQuery) {
+async function WorkContent({ tab, cat, page, q: search }: WorkQuery) {
   "use cache";
   // No explicit cacheLife on purpose: the lifetime comes from the reads inside (hours when they succeed, minutes
   // after a failed read), so a database blip is not cached here for an hour.
   cacheTag(TAGS.videos, "video-categories", TAGS.albums, TAGS.business);
-  const q: WorkQuery = { tab, cat, page };
+  const q: WorkQuery = { tab, cat, page, q: search ?? null };
   const gallery = await getVideoGallery();
   const hasPromos =
     gallery.status === "ok" && promoVideos(gallery.data).length > 0;
