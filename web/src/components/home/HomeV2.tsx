@@ -46,6 +46,12 @@ export function HomeHero({
       {ctaLabel}
     </a>
   ) : null;
+  // «احجز مناسبتك» (owner request 2026-12-30): the booking form on /book (type, date, place, hours, cameras → WhatsApp).
+  const book = (
+    <Link href="/book" data-home-book className="flex min-h-[52px] items-center justify-center rounded-[2px] border border-gold px-6 font-medium text-gold no-underline hover:bg-gold/10">
+      احجز مناسبتك
+    </Link>
+  );
   return (
     <section data-home-hero aria-labelledby="hero-title" className="relative overflow-hidden lg:min-h-[860px] lg:pb-[110px]">
       <div aria-hidden="true" className="v2-hero-glow absolute inset-0" />
@@ -68,6 +74,7 @@ export function HomeHero({
               شاهد الأعمال
             </Link>
             {cta}
+            {book}
           </div>
         </div>
 
@@ -130,6 +137,7 @@ export function HomeHero({
         ) : null}
         <div className="mt-9 flex flex-col gap-3.5 lg:hidden">
           {cta}
+          {book}
           <Link href="/work" className="flex h-[52px] items-center justify-center gap-2.5 rounded-[2px] border border-[rgb(236_226_208/0.4)] font-medium text-ivory no-underline">
             <span className="flex">
               <Play size={6} color="#ECE2D0" />

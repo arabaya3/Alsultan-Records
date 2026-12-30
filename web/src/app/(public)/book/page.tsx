@@ -6,6 +6,7 @@ import { WhatsAppLink } from "@/components/ui/WhatsAppCta";
 import { bookingHref, telHref } from "@/features/public-content/contact";
 import { getBusinessSettings } from "@/features/public-content/queries";
 import { pageMetadata } from "@/features/public-content/seo";
+import { WhatsAppBookingForm } from "@/features/bookings/public/WhatsAppBookingForm";
 
 // The old Turnstile-gated BookingForm (features/bookings/public) is intentionally kept in the
 // codebase but no longer rendered: booking is via WhatsApp only.
@@ -67,6 +68,15 @@ export default async function BookPage() {
           </div>
         </div>
       </Section>
+      {s && (s.whatsapp || s.whatsapp_url) ? (
+        <Section>
+          <div className="mx-auto max-w-2xl">
+            <h2 className="text-h3 font-semibold">أو عبّي التفاصيل ونرتّبلك الرسالة</h2>
+            <span aria-hidden="true" className="gold-rule mt-3 mb-6" />
+            <WhatsAppBookingForm number={s.whatsapp ?? null} messageLink={s.whatsapp_url ?? null} />
+          </div>
+        </Section>
+      ) : null}
     </>
   );
 }
