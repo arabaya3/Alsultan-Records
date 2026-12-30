@@ -70,7 +70,6 @@ test("V1: «ألبوم جديد» → details + photos → «إنشاء ورفع
   const page = await newLoggedIn(browser, "owner", "/admin/albums/new"); // «ألبوم جديد» on its own page
   const form = page.getByTestId("album-create");
   await form.locator('input[name="title"]').fill(`ألبوم رفع جديد ${STAMP}`);
-  await form.locator('input[name="slug"]').fill(`e2e-v2-new-${STAMP}`);
   await form.getByTestId("album-create-photos").setInputFiles(files);
   await form.getByRole("button", { name: `إنشاء ورفع (${files.length})` }).click();
   await page.waitForURL(/\/admin\/albums\/[0-9a-f-]{36}$/);

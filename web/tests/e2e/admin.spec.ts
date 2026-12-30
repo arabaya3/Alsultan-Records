@@ -116,11 +116,8 @@ test("publish is blocked without consent, then succeeds after consent", async ({
   await page.goto(`${BASE}/admin/events/${EVENT_B1}`);
   const eventForm = page.getByTestId("event-form");
   await expect(eventForm).toBeVisible({ timeout: 60_000 });
-  // slug is required to publish (field lives in a collapsed section)
-  await eventForm.getByText("صفحة العمل العامة والظهور في البحث").click();
-  await page.getByTestId("public-slug").fill("dev-e2e-engagement");
-  await eventForm.getByRole("button", { name: "حفظ التغييرات" }).click();
-  await expect(eventForm.getByTestId("action-msg")).toHaveText("حُفظت المناسبة.", { timeout: 60_000 });
+  // The public-page/SEO section left the form (owner, 2026-12-30); a missing slug is generated when publishing.
+  await expect(page.getByTestId("public-slug")).toHaveCount(0);
 
   await expect(page.getByTestId("publish-blocked")).toBeVisible();
   const publishBtn = page.getByTestId("publish-form").getByRole("button", { name: "نشر في صفحة الأعمال" });
@@ -144,6 +141,8 @@ test("publish is blocked without consent, then succeeds after consent", async ({
   await expect(page.getByTestId("publish-form").getByTestId("action-msg")).toHaveText("نُشرت المناسبة في صفحة الأعمال.", { timeout: 60_000 });
   const { data } = await db.from("events").select("is_published, publication_consent").eq("id", EVENT_B1).single();
   expect(data).toEqual({ is_published: true, publication_consent: "granted" });
+  const slug = (await db.from("events").select("public_slug").eq("id", EVENT_B1).single()).data?.public_slug;
+  expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   await page.context().close();
 });
 

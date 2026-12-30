@@ -48,12 +48,14 @@ test("A1: nav entry, create album (hidden by default)", async ({ browser }) => {
   await expect(page.getByRole("link", { name: "ألبومات الموقع" }).first()).toBeVisible();
   const form = page.getByTestId("album-create");
   await form.locator('input[name="title"]').fill("ألبوم اختبار");
-  await form.locator('input[name="slug"]').fill(SLUG);
-  await form.locator('input[name="source_label"]').fill("فيسبوك — ستوديو السلطان");
-  await form.locator('input[name="source_url"]').fill("https://www.facebook.com/Sultan.Rec0rds2");
-  await form.locator('textarea[name="rights_note"]').fill("موافقة خطية من العائلة");
+  // Owner 2026-12-30: the form is only title, occasion date and description; the slug is made from the title.
+  for (const gone of ["slug", "category_id", "source_label", "source_url", "rights_note"]) await expect(form.locator(`[name="${gone}"]`)).toHaveCount(0);
   await form.getByRole("button", { name: "إنشاء الألبوم" }).click();
   await page.waitForURL(/\/admin\/albums\/[0-9a-f-]{36}$/);
+  const createdId = page.url().split("/").pop()!;
+  expect((await db.from("photo_albums").select("slug").eq("id", createdId).single()).data?.slug).toMatch(/^[a-z0-9][a-z0-9-]{1,79}$/);
+  // The fields below are no longer in the form: set them on the test row so the later steps can check they survive.
+  await db.from("photo_albums").update({ slug: SLUG, source_label: "فيسبوك — ستوديو السلطان", source_url: "https://www.facebook.com/Sultan.Rec0rds2", rights_note: "موافقة خطية من العائلة" }).eq("id", createdId);
   const a = (await db.from("photo_albums").select("id, is_published").eq("slug", SLUG).single()).data!;
   expect(a.is_published).toBe(false);
   expect((await anon().from("photo_albums").select("id").eq("slug", SLUG)).data).toHaveLength(0);

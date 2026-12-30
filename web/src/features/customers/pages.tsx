@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PriceField } from "@/features/quotes/price-quote-ui";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ADMIN_ROLES, Forbidden, guard } from "@/features/admin/guard";
@@ -168,6 +169,7 @@ export async function CustomerNew() {
       <Card>
         <ActionForm action={createCustomer} submitLabel="حفظ العميل" kind="primary">
           <CustomerFields />
+          <PriceField />
           <Field label="ملاحظات داخلية (لا يراها العميل)"><textarea name="notes" rows={3} className={inputCls} /></Field>
         </ActionForm>
       </Card>

@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getUnfinishedPhotos } from "./actions";
+import { getUnfinishedPhotos, reorderPhotos } from "./actions";
+import { groomFirst } from "./reorder-merge";
 import { ALBUM_ACCEPT, ALBUM_IMAGE_MAX_BYTES, ALBUM_MAX_FILES_PER_PICK, ALBUM_RAW_MAX_BYTES, FORMATS, FORMAT_IDS, fmtMb, isAlbumFileName } from "./rules";
 import { AlbumUploadQueue, type ItemState, type UploadItem } from "./upload-engine";
 import { FilePicker } from "./FilePicker";
@@ -24,6 +25,16 @@ const IMAGE_FORMATS = FORMAT_IDS.filter((f) => FORMATS[f].kind === "image").map(
 const RAW_FORMATS = FORMAT_IDS.filter((f) => FORMATS[f].kind === "raw").map((f) => FORMATS[f].label.split(" ").pop()).join("، ");
 /** A 5000-photo folder would make 5000 rows: the counts cover all, the list shows the first ones. */
 const ROWS_SHOWN = 200;
+const DONE: ItemState[] = ["ready", "failed", "skipped", "canceled"];
+const groomStoreKey = (albumId: string) => `sultan:album-groom:${albumId}`;
+function readGroom(albumId: string): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(groomStoreKey(albumId)) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
 const mb = (b: number) => (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0);
 
 /**
@@ -39,6 +50,11 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
   const [note, setNote] = useState("");
   const [drag, setDrag] = useState(false);
   const [picked, setPicked] = useState<File[]>([]);
+  const groomRef = useRef<HTMLInputElement>(null);
+  // «رفع صور العريس»: keys of the groom files still moving; when they all settle they are put at the album's start.
+  const groomKeys = useRef<string[]>([]);
+  const [groomPending, setGroomPending] = useState(false);
+  const [groomMsg, setGroomMsg] = useState("");
   // One queue per mounted editor (the album id is part of the route, so it never changes here).
   const [queue] = useState(() => new AlbumUploadQueue(albumId, setItems, () => router.refresh()));
 
@@ -68,7 +84,36 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
     if (settled) router.refresh();
   }, [settled, router]);
 
-  function enqueue(list: FileList | File[] | null) {
+  // Groom batch settled: earlier groom photos (this browser), then this batch, lead the album; the rest keep their order.
+  useEffect(() => {
+    const keys = groomKeys.current;
+    if (!keys.length) return;
+    const mine = items.filter((i) => keys.includes(i.key));
+    if (mine.length < keys.length || !mine.every((i) => DONE.includes(i.state))) return;
+    groomKeys.current = [];
+    const batch = keys.map((k) => mine.find((i) => i.key === k)).filter((i) => i && (i.state === "ready" || i.state === "skipped") && i.photoId).map((i) => i!.photoId!);
+    const ids = groomFirst(readGroom(albumId), batch);
+    const fail = "تعذّر وضع صور العريس أول الألبوم. رتّبها من «الترتيب».";
+    void (batch.length ? reorderPhotos(albumId, ids) : Promise.resolve(null))
+      .then((r) => {
+        setGroomPending(false);
+        if (!r) return;
+        if (!r.ok) return setGroomMsg(r.message ?? fail);
+        try {
+          localStorage.setItem(groomStoreKey(albumId), JSON.stringify(ids.slice(-2000)));
+        } catch {
+          /* private mode: the order is still saved on the server */
+        }
+        setGroomMsg("صور العريس صارت في أول الألبوم.");
+        router.refresh();
+      })
+      .catch(() => {
+        setGroomPending(false);
+        setGroomMsg(fail);
+      });
+  }, [items, albumId, router]);
+
+  function enqueue(list: FileList | File[] | null, groom = false) {
     const all = Array.from(list ?? []);
     // A folder brings everything in it: keep the photos, say how many other files were left out.
     const files = all.filter((f) => isAlbumFileName(f.name));
@@ -76,8 +121,14 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
     if (!files.length) return setNote(all.length ? "لا توجد صور مدعومة في ما اخترته." : "اختر صوراً أولاً.");
     if (files.length > ALBUM_MAX_FILES_PER_PICK) return setNote(`الحد ${ALBUM_MAX_FILES_PER_PICK} صورة في كل اختيار. قسّم المجلد إلى أكثر من دفعة.`);
     setNote(other ? `تم تجاهل ${other} ملفاً ليس صورة مدعومة.` : "");
-    queue.add(files);
+    const keys = queue.add(files);
+    if (groom) {
+      setGroomMsg("");
+      groomKeys.current = [...groomKeys.current, ...keys];
+      setGroomPending(true);
+    }
     if (inputRef.current) inputRef.current.value = "";
+    if (groomRef.current) groomRef.current.value = "";
     if (folderRef.current) folderRef.current.value = "";
     setPicked([]);
   }
@@ -184,6 +235,25 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
             رفع الصور
           </button>
         </div>
+        {/* Groom photos first (owner, 2026-12-30): upload them with this button, then the rest normally. */}
+        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-sm border border-adm-gold bg-adm-gold/10 px-4 text-sm font-semibold text-adm-ink hover:bg-adm-gold/20 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-adm-gold">
+          <input
+            ref={groomRef}
+            type="file"
+            multiple
+            accept={ALBUM_ACCEPT}
+            className="sr-only"
+            data-testid="album-upload-groom"
+            onChange={(e) => enqueue(e.currentTarget.files, true)}
+          />
+          رفع صور العريس (تظهر أول الألبوم)
+        </label>
+        {groomPending ? <p className="text-[13px] text-adm-muted" data-testid="album-groom-pending">صور العريس تُرفع، وبعد ما تجهز بتنحط أول الألبوم.</p> : null}
+        {groomMsg ? (
+          <p role="status" className="text-sm" data-testid="album-groom-msg">
+            {groomMsg}
+          </p>
+        ) : null}
         <p className="text-[13px] text-adm-muted">حتى {ALBUM_MAX_FILES_PER_PICK} صورة في المرة. الصور المكرّرة تُتخطّى، وإن انقطع الإنترنت يُستكمل الرفع.</p>
         <p className="text-[13px] text-adm-muted" data-testid="album-upload-limits">
           الصور ({IMAGE_FORMATS}) حتى {fmtMb(ALBUM_IMAGE_MAX_BYTES)} للملف · ملفات RAW ({RAW_FORMATS}) حتى {fmtMb(ALBUM_RAW_MAX_BYTES)} للملف. صور HEIC غير مدعومة حالياً. يُحفظ الأصل كما هو، وتُجهَّز نسخ العرض تلقائياً.

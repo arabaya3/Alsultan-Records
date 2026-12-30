@@ -110,13 +110,18 @@ export class AlbumUploadQueue {
 
   /** Files are queued in file-name order (natural: «IMG_2» before «IMG_10»), and each takes its place in the album in
    *  that order (see `reserveTurn`), so the album's photos are numbered 1, 2, 3 … as the files were named. */
-  add(files: File[]) {
+  /** Queues the files (sorted by name) and returns their item keys in that order. */
+  add(files: File[]): string[] {
     const ordered = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+    const keys: string[] = [];
     for (const file of ordered) {
-      this.items.push({ key: `u${Date.now().toString(36)}-${this.seq++}`, name: file.name, size: file.size, state: "waiting", sent: 0, message: "", file });
+      const key = `u${Date.now().toString(36)}-${this.seq++}`;
+      keys.push(key);
+      this.items.push({ key, name: file.name, size: file.size, state: "waiting", sent: 0, message: "", file });
     }
     this.emit();
     this.pump();
+    return keys;
   }
 
   /** Rows from an earlier session that are not finished (shown so the admin knows what to re-choose / retry).
