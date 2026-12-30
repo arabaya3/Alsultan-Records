@@ -8,3 +8,8 @@ export function mergeOrder(current: ReorderItem[], items: ReorderItem[]): Reorde
   const seen = new Set(kept.map((k) => k.id));
   return [...kept, ...items.filter((i) => !seen.has(i.id))];
 }
+
+/** «نقل المحدد لأول الألبوم»: the picked photos go first, in their current relative order; the rest follow unchanged. */
+export function moveToStart(order: ReorderItem[], picked: ReadonlySet<string>): ReorderItem[] {
+  return [...order.filter((o) => picked.has(o.id)), ...order.filter((o) => !picked.has(o.id))];
+}

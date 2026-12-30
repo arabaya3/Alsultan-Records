@@ -9,7 +9,7 @@ import {
   albumPhotoRow,
   buildGallery,
   albumHeroPhotos, latestAlbumHeroPhoto,
-  newestPublishedFirst,
+  newestEventFirst,
   photoAlbumRow,
   videoCategoryLinkRow,
   videoCategoryRow,
@@ -76,7 +76,7 @@ export async function getVideoGallery(): Promise<Loaded<VideoGallery>> {
 const ALBUM_COLUMNS = "id, slug, title, description, event_date, source_label, source_url, cover_photo_id, sort_order, created_at";
 
 /**
- * Published albums, newest PUBLISHED first (listed_at desc, id desc — see newestPublishedFirst), with their published
+ * Published albums, newest OCCASION first (event date, else publish day — see newestEventFirst), with their published
  * photo count and a usable cover (falls back to the first photo). One tag (TAGS.albums) covers every change that
  * affects this list: publish/unpublish, archive/trash, cover, photo hide/trash (albums-admin/actions.ts).
  */
@@ -108,7 +108,7 @@ export async function getPublishedAlbums(): Promise<Loaded<PhotoAlbum[]>> {
         }
         return {
           status: "ok",
-          data: newestPublishedFirst(parseRows(photoAlbumRow, albums.data)).map((a) => {
+          data: newestEventFirst(parseRows(photoAlbumRow, albums.data)).map((a) => {
             const ids = byAlbum.get(a.id) ?? [];
             const coverId = a.cover_photo_id && ids.includes(a.cover_photo_id) ? a.cover_photo_id : (ids[0] ?? null);
             return { ...a, photoCount: ids.length, coverId };

@@ -63,6 +63,18 @@ export function newestPublishedFirst<T extends Pick<PhotoAlbumRow, "id" | "liste
 }
 
 /**
+ * Public album list (owner request 2026-12-30): newest OCCASION first. An album with an event date sorts by that
+ * day; one without falls back to its publish day, so old weddings published today no longer jump to the top.
+ * Same day: newest published first.
+ */
+export function newestEventFirst<T extends Pick<PhotoAlbumRow, "id" | "listed_at" | "published_at" | "created_at" | "event_date">>(xs: T[]): T[] {
+  const day = (a: T) => a.event_date ?? listedKey(a).slice(0, 10);
+  const pub = newestPublishedFirst(xs);
+  const rank = new Map(pub.map((a, i) => [a.id, i]));
+  return pub.sort((a, b) => day(b).localeCompare(day(a)) || rank.get(a.id)! - rank.get(b.id)!);
+}
+
+/**
  * Automatic hero (business_settings.hero_cover_source = 'latest_album'): the cover of the newest published album
  * that has a usable photo. `coverId` is already the album's chosen cover when it is a ready+published photo, else
  * its first published photo in album order (getPublishedAlbums). Only anon-visible rows reach this function, so a
