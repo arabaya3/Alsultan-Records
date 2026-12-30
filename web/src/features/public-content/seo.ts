@@ -5,7 +5,8 @@ import type { BusinessSettings, Project } from "./schema";
 import { SITE_NAME_AR, SITE_NAME_EN, siteUrl } from "./site";
 
 /** Default share image: the studio logo (published brand asset). Pages with their own image override it. */
-const DEFAULT_SHARE_IMAGE = { url: "/brand/logo-main.webp", width: 900, height: 748, alt: SITE_NAME_AR };
+// JPEG, 1200×630: WhatsApp does not show WebP or very large share images.
+const DEFAULT_SHARE_IMAGE = { url: "/brand/share.jpg", width: 1200, height: 630, alt: SITE_NAME_AR };
 
 /** A meta description from editor text: one line, no list markers, cut at a word boundary (≈160 chars). */
 export function metaDescription(text: string | null | undefined, fallback: string, max = 160): string {

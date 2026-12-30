@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: PageProps<"/work/albums/[slug
     title: a.title,
     description: metaDescription(a.description, `${a.title} — ألبوم صور من ستوديو وتسجيلات السلطان.`),
     path: `/work/albums/${a.slug}`,
-    // share image: the album's published cover through the public route (never a storage URL / original)
-    image: a.coverId ? photoUrl(a.coverId, "display") : null,
+    // share image: the published cover as a small 1200×630 JPEG (WhatsApp skips big or WebP images); /og checks publication like /p
+    image: a.coverId ? `/og/${a.coverId}` : null,
   });
 }
 
