@@ -268,3 +268,15 @@ export function toCardVideo(v: GalleryVideo, duration: string | null) {
 export function homeAlbums<T extends { id: string }>(newestFirst: T[], limit: number): T[] {
   return limit < 1 ? [] : newestFirst.slice(0, limit);
 }
+
+/**
+ * Owner request (2026-12-30): albums picked in «الأقسام → ألبومات الصور» are the home page's albums, in the picked
+ * order (only published ones with photos; a hidden or deleted pick is skipped). No picks: the newest, as before.
+ * Picks are never mixed with the newest.
+ */
+export function homeAlbumPicks<T extends { id: string }>(newestFirst: T[], picks: string[], limit: number): T[] {
+  if (limit < 1) return [];
+  if (!picks.length) return homeAlbums(newestFirst, limit);
+  const byId = new Map(newestFirst.map((a) => [a.id, a]));
+  return picks.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : [])).slice(0, limit);
+}

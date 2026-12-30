@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/ui/JsonLd";
 import { groupPackages, offerDatesLabel, offerPeriodLabel } from "@/features/public-content/cms-model";
 import { getActiveOffers, getPublishedPackages, getSiteSections } from "@/features/public-content/cms-queries";
 import { bookingHref } from "@/features/public-content/contact";
-import { homeAlbums, homeSelection, photoUrl } from "@/features/public-content/gallery-model";
+import { homeAlbumPicks, homeSelection, photoUrl } from "@/features/public-content/gallery-model";
 import { getPublishedAlbums, getSiteHeroPhotoIds, getVideoGallery } from "@/features/public-content/gallery-queries";
 import { HOME_POSTER } from "@/features/public-content/home-content";
 import { cleanVideoTitle, durationLabel } from "@/features/public-content/labels";
@@ -64,11 +64,12 @@ export default async function HomePage() {
   // Centre frame: the saved hero photo («الواجهة»: a chosen photo or the newest album's cover); the two small frames: the
   // next newest album covers. Each links to its album.
   const heroId = heroIds[0] ?? null;
+  const picks = sections.find((x) => x.key === "albums")?.featured ?? [];
   const heroAlbum = heroId ? (published.find((a) => a.coverId === heroId) ?? null) : null;
   const rest = published.filter((a) => a.coverId !== heroId);
   const frames: HomeFrame[] = [
     ...(heroId ? [{ href: heroAlbum ? `/work/albums/${heroAlbum.slug}` : "/work?tab=photos", src: photoUrl(heroId, "display"), caption: heroAlbum ? photos(heroAlbum.photoCount) : "" }] : []),
-    ...homeAlbums(rest, heroId ? 2 : 3).map((a) => ({ href: `/work/albums/${a.slug}`, src: photoUrl(a.coverId!, "display"), caption: photos(a.photoCount) })),
+    ...homeAlbumPicks(rest, picks, heroId ? 2 : 3).map((a) => ({ href: `/work/albums/${a.slug}`, src: photoUrl(a.coverId!, "display"), caption: photos(a.photoCount) })),
   ];
 
   // Counters
@@ -86,7 +87,7 @@ export default async function HomePage() {
     cats: v.categories.map((c) => c.title).join(" · "),
     dur: durationLabel(v.duration_seconds),
   }));
-  const albumList: HomeAlbum[] = homeAlbums(published, 4).map((a) => ({
+  const albumList: HomeAlbum[] = homeAlbumPicks(published, picks, 4).map((a) => ({
     slug: a.slug,
     href: `/work/albums/${a.slug}`,
     src: photoUrl(a.coverId!, "display"),

@@ -42,7 +42,7 @@ export const SECTION_FIELDS: Record<SectionKey, { title: boolean; intro: boolean
   // Active offers show in the strip right under the hero (never twice on the page), so this section has nothing to set.
   offers: { title: false, intro: false, limit: false, featured: false, why: "العروض الفعّالة بتظهر بشريط تحت الواجهة مباشرة (بترتيب العروض: المثبّت أولاً)، فهذا القسم ما بيظهر بالرئيسية حتى لو كان ظاهر. العروض نفسها بتتعدل من صفحة «العروض»." },
   promos: { title: true, intro: true, limit: true, featured: true },
-  albums: { title: true, intro: true, limit: true, featured: true }, // picks are stored but never mixed in (owner rule; the card says so)
+  albums: { title: true, intro: true, limit: true, featured: true }, // picks replace the newest on the home page (owner request 2026-12-30), never mixed in
   process: { title: true, intro: true, limit: true, featured: false },
   stats: { title: true, intro: true, limit: false, featured: false },
   about: { title: true, intro: true, limit: false, featured: false, why: "قسم «من نحن» نص واحد: لا يوجد عدد عناصر." },
