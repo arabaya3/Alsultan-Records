@@ -56,8 +56,14 @@ export const ALBUM_MAX_BYTES = Math.max(ALBUM_IMAGE_MAX_BYTES, ALBUM_RAW_MAX_BYT
 export const maxBytesFor = (f: FormatId) => (FORMATS[f].kind === "raw" ? ALBUM_RAW_MAX_BYTES : ALBUM_IMAGE_MAX_BYTES);
 /** Decoded pixel budget (memory/time of the worker): 150 MP covers medium-format cameras. */
 export const ALBUM_MAX_PIXELS = 150_000_000;
-/** Files per selection (the queue uploads a few at a time; this only bounds one pick). */
+/** Photos per bulk action on existing photos (publish, hide, delete, …). */
 export const ALBUM_MAX_FILES_PER_BATCH = 300;
+/** Files per upload pick or folder (owner request 2026-12-30: whole wedding folders, about 1000–5000 photos).
+ *  The queue still uploads only a few at a time, so this bounds memory for the list, not the network. */
+export const ALBUM_MAX_FILES_PER_PICK = 5000;
+const ACCEPTED_EXTS = new Set(FORMAT_IDS.flatMap((f) => FORMATS[f].exts));
+/** Keeps only files with a supported extension (a camera folder also holds .xmp, .mov, thumbs.db …). */
+export const isAlbumFileName = (name: string) => ACCEPTED_EXTS.has((name.split(".").pop() ?? "").toLowerCase());
 /** Parallel uploads per browser tab (env-tunable; 3 measured best — see the release report). */
 export const ALBUM_UPLOAD_CONCURRENCY = Math.max(1, Math.min(6, Math.round(envMb(process.env.NEXT_PUBLIC_ALBUM_UPLOAD_CONCURRENCY, 3))));
 
