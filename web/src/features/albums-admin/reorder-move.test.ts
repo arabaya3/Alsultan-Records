@@ -13,3 +13,17 @@ describe("moveToStart", () => {
     expect(moveToStart(order, new Set()).map((o) => o.id)).toEqual(["a", "b"]);
   });
 });
+
+import { byTakenAt } from "./reorder-merge";
+
+describe("byTakenAt", () => {
+  it("orders dated photos oldest first and keeps undated ones after them in their order", () => {
+    const order = [
+      { id: "x", thumb: null, label: "x", takenAt: null },
+      { id: "late", thumb: null, label: "l", takenAt: "2026-12-20T21:00:00" },
+      { id: "y", thumb: null, label: "y" },
+      { id: "early", thumb: null, label: "e", takenAt: "2026-12-20T17:00:00" },
+    ];
+    expect(byTakenAt(order).map((o) => o.id)).toEqual(["early", "late", "x", "y"]);
+  });
+});

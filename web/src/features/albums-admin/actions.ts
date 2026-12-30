@@ -538,6 +538,22 @@ export async function movePhoto(_p: ActionResult, fd: FormData): Promise<ActionR
   return ok("تغيّر الترتيب.");
 }
 
+/** Capture time read from the file's EXIF in the browser (exif-date.ts). Best effort: before migration 0054 the
+ *  column does not exist and this quietly does nothing; it never affects the upload itself. */
+export async function setPhotoTakenAt(photoId: string, takenAt: string): Promise<void> {
+  if (!(await guard(ADMIN_ROLES))) return;
+  if (!isUuid(photoId) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(takenAt)) return;
+  await (await db()).from("album_photos").update({ taken_at: takenAt } as never).eq("id", photoId).is("deleted_at", null);
+}
+
+/** Capture times of an album's photos (id → taken_at), or an empty map before migration 0054. */
+export async function photoTakenTimes(albumId: string): Promise<Map<string, string>> {
+  if (!(await guard(ADMIN_ROLES)) || !isUuid(albumId)) return new Map();
+  const { data, error } = await (await db()).from("album_photos").select("id, taken_at" as never).eq("album_id", albumId).is("deleted_at", null);
+  if (error || !data) return new Map();
+  return new Map((data as unknown as { id: string; taken_at: string | null }[]).filter((r) => r.taken_at).map((r) => [r.id, r.taken_at!]));
+}
+
 /** Drag & drop: the full new order of the album's photo ids. */
 export async function reorderPhotos(albumId: string, orderedIds: string[]): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;

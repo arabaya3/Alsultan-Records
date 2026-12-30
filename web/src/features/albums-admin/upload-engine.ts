@@ -1,7 +1,8 @@
 import * as tus from "tus-js-client";
 import { createClient } from "@/lib/supabase/browser";
 import { publicEnv } from "@/lib/env/public";
-import { cancelAlbumUpload, completeAlbumUpload, getPhotoStatuses, reserveAlbumUpload, retryPhoto, signVariantUploads, type PhotoStatus } from "./actions";
+import { cancelAlbumUpload, completeAlbumUpload, getPhotoStatuses, reserveAlbumUpload, retryPhoto, setPhotoTakenAt, signVariantUploads, type PhotoStatus } from "./actions";
+import { exifTakenAt } from "./exif-date";
 import { makeClientVariants, type ClientVariants } from "./client-variants";
 import { photoErrorText } from "./photo-errors";
 import { startS3Upload, signS3Parts } from "./s3-upload-actions";
@@ -306,6 +307,13 @@ export class AlbumUploadQueue {
       this.set(it, { locked: true, sent: it.size });
       // Web copies made here, not on the server (Vercel CPU budget). Best effort: any failure → the server worker.
       const dims = await this.clientVariants(file, checked.format, r.photoId);
+      // Capture time from the first 256 KB (EXIF sits at the start); stored on the side, never blocks the upload.
+      void file
+        .slice(0, 256 * 1024)
+        .arrayBuffer()
+        .then((b) => exifTakenAt(new Uint8Array(b)))
+        .then((t) => (t ? setPhotoTakenAt(r.photoId, t) : undefined))
+        .catch(() => undefined);
       const done = await completeAlbumUpload(r.photoId, dims ?? undefined).catch(() => ({ ok: false, message: "تعذّر تأكيد الرفع — تحقّق من الاتصال ثم أعد المحاولة." }));
       if (!done.ok) return this.set(it, { state: "failed", failedAt: "upload", locked: false, message: done.message ?? "تعذّر تأكيد الرفع." });
       this.set(it, { state: "processing", locked: false, sent: it.size, message: "" });
