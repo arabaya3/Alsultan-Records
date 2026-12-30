@@ -78,6 +78,7 @@ export const NAV: NavGroup[] = [
       { href: "/admin/content/packages", label: "البكجات", roles: A },
       { href: "/admin/content/offers", label: "العروض", roles: A },
       { href: "/admin/content/announcements", label: "الإعلانات", roles: A },
+      { href: "/admin/stats", label: "الإحصائيات", roles: A },
     ],
   },
   { title: "الزبائن", items: CLIENTS },
