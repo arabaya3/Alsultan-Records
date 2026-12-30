@@ -32,7 +32,9 @@ import {
   trashPhoto,
   updateAlbum,
   updateCategory,
+  photoTakenTimes,
 } from "./actions";
+import { likelyEventDate } from "./exif-date";
 import { bidiDir } from "@/lib/bidi";
 import { AutoSlug } from "./AutoSlug";
 import { AltField, BulkAltProvider } from "./BulkAlt";
@@ -86,7 +88,7 @@ function albumState(a: Album) {
   return a.is_published ? <Badge tone="success">منشور</Badge> : <Badge>مسودة</Badge>;
 }
 
-function AlbumFields({ a, categories }: { a?: Album; categories: Category[] }) {
+function AlbumFields({ a, categories, suggestedDate }: { a?: Album; categories: Category[]; suggestedDate?: string | null }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="العنوان">
@@ -113,6 +115,11 @@ function AlbumFields({ a, categories }: { a?: Album; categories: Category[] }) {
       </Field>
       <Field label="تاريخ المناسبة (أي تاريخ؛ إذا تُرك فارغًا يظهر تاريخ النشر)">
         <input name="event_date" type="date" defaultValue={a?.event_date ?? ""} className={inputCls} />
+        {suggestedDate && suggestedDate !== a?.event_date ? (
+          <span className="mt-1 block text-[13px] text-adm-muted" data-testid="album-suggested-date">
+            حسب وقت التصوير في الصور: <span dir="ltr">{suggestedDate}</span>
+          </span>
+        ) : null}
       </Field>
       <Field label="الوصف (اختياري)" className="sm:col-span-2">
         <textarea name="description" rows={3} maxLength={LONG_TEXT} defaultValue={a?.description ?? ""} className={inputCls} />
@@ -416,6 +423,8 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
   const a = albumRes.data as Album;
   const all = (photosRes.data ?? []) as Photo[];
   const photos = all.filter((p) => !p.deleted_at);
+  // Capture times (migration 0054; empty before it): order by time and the suggested occasion date.
+  const takenAt = await photoTakenTimes(id);
   const trashed = all.filter((p) => p.deleted_at);
   const categories = (cats.data ?? []) as Category[];
   // Admin previews: short-lived signed URLs (admin storage policy), thumb variant only (never needs the original).
@@ -504,7 +513,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
           {photos.length ? (
             <PhotoViews
               initial={view}
-              order={photos.length > 1 ? <PhotoReorder albumId={a.id} items={photos.map((p, i) => ({ id: p.id, thumb: thumbOf(p), label: `الصورة ${i + 1}` }))} /> : null}
+              order={photos.length > 1 ? <PhotoReorder albumId={a.id} items={photos.map((p, i) => ({ id: p.id, thumb: thumbOf(p), label: `الصورة ${i + 1}`, takenAt: takenAt.get(p.id) ?? null }))} /> : null}
               details={
             <BulkAltProvider albumId={a.id}>
             <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="صور الألبوم" data-testid="album-photos">
@@ -603,7 +612,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
         <Card title="بيانات الألبوم">
           <ActionForm action={updateAlbum} submitLabel="حفظ" kind="primary" testId="album-edit">
             <input type="hidden" name="id" value={a.id} />
-            <AlbumFields a={a} categories={categories} />
+            <AlbumFields a={a} categories={categories} suggestedDate={likelyEventDate([...takenAt.values()])} />
           </ActionForm>
         </Card>
 

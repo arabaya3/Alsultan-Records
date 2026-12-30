@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { arNum } from "@/features/public-content/labels";
 import { reorderPhotos } from "./actions";
-import { mergeOrder, moveToStart, type ReorderItem } from "./reorder-merge";
+import { byTakenAt, mergeOrder, moveToStart, type ReorderItem } from "./reorder-merge";
 
 export type { ReorderItem } from "./reorder-merge";
 
@@ -90,6 +90,20 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
         >
           نقل المحدد لأول الألبوم{picked.size ? ` (${arNum(picked.size)})` : ""}
         </button>
+        {order.some((o) => o.takenAt) ? (
+          <button
+            type="button"
+            data-testid="photo-reorder-by-time"
+            onClick={() => {
+              setOrder((o) => byTakenAt(o));
+              setAnnounce("رُتّبت الصور حسب وقت التصوير");
+              setMsg("");
+            }}
+            className="inline-flex min-h-11 items-center rounded-sm border border-adm-ink/22 px-4 text-sm font-medium hover:border-adm-gold"
+          >
+            ترتيب حسب وقت التصوير
+          </button>
+        ) : null}
         {picked.size ? (
           <button type="button" onClick={() => setPicked(new Set())} className="min-h-11 px-2 text-sm text-adm-muted underline-offset-4 hover:underline">
             إلغاء التحديد
