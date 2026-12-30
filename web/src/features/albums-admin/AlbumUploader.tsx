@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getUnfinishedPhotos } from "./actions";
-import { ALBUM_ACCEPT, ALBUM_IMAGE_MAX_BYTES, ALBUM_MAX_FILES_PER_BATCH, ALBUM_RAW_MAX_BYTES, FORMATS, FORMAT_IDS, fmtMb } from "./rules";
+import { ALBUM_ACCEPT, ALBUM_IMAGE_MAX_BYTES, ALBUM_MAX_FILES_PER_PICK, ALBUM_RAW_MAX_BYTES, FORMATS, FORMAT_IDS, fmtMb, isAlbumFileName } from "./rules";
 import { AlbumUploadQueue, type ItemState, type UploadItem } from "./upload-engine";
 import { FilePicker } from "./FilePicker";
 import { takeHandoff } from "./upload-handoff";
@@ -22,6 +22,8 @@ const LABEL: Record<ItemState, string> = {
 const TONE: Partial<Record<ItemState, string>> = { failed: "text-adm-danger-text", ready: "text-adm-pub" };
 const IMAGE_FORMATS = FORMAT_IDS.filter((f) => FORMATS[f].kind === "image").map((f) => FORMATS[f].label).join("، ");
 const RAW_FORMATS = FORMAT_IDS.filter((f) => FORMATS[f].kind === "raw").map((f) => FORMATS[f].label.split(" ").pop()).join("، ");
+/** A 5000-photo folder would make 5000 rows: the counts cover all, the list shows the first ones. */
+const ROWS_SHOWN = 200;
 const mb = (b: number) => (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0);
 
 /**
@@ -32,6 +34,7 @@ const mb = (b: number) => (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0
 export function AlbumUploader({ albumId }: { albumId: string }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<UploadItem[]>([]);
   const [note, setNote] = useState("");
   const [drag, setDrag] = useState(false);
@@ -66,12 +69,16 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
   }, [settled, router]);
 
   function enqueue(list: FileList | File[] | null) {
-    const files = Array.from(list ?? []);
-    if (!files.length) return setNote("اختر صوراً أولاً.");
-    if (files.length > ALBUM_MAX_FILES_PER_BATCH) return setNote(`الحد ${ALBUM_MAX_FILES_PER_BATCH} ملفاً في كل اختيار.`);
-    setNote("");
+    const all = Array.from(list ?? []);
+    // A folder brings everything in it: keep the photos, say how many other files were left out.
+    const files = all.filter((f) => isAlbumFileName(f.name));
+    const other = all.length - files.length;
+    if (!files.length) return setNote(all.length ? "لا توجد صور مدعومة في ما اخترته." : "اختر صوراً أولاً.");
+    if (files.length > ALBUM_MAX_FILES_PER_PICK) return setNote(`الحد ${ALBUM_MAX_FILES_PER_PICK} صورة في كل اختيار. قسّم المجلد إلى أكثر من دفعة.`);
+    setNote(other ? `تم تجاهل ${other} ملفاً ليس صورة مدعومة.` : "");
     queue.add(files);
     if (inputRef.current) inputRef.current.value = "";
+    if (folderRef.current) folderRef.current.value = "";
     setPicked([]);
   }
 
@@ -155,6 +162,19 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
             files={picked}
             inputProps={{ ref: inputRef, multiple: true, accept: ALBUM_ACCEPT, "data-testid": "album-upload-input", onChange: (e) => setPicked(Array.from(e.currentTarget.files ?? [])) }}
           />
+          {/* A whole folder (camera card or the archive drive) starts at once: no second click needed. */}
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-sm border border-adm-gold bg-ivory px-4 text-sm font-medium text-adm-ink hover:bg-adm-gold/15 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-adm-gold">
+            <input
+              ref={folderRef}
+              type="file"
+              multiple
+              className="sr-only"
+              data-testid="album-upload-folder"
+              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+              onChange={(e) => enqueue(e.currentTarget.files)}
+            />
+            رفع مجلد كامل
+          </label>
           <button
             type="button"
             onClick={() => enqueue(inputRef.current?.files ?? null)}
@@ -164,6 +184,7 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
             رفع الصور
           </button>
         </div>
+        <p className="text-[13px] text-adm-muted">حتى {ALBUM_MAX_FILES_PER_PICK} صورة في المرة. الصور المكرّرة تُتخطّى، وإن انقطع الإنترنت يُستكمل الرفع.</p>
         <p className="text-[13px] text-adm-muted" data-testid="album-upload-limits">
           الصور ({IMAGE_FORMATS}) حتى {fmtMb(ALBUM_IMAGE_MAX_BYTES)} للملف · ملفات RAW ({RAW_FORMATS}) حتى {fmtMb(ALBUM_RAW_MAX_BYTES)} للملف. صور HEIC غير مدعومة حالياً. يُحفظ الأصل كما هو، وتُجهَّز نسخ العرض تلقائياً.
         </p>
@@ -213,7 +234,8 @@ export function AlbumUploader({ albumId }: { albumId: string }) {
           {items.length > failed.length ? (
             <details className="text-sm" data-testid="album-upload-details">
               <summary className="min-h-10 cursor-pointer py-2 font-medium text-adm-gold-deep">كل الملفات ({items.length - failed.length})</summary>
-              <ul className="divide-y divide-adm-ink/10 rounded-adm border border-adm-ink/10">{items.filter((i) => i.state !== "failed").map(row)}</ul>
+              <ul className="divide-y divide-adm-ink/10 rounded-adm border border-adm-ink/10">{items.filter((i) => i.state !== "failed").slice(0, ROWS_SHOWN).map(row)}</ul>
+              {items.length - failed.length > ROWS_SHOWN ? <p className="pt-2 text-[13px] text-adm-muted">تظهر أول {ROWS_SHOWN} ملفاً فقط؛ العدّاد أعلاه يشمل الكل.</p> : null}
             </details>
           ) : null}
         </section>

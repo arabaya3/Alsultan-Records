@@ -9,13 +9,27 @@ export type AlbumGalleryPhoto = { id: string; thumb: string; display: string; or
 /** Selection mode of the grid (public album page): a click picks the photo instead of opening it. */
 export type GallerySelection = { selected: ReadonlySet<string>; onToggle: (id: string) => void };
 
+/** Waits before each automatic retry of a thumbnail that failed to load. */
+const RETRY_MS = [1500, 4000, 9000];
+
 function Thumb({ p, index, onOpen, selection }: { p: AlbumGalleryPhoto; index: number; onOpen: () => void; selection?: GallerySelection }) {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [attempt, setAttempt] = useState(0);
   const imgRef = useRef<HTMLImageElement>(null);
+  // A busy server or a weak phone signal can fail one thumbnail among hundreds (seen in the «الأشخاص» tab, where
+  // many tiles load at once). Retry it by itself a few times, then try the display copy, before showing the error.
+  const src = attempt === 0 ? p.thumb : attempt <= RETRY_MS.length ? `${p.thumb}?r=${attempt}` : p.display;
+  function failed() {
+    if (attempt > RETRY_MS.length) return setState("error");
+    window.setTimeout(() => setAttempt((a) => a + 1), RETRY_MS[attempt] ?? 0);
+  }
   // An image decoded before hydration never fires onLoad: settle from the element itself.
   useEffect(() => {
     const img = imgRef.current;
-    if (img?.complete) setState(img.naturalWidth > 0 ? "ready" : "error");
+    if (img?.complete) {
+      if (img.naturalWidth > 0) setState("ready");
+      else setAttempt(1);
+    }
   }, []);
   // The tile keeps the photo's own aspect ratio (portrait stays portrait, landscape stays landscape).
   const ratio = p.width && p.height ? `${p.width} / ${p.height}` : "4 / 3";
@@ -48,14 +62,15 @@ function Thumb({ p, index, onOpen, selection }: { p: AlbumGalleryPhoto; index: n
         // eslint-disable-next-line @next/next/no-img-element
         <img
           ref={imgRef}
-          src={p.thumb}
+          key={attempt}
+          src={src}
           alt=""
           width={p.width ?? undefined}
           height={p.height ?? undefined}
           loading={index < 6 ? "eager" : "lazy"}
           decoding="async"
           onLoad={() => setState("ready")}
-          onError={() => setState("error")}
+          onError={failed}
           className={`absolute inset-0 size-full object-contain transition-opacity duration-500 motion-reduce:transition-none ${
             state === "ready" ? "opacity-100" : "opacity-0"
           }`}
