@@ -4,14 +4,13 @@ export type BookingRequest = {
   eventType: string;
   date: string;
   place: string;
-  hours: string;
   cameras: string;
   services: string[];
   notes: string;
 };
 
-export const OCCASIONS = ["عرس", "سهرة أو تعليلة", "حمّام وزينة العريس", "حنّة", "خطوبة", "تخرّج", "غير ذلك"];
-export const SERVICES = ["تصوير صور", "فيديو", "بث مباشر", "DJ"];
+export const OCCASIONS = ["فل بكج", "تعليلة", "سهرة رجال/غدا", "حنّة", "تصوير برومو وصالون", "جلسة للعرسان", "طلعة العرسان"];
+export const SERVICES = ["تصوير صور", "فيديو", "بث مباشر", "دي جي صغير", "دي جي كبير"];
 
 const clean = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -23,7 +22,6 @@ export function bookingMessage(r: BookingRequest): string {
     r.eventType && `نوع المناسبة: ${clean(r.eventType, 40)}`,
     r.date && `الموعد: ${r.date}`,
     r.place && `المكان: ${clean(r.place, 120)}`,
-    r.hours && `عدد الساعات: ${clean(r.hours, 4)}`,
     r.cameras && `عدد الكاميرات: ${clean(r.cameras, 2)}`,
     r.services.length ? `الخدمات: ${r.services.map((s) => clean(s, 30)).join("، ")}` : "",
     r.notes && `ملاحظات: ${clean(r.notes, 500)}`,

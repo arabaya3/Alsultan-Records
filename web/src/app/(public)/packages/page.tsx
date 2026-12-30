@@ -1,15 +1,13 @@
-import Link from "next/link";
 import { PackageTabs } from "@/components/packages/PackageTabs";
 import { PackageCompare, PackageRows, type PkgOffer } from "@/components/packages/PackagesV2";
 import { PageHead } from "@/components/ui/PageHead";
 import { EmptyState, ErrorState } from "@/components/ui/States";
 import { WhatsAppCta } from "@/components/ui/WhatsAppCta";
-import { getActiveOffers, getPublishedPackages } from "@/features/public-content/cms-queries";
+import { getPublishedPackages } from "@/features/public-content/cms-queries";
 import { groupPackages, packageWhatsappText, type Package } from "@/features/public-content/cms-model";
 import { bookingHref } from "@/features/public-content/contact";
 import { getBusinessSettings } from "@/features/public-content/queries";
 import { pageMetadata } from "@/features/public-content/seo";
-import { offerPath } from "@/lib/site-targets";
 
 export const metadata = pageMetadata({
   title: "البكجات",
@@ -37,13 +35,11 @@ const Stone = ({ children }: { children: React.ReactNode }) => (
  * WhatsApp message (text link «استفسر عن هذا البكج ←»); `/packages#<slug>` opens the group that holds it.
  */
 export default async function PackagesPage() {
-  const [res, offersRes, settings] = await Promise.all([getPublishedPackages(), getActiveOffers(), getBusinessSettings()]);
+  const [res, settings] = await Promise.all([getPublishedPackages(), getBusinessSettings()]);
   const s = settings.status === "ok" ? settings.data : null;
   const groups = res.status === "ok" ? groupPackages(res.data) : [];
+  // The offers section is off the public site (owner, 2026-12-30): packages no longer point to offers.
   const offers = new Map<string, PkgOffer>();
-  for (const o of offersRes.status === "ok" ? offersRes.data : []) {
-    if (o.package_id && !offers.has(o.package_id)) offers.set(o.package_id, { title: o.title, href: offerPath(o.slug) });
-  }
   const asks = new Map<string, string | null>((res.status === "ok" ? res.data : []).map((p) => [p.id, bookingHref(s, packageWhatsappText(p))]));
   const head = (
     <PageHead
@@ -55,7 +51,7 @@ export default async function PackagesPage() {
       }
       lead={
         <>
-          خدمات واضحة وأسعار بالشيكل. للعروض المؤقتة شوف <Link href="/offers" className="text-gold">صفحة العروض</Link>، وللتفاصيل حسب مناسبتك راسلنا على واتساب.
+          خدمات واضحة وأسعار بالشيكل. وللتفاصيل حسب مناسبتك راسلنا على واتساب.
         </>
       }
     />

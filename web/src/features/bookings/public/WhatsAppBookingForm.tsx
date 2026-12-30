@@ -5,7 +5,7 @@ import { whatsappHref } from "@/lib/whatsapp";
 import { bookingMessage, OCCASIONS, SERVICES } from "./booking-message";
 
 /**
- * «احجز مناسبتك»: the visitor fills the details the studio needs (type, date, place, hours, cameras) and the form
+ * «احجز مناسبتك»: the visitor fills the details the studio needs (type, date, place, cameras) and the form
  * opens WhatsApp with them written out. Nothing is sent to or stored on the site, so no spam protection is needed.
  */
 export function WhatsAppBookingForm({ number, messageLink }: { number: string | null; messageLink: string | null }) {
@@ -24,7 +24,6 @@ export function WhatsAppBookingForm({ number, messageLink }: { number: string | 
       eventType: get("eventType"),
       date: get("date"),
       place: get("place"),
-      hours: get("hours"),
       cameras: get("cameras"),
       services: fd.getAll("services").map(String),
       notes: get("notes"),
@@ -55,10 +54,6 @@ export function WhatsAppBookingForm({ number, messageLink }: { number: string | 
       <label className={`${label} sm:col-span-2`} htmlFor={`${id}-place`}>
         المكان (البلدة والقاعة)
         <input id={`${id}-place`} name="place" maxLength={120} className={field} />
-      </label>
-      <label className={label} htmlFor={`${id}-hours`}>
-        عدد الساعات
-        <input id={`${id}-hours`} name="hours" type="number" min={1} max={24} inputMode="numeric" className={field} />
       </label>
       <label className={label} htmlFor={`${id}-cams`}>
         عدد الكاميرات

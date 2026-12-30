@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { publicLife, untilHebronMidnight } from "./cache-life";
 import type { z } from "zod";
 import { TAGS } from "@/lib/cache-tags";
-import { DEFAULT_FOOTER_NAV, DEFAULT_HEADER_NAV, isSiteTarget, offerPath, targetPath } from "@/lib/site-targets";
+import { DEFAULT_FOOTER_NAV, DEFAULT_HEADER_NAV, isSiteTarget, targetPath } from "@/lib/site-targets";
 import { getPublicClient } from "./client";
 import {
   albumCategoryRow,
@@ -192,19 +192,10 @@ export async function getActiveAnnouncements(): Promise<Announcement[]> {
     const today = hebronToday();
     const rows = parseRows(announcementRow, data).filter((a) => a.is_visible && isOfferActive({ status: null, starts_on: a.starts_on, ends_on: a.ends_on }, today));
     if (!rows.length) return [];
-    // Resolve linked offers in THIS cache entry (not via the separately cached getActiveOffers(), whose stale
-    // entry could keep a just-published offer out of the link). Anon RLS returns active offers only.
-    const offerIds = [...new Set(rows.flatMap((r) => (r.link_kind === "offer" && r.link_offer_id ? [r.link_offer_id] : [])))];
-    const linked = offerIds.length ? await sb.from("offers").select("id, slug").in("id", offerIds) : { data: [] as { id: string; slug: string }[] };
-    const offerSlug = new Map((linked.data ?? []).map((o) => [o.id as string, o.slug as string]));
     return rows.flatMap((r): Announcement[] => {
       let href: string | null = null;
-      if (r.link_kind === "page" && isSiteTarget(r.link_page)) href = targetPath(r.link_page);
-      if (r.link_kind === "offer" && r.link_offer_id) {
-        const slug = offerSlug.get(r.link_offer_id);
-        // Offer no longer active (or deleted): the announcement still shows, without a dead link.
-        href = slug ? offerPath(slug) : null;
-      }
+      // The offers section is off the public site (owner, 2026-12-30): no announcement links to it; one linked to an offer still shows, without a link.
+      if (r.link_kind === "page" && isSiteTarget(r.link_page) && r.link_page !== "offers") href = targetPath(r.link_page);
       return [{ id: r.id, template: r.template, text: r.text, href, dismissible: r.dismissible }];
     });
   } catch {
