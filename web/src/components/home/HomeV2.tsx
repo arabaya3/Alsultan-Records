@@ -300,6 +300,13 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
                 كل الألبومات<Arrow />
               </Link>
             </div>
+            {/* «ابحث عن مناسبتك» (owner request 2026-12-30): a plain GET form, works without JavaScript; the albums page filters by ?q. */}
+            <form role="search" action="/work" method="get" data-home-search className="mt-6 flex gap-2 px-5 lg:px-0">
+              <input type="hidden" name="tab" value="photos" />
+              <label htmlFor="home-search" className="sr-only">ابحث عن مناسبتك</label>
+              <input id="home-search" name="q" type="search" maxLength={80} placeholder="ابحث عن مناسبتك: اسم العريس أو البلدة" className="min-h-12 min-w-0 flex-1 rounded-sm border border-hairline bg-surface px-4 text-base text-ivory placeholder:text-ivory-muted focus:border-gold focus:outline-none" />
+              <button type="submit" className="min-h-12 shrink-0 rounded-sm bg-gold px-5 font-semibold text-night-deep hover:opacity-90">بحث</button>
+            </form>
             <ul className="mt-10 hidden list-none items-start gap-6 p-0 lg:grid lg:grid-cols-4">
               {albums.map((a, i) => (
                 <li key={a.href}>
