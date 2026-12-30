@@ -9,6 +9,9 @@ export type AlbumGalleryPhoto = { id: string; thumb: string; display: string; or
 /** Selection mode of the grid (public album page): a click picks the photo instead of opening it. */
 export type GallerySelection = { selected: ReadonlySet<string>; onToggle: (id: string) => void };
 
+/** Tiles added per step in a big album. */
+const STEP = 60;
+
 /** Waits before each automatic retry of a thumbnail that failed to load. */
 const RETRY_MS = [1500, 4000, 9000];
 
@@ -207,6 +210,19 @@ export function AlbumGallery({
     window.addEventListener(SLIDESHOW_EVENT, on);
     return () => window.removeEventListener(SLIDESHOW_EVENT, on);
   }, [actions]);
+  // Big albums (1000+ photos) render in steps: the first STEP tiles, then more as the visitor nears the end of
+  // the grid, so a phone never builds thousands of tiles at once. The viewer still walks the whole album.
+  const [shown, setShown] = useState(STEP);
+  const more = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = more.current;
+    if (!el || shown >= photos.length) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setShown((n) => n + STEP), { rootMargin: "1200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown, photos.length]);
+  // Moving through the viewer past the rendered tiles adds them, so focus can return to the photo on close.
+  const visible = open !== null && open >= shown ? Math.ceil((open + 1) / STEP) * STEP : shown;
   const items: LightboxItem[] = photos.map((p) => ({ id: p.id, src: p.original ?? p.display, fallbackSrc: p.original ? p.display : null, width: p.width, height: p.height, alt: p.alt || albumTitle }));
   const current = open !== null ? photos[open] : null;
   const credit = sourceLabel ? (
@@ -226,7 +242,7 @@ export function AlbumGallery({
       {actions ? <AlbumActions backHref={backHref} title={albumTitle} canSlideshow={photos.length > 1} onSlideshow={startSlideshow} className="mb-8" /> : null}
 
       <ul data-photo-grid className="m-0 list-none columns-2 gap-3.5 p-0 sm:columns-3 lg:columns-4 lg:gap-4">
-        {photos.map((p, i) => (
+        {photos.slice(0, visible).map((p, i) => (
           <li key={p.id} className="mb-3.5 break-inside-avoid lg:mb-4">
             <Thumb
               p={p}
@@ -240,6 +256,13 @@ export function AlbumGallery({
           </li>
         ))}
       </ul>
+      {visible < photos.length ? (
+        <div ref={more} className="mt-4 text-center">
+          <button type="button" onClick={() => setShown(visible + STEP)} className="inline-flex min-h-11 items-center px-4 text-sm font-medium text-gold underline-offset-4 hover:underline">
+            عرض المزيد ({photos.length - visible})
+          </button>
+        </div>
+      ) : null}
       {open !== null && current ? (
         <Lightbox
           items={items}

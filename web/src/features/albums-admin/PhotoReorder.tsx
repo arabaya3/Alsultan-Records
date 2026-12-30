@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { arNum } from "@/features/public-content/labels";
 import { reorderPhotos } from "./actions";
-import { mergeOrder, type ReorderItem } from "./reorder-merge";
+import { mergeOrder, moveToStart, type ReorderItem } from "./reorder-merge";
 
 export type { ReorderItem } from "./reorder-merge";
 
@@ -23,6 +23,15 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
     setOrder((o) => mergeOrder(o, items));
   }
   const [drag, setDrag] = useState<number | null>(null);
+  // Photos ticked for «نقل المحدد لأول الألبوم» (e.g. the groom's session to the front in one step).
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
+  const toggle = (id: string) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
   const [msg, setMsg] = useState("");
   const [announce, setAnnounce] = useState("");
   const [pending, start] = useTransition();
@@ -65,7 +74,28 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
 
   return (
     <div data-testid="photo-reorder">
-      <p className="mb-2 text-sm text-adm-muted">اسحب الصورة إلى مكانها، أو استخدم «تقديم» و«تأخير»، ثم اضغط «حفظ الترتيب».</p>
+      <p className="mb-2 text-sm text-adm-muted">اسحب الصورة إلى مكانها، أو استخدم «تقديم» و«تأخير»، أو حدّد مجموعة صور وانقلها لأول الألبوم، ثم اضغط «حفظ الترتيب».</p>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={!picked.size}
+          data-testid="photo-reorder-to-start"
+          onClick={() => {
+            setOrder((o) => moveToStart(o, picked));
+            setAnnounce(`نُقلت ${arNum(picked.size)} صورة لأول الألبوم`);
+            setPicked(new Set());
+            setMsg("");
+          }}
+          className="inline-flex min-h-11 items-center rounded-sm border border-adm-gold px-4 text-sm font-medium hover:bg-adm-gold/15 disabled:opacity-50"
+        >
+          نقل المحدد لأول الألبوم{picked.size ? ` (${arNum(picked.size)})` : ""}
+        </button>
+        {picked.size ? (
+          <button type="button" onClick={() => setPicked(new Set())} className="min-h-11 px-2 text-sm text-adm-muted underline-offset-4 hover:underline">
+            إلغاء التحديد
+          </button>
+        ) : null}
+      </div>
       <ol ref={listRef} className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label="ترتيب الصور">
         {order.map((p, i) => (
           <li
@@ -78,8 +108,11 @@ export function PhotoReorder({ albumId, items }: { albumId: string; items: Reord
               setDrag(null);
             }}
             data-photo-id={p.id}
-            className={`cursor-grab rounded-sm border p-1 text-center text-[13px] ${drag === i ? "border-adm-gold" : "border-adm-ink/10"}`}
+            className={`relative cursor-grab rounded-sm border p-1 text-center text-[13px] ${drag === i || picked.has(p.id) ? "border-adm-gold" : "border-adm-ink/10"}`}
           >
+            <label className="absolute start-1.5 top-1.5 grid size-11 place-items-center">
+              <input type="checkbox" checked={picked.has(p.id)} onChange={() => toggle(p.id)} aria-label={`تحديد ${p.label}`} className="size-5 accent-adm-gold" />
+            </label>
             {p.thumb ? (
               // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
               <img src={p.thumb} alt="" className="aspect-square w-full rounded-sm bg-adm-ground object-cover" draggable={false} />
