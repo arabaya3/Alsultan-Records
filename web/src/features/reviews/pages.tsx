@@ -6,7 +6,7 @@ import { one, pageOf, PAGE_SIZE, pick, rangeOf, type SP } from "@/features/admin
 import { fmtDate } from "@/features/admin/format";
 import { REVIEW_STATUS } from "@/features/admin/labels";
 import { Constants } from "@/types/database";
-import { moderateReviews } from "./actions";
+import { addReview, moderateReviews } from "./actions";
 
 export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
   if (!(await guard(ADMIN_ROLES))) return <Forbidden />;
@@ -20,7 +20,38 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
   const params = { status: status ?? "" };
   return (
     <>
-      <PageHeader title="التقييمات" lead="لا يظهر للعامة إلا ما تنشره هنا." />
+      <PageHeader title="التقييمات" lead="لا يظهر للعامة إلا ما تنشره هنا. الآراء المنشورة تظهر في الصفحة الرئيسية." />
+      <details className="mb-5 rounded-md border border-adm-ink/10 bg-adm-card p-4 text-sm" data-testid="review-add">
+        <summary className="min-h-10 cursor-pointer font-medium">إضافة رأي زبون</summary>
+        <ActionForm action={addReview} submitLabel="إضافة الرأي" resetOnSuccess>
+          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
+            <label className="flex flex-col gap-1">
+              الاسم كما يظهر
+              <input name="display_name" required minLength={2} maxLength={80} className="field" />
+            </label>
+            <label className="flex flex-col gap-1">
+              التقييم
+              <select name="rating" defaultValue="5" className="field">
+                {[5, 4, 3, 2, 1].map((n) => (
+                  <option key={n} value={n}>
+                    {n} من 5
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 sm:col-span-2">
+              الرأي (كلام صاحبه كما قاله)
+              <textarea name="body" required minLength={5} maxLength={1000} rows={3} className="field" />
+            </label>
+            <label className="flex min-h-10 items-center gap-2 sm:col-span-2">
+              <input type="checkbox" name="consent" required /> صاحب الرأي وافق على نشره باسمه
+            </label>
+            <label className="flex min-h-10 items-center gap-2 sm:col-span-2">
+              <input type="checkbox" name="publish" defaultChecked /> انشره الآن
+            </label>
+          </div>
+        </ActionForm>
+      </details>
       <FilterChips base="/admin/reviews" param="status" current={status ?? ""} params={params} options={Constants.public.Enums.review_status.map((s) => ({ value: s, label: REVIEW_STATUS[s] }))} />
       {error ? <LoadError /> : (
         <>

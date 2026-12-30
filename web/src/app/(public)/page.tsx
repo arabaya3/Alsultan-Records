@@ -1,4 +1,5 @@
 import { HomeAbout, HomeHero, HomeOfferPackages, HomeWorks, type HomeAlbum, type HomeFrame, type HomeOffer, type HomePkgTile, type HomeVideo } from "@/components/home/HomeV2";
+import { HomeReviews } from "@/components/home/HomeReviews";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { groupPackages, offerDatesLabel, offerPeriodLabel } from "@/features/public-content/cms-model";
 import { getActiveOffers, getPublishedPackages, getSiteSections } from "@/features/public-content/cms-queries";
@@ -7,7 +8,7 @@ import { homeAlbums, homeSelection, photoUrl } from "@/features/public-content/g
 import { getPublishedAlbums, getSiteHeroPhotoIds, getVideoGallery } from "@/features/public-content/gallery-queries";
 import { HOME_POSTER } from "@/features/public-content/home-content";
 import { cleanVideoTitle, durationLabel } from "@/features/public-content/labels";
-import { getBusinessSettings, getHeroMediaCounts } from "@/features/public-content/queries";
+import { getApprovedReviews, getBusinessSettings, getHeroMediaCounts } from "@/features/public-content/queries";
 import { heroCounter, heroCounterLabel } from "@/features/public-content/hero-counters";
 import { localBusinessJsonLd, pageMetadata, websiteJsonLd } from "@/features/public-content/seo";
 import { offerPath, packagePath } from "@/lib/site-targets";
@@ -33,7 +34,7 @@ const photos = (n: number) => `${n} صورة`;
  *   offer    — the first active offer (owner order); packages — the published groups with their counts.
  */
 export default async function HomePage() {
-  const [settings, gallery, sections, offers, albums, heroCounts, packages, heroIds] = await Promise.all([
+  const [settings, gallery, sections, offers, albums, heroCounts, packages, heroIds, reviews] = await Promise.all([
     getBusinessSettings(),
     getVideoGallery(),
     getSiteSections(),
@@ -42,6 +43,7 @@ export default async function HomePage() {
     getHeroMediaCounts(),
     getPublishedPackages(),
     getSiteHeroPhotoIds(),
+    getApprovedReviews(6),
   ]);
   const s = settings.status === "ok" ? settings.data : null;
   const counts = heroCounts.status === "ok" ? heroCounts.data : null;
@@ -128,6 +130,7 @@ export default async function HomePage() {
       <HomeAbout stats={stats} />
       <HomeWorks videos={videos} albums={albumList} />
       <HomeOfferPackages offer={offer} tiles={tiles} />
+      <HomeReviews reviews={reviews.status === "ok" ? reviews.data : []} />
     </>
   );
 }

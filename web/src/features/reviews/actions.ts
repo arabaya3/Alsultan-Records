@@ -27,3 +27,22 @@ export async function moderateReviews(_p: ActionResult, fd: FormData): Promise<A
   const msg = `${word} ${okCount} من ${ids.length}.${okCount < ids.length ? ` تعذّر ${ids.length - okCount}: ${firstError}` : ""}`;
   return okCount === ids.length ? ok(msg) : fail(msg);
 }
+
+/** Staff add an opinion a customer gave them (with consent). Published at once when «انشره الآن» is ticked. */
+export async function addReview(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const name = str(fd, "display_name").replace(/\s+/g, " ").trim();
+  const body = str(fd, "body").trim();
+  const rating = Number(str(fd, "rating"));
+  if (name.length < 2 || name.length > 80) return fail("اكتب اسم صاحب الرأي (2–80 حرفاً).");
+  if (body.length < 5 || body.length > 1000) return fail("اكتب الرأي (5–1000 حرف).");
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) return fail("اختر التقييم من 1 إلى 5.");
+  if (fd.get("consent") !== "on") return fail("أكّد أن صاحب الرأي وافق على نشره.");
+  const status = fd.get("publish") === "on" ? "approved" : "pending";
+  const sb = await createClient();
+  const { error } = await sb.from("reviews").insert({ display_name: name, body, rating, status } as never);
+  if (error) return fail(dbMessage(error));
+  if (status === "approved") updateTag(TAGS.reviews);
+  refresh();
+  return ok(status === "approved" ? "أُضيف الرأي ونُشر." : "أُضيف الرأي للمراجعة.");
+}
