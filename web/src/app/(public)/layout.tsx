@@ -3,6 +3,8 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { PageCut } from "@/components/motion/PageCut";
 import { RevealObserver } from "@/components/motion/RevealObserver";
+import { SiteHits } from "@/features/site-stats/SiteHits";
+import { Suspense } from "react";
 
 /**
  * Public theme scope (redesign v2 «الكادر»): `.site-public` = night background, warm ivory text, the v2 tokens
@@ -23,6 +25,9 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
       <Footer />
       <RevealObserver />
       <PageCut />
+      <Suspense fallback={null}>
+        <SiteHits />
+      </Suspense>
     </div>
   );
 }
