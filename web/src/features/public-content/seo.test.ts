@@ -33,14 +33,14 @@ describe("metaDescription", () => {
 });
 
 describe("pageMetadata", () => {
-  it("keeps a share image on every page (default: the studio logo) and a self canonical", () => {
+  it("keeps a share image on every page (default: the studio logo as a 1200×630 JPEG) and a self canonical", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://sultan-records.vercel.app");
     const m = pageMetadata({ title: "الباقات", description: "d", path: "/packages" });
     expect(m.alternates?.canonical).toBe("https://sultan-records.vercel.app/packages");
-    expect(JSON.stringify(m.openGraph)).toContain("/brand/logo-main.webp");
+    expect(JSON.stringify(m.openGraph)).toContain("/brand/share.jpg");
     const withImage = pageMetadata({ title: "t", description: "d", path: "/x", image: "/p/abc/display" });
     expect(JSON.stringify(withImage.openGraph)).toContain("/p/abc/display");
-    expect(JSON.stringify(withImage.openGraph)).not.toContain("logo-main");
+    expect(JSON.stringify(withImage.openGraph)).not.toContain("/brand/share.jpg");
   });
 });
 
