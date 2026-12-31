@@ -79,6 +79,7 @@ const nextConfig: NextConfig = {
     // keys are globs: brackets escaped so `[id]` is the literal route segment, not a character class
     "/admin/albums/\\[id\\]": ["./node_modules/libraw-wasm/dist/**", "./node_modules/libraw-wasm/package.json"],
     "/api/jobs/process-faces": FACE_FILES,
+    "/api/selfie-search": FACE_FILES,
     "/admin/albums/\\[id\\]/people": FACE_FILES,
   },
   outputFileTracingExcludes: {
@@ -102,6 +103,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // «لاقي صوري» / «شاهد كل صورك»: the front camera, for this site only (same-origin), on these pages only.
+      ...["/work/albums/:slug", "/my-photos"].map((source) => ({
+        source,
+        headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" }],
+      })),
       {
         source: "/(admin|portal|login|auth)/:path*",
         headers: [

@@ -315,6 +315,13 @@ export function HomeWorks({ videos, albums }: { videos: HomeVideo[]; albums: Hom
               <input id="home-search" name="q" type="search" maxLength={80} placeholder="ابحث عن مناسبتك: اسم العريس أو البلدة" className="min-h-12 min-w-0 flex-1 rounded-sm border border-hairline bg-surface px-4 text-base text-ivory placeholder:text-ivory-muted focus:border-gold focus:outline-none" />
               <button type="submit" className="min-h-12 shrink-0 rounded-sm bg-gold px-5 font-semibold text-night-deep hover:opacity-90">بحث</button>
             </form>
+            {/* «شاهد كل صورك» (owner 2026-12-31): a selfie finds the visitor's photos in every published album. */}
+            <p className="m-0 mt-3 px-5 text-[15px] text-ivory-muted lg:px-0">
+              بتدوّر على صورك؟{" "}
+              <Link href="/my-photos" data-home-my-photos className="font-medium text-gold underline-offset-8 hover:underline">
+                شاهد كل صورك بسيلفي واحد<Arrow />
+              </Link>
+            </p>
             <ul className="mt-10 hidden list-none items-start gap-6 p-0 lg:grid lg:grid-cols-4">
               {albums.map((a, i) => (
                 <li key={a.href}>

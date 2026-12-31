@@ -6,6 +6,7 @@ import { arNum, photoCountLabel } from "./AlbumCard";
 import { FaceAvatar, type FaceBox } from "./FaceAvatar";
 import { useZipDownload } from "./useZipDownload";
 import { isIOS, isMobileDevice, useDeviceSave, type SaveItem, type SaveState } from "./useDeviceSave";
+import { SelfieSearch } from "./SelfieSearch";
 
 /** A person published in this album; `name` is null when the studio did not name the group (features/public-content/gallery-queries.ts). */
 export type AlbumPerson = { id: string; name: string | null; coverPhotoId: string | null; coverBox: FaceBox | null; photoIds: string[] };
@@ -72,6 +73,9 @@ export function AlbumBrowser({
   const headRef = useRef<HTMLHeadingElement>(null);
   const pendingSlideshow = useRef(false);
   const moved = useRef(false);
+  // «لاقي صوري»: the visitor's matches (photo ids, best first); null = not searched. Kept only in this page's memory.
+  const [mine, setMine] = useState<string[] | null>(null);
+  const mineRef = useRef<HTMLHeadingElement>(null);
 
   const byId = useMemo(() => new Map(photos.map((p, i) => [p.id, { photo: p, position: i + 1 }])), [photos]);
   // a person's photos, in album order, limited to what this page shows
@@ -86,7 +90,11 @@ export function AlbumBrowser({
     [people, photos],
   );
   const person = view.person ? (visiblePeople.find((p) => p.id === view.person) ?? null) : null;
-  const shown = person ? person.photos : view.tab === "all" ? photos : [];
+  const minePhotos = useMemo(() => (mine ? mine.map((id) => byId.get(id)?.photo).filter((p): p is AlbumGalleryPhoto => !!p) : null), [mine, byId]);
+  const shown = minePhotos ?? (person ? person.photos : view.tab === "all" ? photos : []);
+  useEffect(() => {
+    if (mine) mineRef.current?.focus();
+  }, [mine]);
 
   useEffect(() => {
     const sync = () => setView(readView(people));
@@ -97,6 +105,7 @@ export function AlbumBrowser({
 
   const go = useCallback((v: View) => {
     moved.current = true;
+    setMine(null);
     writeView(v);
     setView(v);
   }, []);
@@ -213,6 +222,14 @@ export function AlbumBrowser({
         ) : (
           <span />
         )}
+        {hasPeople ? (
+          <SelfieSearch
+            albumSlug={albumSlug}
+            scopeText="بهالألبوم"
+            onResult={(albums) => setMine(albums.find((a) => a.slug === albumSlug)?.photos.map((p) => p.id) ?? [])}
+            className={`${pill} border-gold/70 text-gold hover:border-gold hover:bg-gold/10`}
+          />
+        ) : null}
         {shown.length || selecting ? (
           <button
             type="button"
@@ -231,7 +248,24 @@ export function AlbumBrowser({
       </div>
 
       <div id={panelId} role={hasPeople ? "tabpanel" : undefined} aria-labelledby={hasPeople ? `${uid}-tab-${view.tab}` : undefined}>
-        {person ? (
+        {minePhotos ? (
+          <div data-album-mine>
+            <button
+              type="button"
+              data-album-mine-back
+              onClick={() => setMine(null)}
+              className="inline-flex min-h-11 items-center gap-2 border-0 bg-transparent p-0 text-sm text-ivory-muted hover:text-gold"
+            >
+              → رجوع للألبوم
+            </button>
+            <h3 ref={mineRef} tabIndex={-1} className="m-0 mt-2 font-amiri text-[30px] leading-[1.3] font-bold outline-none md:text-[38px]">
+              صورك في هذا الألبوم
+            </h3>
+            <p role="status" className="m-0 mt-1 mb-7 text-[15px] text-ivory-muted">
+              {minePhotos.length ? photoCountLabel(minePhotos.length) : "ما لقينا صور إلك بهالألبوم. جرّب صورة أوضح لوجهك، أو تصفّح «الأشخاص»."}
+            </p>
+          </div>
+        ) : person ? (
           <div data-album-person={person.id}>
             <button
               type="button"
@@ -259,7 +293,7 @@ export function AlbumBrowser({
           </div>
         ) : null}
 
-        {view.tab === "people" && !person ? (
+        {view.tab === "people" && !person && !minePhotos ? (
           <ul data-album-people className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {visiblePeople.map((p) => {
               const cover = p.coverPhotoId ? byId.get(p.coverPhotoId)?.photo : undefined;
@@ -295,8 +329,8 @@ export function AlbumBrowser({
           </ul>
         ) : (
           <AlbumGallery
-            key={person ? person.id : "all"}
-            albumTitle={person?.name ? `${albumTitle} — ${person.name}` : albumTitle}
+            key={minePhotos ? "mine" : person ? person.id : "all"}
+            albumTitle={minePhotos ? albumTitle : person?.name ? `${albumTitle} — ${person.name}` : albumTitle}
             sourceLabel={sourceLabel}
             sourceUrl={sourceUrl}
             actions={false}
