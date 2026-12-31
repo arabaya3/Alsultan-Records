@@ -1,4 +1,5 @@
 import "server-only";
+import { liveOrder } from "@/features/live-upload/rules";
 import { allRows, allRowsResult } from "@/lib/supabase/all-rows";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicLife } from "./cache-life";
@@ -137,11 +138,11 @@ async function albumPeople(sb: NonNullable<ReturnType<typeof getPublicClient>>, 
   }
 }
 
-export async function getAlbumBySlug(slug: string): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[]; people: AlbumPersonRow[] } | null>> {
+export async function getAlbumBySlug(slug: string): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[]; people: AlbumPersonRow[]; live: boolean } | null>> {
   "use cache";
   cacheTag(TAGS.albums, `photo-album:${slug}`);
   return publicLife(
-    await (async (): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[]; people: AlbumPersonRow[] } | null>> => {
+    await (async (): Promise<Loaded<{ album: PhotoAlbum; photos: AlbumPhoto[]; people: AlbumPersonRow[]; live: boolean } | null>> => {
       const sb = getPublicClient();
       if (!sb) return { status: "unavailable" };
       try {
@@ -162,11 +163,14 @@ export async function getAlbumBySlug(slug: string): Promise<Loaded<{ album: Phot
             .order("id", { ascending: true })
             .range(a, b),
         );
-        const photos = parseRows(albumPhotoRow, rows);
+        // Live photography (migration 0060): newest first while live. Read apart so a missing column changes nothing.
+        const liveRow = await sb.from("photo_albums").select("live_mode").eq("id", parsed.data.id).maybeSingle();
+        const live = !liveRow.error && (liveRow.data as { live_mode?: boolean } | null)?.live_mode === true;
+        const photos = liveOrder(parseRows(albumPhotoRow, rows), live);
         const ids = photos.map((p) => p.id);
         const coverId = parsed.data.cover_photo_id && ids.includes(parsed.data.cover_photo_id) ? parsed.data.cover_photo_id : (ids[0] ?? null);
         const people = photos.length ? await albumPeople(sb, parsed.data.id, new Set(ids)) : [];
-        return { status: "ok", data: { album: { ...parsed.data, photoCount: photos.length, coverId }, photos, people } };
+        return { status: "ok", data: { album: { ...parsed.data, photoCount: photos.length, coverId }, photos, people, live } };
       } catch {
         return { status: "unavailable" };
       }
