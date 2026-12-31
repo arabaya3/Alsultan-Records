@@ -70,11 +70,28 @@ test("A2: «تعديل» opens the event form; saving updates the list", async (
   await row(page, E4).getByTestId("event-edit").click();
   await expect(page).toHaveURL(new RegExp(`/admin/events/${E4}#edit$`));
   const form = page.getByTestId("event-form");
-  await form.locator('input[name="city"]').fill("مدينة اختبار");
+  // «المدينة» is a select fed by the editable city list (migration 0062).
+  await form.getByTestId("event-city-select").locator("select").selectOption("طمون");
   await form.getByRole("button", { name: "حفظ التغييرات" }).click();
   await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   await page.goto(`${BASE}/admin/events`);
-  await expect(row(page, E4)).toContainText("مدينة اختبار");
+  await expect(row(page, E4)).toContainText("طمون");
+  await page.context().close();
+});
+
+test("A2b: «+ إضافة مدينة…» adds a city inline and selects it", async ({ browser }) => {
+  const page = await newLoggedIn(browser, "admin", `/admin/events/${E4}#edit`);
+  const form = page.getByTestId("event-form");
+  const city = `قرية اختبار ${Date.now()}`;
+  const field = form.getByTestId("event-city-select");
+  await field.locator("select").selectOption("__add__");
+  await field.getByLabel("اسم المدينة الجديد").fill(city);
+  await field.getByRole("button", { name: "إضافة" }).click();
+  await expect(field.locator("select")).toHaveValue(city);
+  await form.getByRole("button", { name: "حفظ التغييرات" }).click();
+  await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
+  expect((await db.from("events").select("city").eq("id", E4).single()).data!.city).toBe(city);
+  await db.from("option_lists").update({ active: false }).eq("list_key", "city").eq("value", city);
   await page.context().close();
 });
 

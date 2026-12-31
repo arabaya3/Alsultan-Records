@@ -59,6 +59,7 @@ export const MODULE_LABEL = Object.fromEntries(OPS.filter((i) => i.module).map((
 export const SETTINGS_TABS: NavItem[] = [
   { href: "/admin/content/identity", label: "هوية النشاط", roles: A },
   { href: "/admin/content/nav", label: "القائمة العلوية", roles: A },
+  { href: "/admin/settings/lists", label: "القوائم", roles: A },
   { href: "/admin/users", label: "المستخدمون", roles: O },
   { href: "/admin/settings/facebook", label: "فيسبوك", roles: O },
   { href: "/admin/backups", label: "النسخ الاحتياطي", roles: O },

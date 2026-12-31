@@ -9,7 +9,11 @@ import { Badge, btn, Card, DL, EmptyState, Field, FilterChips, inputCls, LoadErr
 import { cleanSearch, one, pageOf, PAGE_SIZE, pick, rangeOf, type IdParams, type SP } from "@/features/admin/query";
 import { fmtDate, fmtDateTime } from "@/features/admin/format";
 import { formatMinor } from "@/features/admin/money";
-import { CONSENT_STATUS, DELIVERABLE_KIND, DELIVERABLE_STATUS, EQUIPMENT_STATUS, EVENT_STATUS, EVENT_TYPES, eventTypeLabel } from "@/features/admin/labels";
+import { CONSENT_STATUS, DELIVERABLE_KIND, DELIVERABLE_STATUS, EQUIPMENT_STATUS } from "@/features/admin/labels";
+import { loadLists, type Lists } from "@/features/options/queries";
+import { currentStatusValue, optionLabel, selectOptions, statusLabel, statusSelectOptions } from "@/features/options/lists";
+import { OptionSelect } from "@/features/options/OptionSelect";
+import { EquipmentPicker } from "@/features/options/EquipmentPicker";
 import { isUuid } from "@/features/admin/result";
 import { Constants } from "@/types/database";
 import { createDeliverable } from "@/features/projects/production-actions";
@@ -31,7 +35,7 @@ import {
   updateEvent,
 } from "./actions";
 
-const EVENT_LIST_COLS = "id, title, event_type, event_date, city, status, publication_consent, is_published, customer_id, deleted_at, cover_media_id";
+const EVENT_LIST_COLS = "id, title, event_type, event_date, city, status, publication_consent, is_published, customer_id, deleted_at, cover_media_id, status_option_id";
 
 /** Short-lived signed thumb URLs for event covers (private images; admin/assigned staff only via RLS). */
 async function coverThumbs(ids: (string | null | undefined)[]): Promise<Map<string, string>> {
@@ -110,6 +114,7 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
   if (status) query = query.eq("status", status);
   if (q) query = query.or(`title.ilike.*${q}*,city.ilike.*${q}*,venue.ilike.*${q}*`);
   const { data, count, error } = await query.range(...rangeOf(page));
+  const lists = await loadLists();
   const covers = await coverThumbs((data ?? []).map((e) => e.cover_media_id));
   // Prices: admin-only RPC (server-enforced); staff never receive financial data.
   const prices = new Map<string, Price>();
@@ -161,7 +166,7 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
           param="status"
           current={status ?? ""}
           params={params}
-          options={Constants.public.Enums.event_status.map((s) => ({ value: s, label: EVENT_STATUS[s] }))}
+          options={Constants.public.Enums.event_status.map((s) => ({ value: s, label: statusLabel(lists.event_status, { status: s }) }))}
         />
       </div>
       {error ? (
@@ -182,11 +187,11 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
                     <Link href={`/admin/events/${e.id}`} className="min-w-0 flex-[1_1_180px] text-adm-ink no-underline">
                       <span className="block font-medium">{e.title}</span>
                       <span className="block text-sm text-adm-muted">
-                        {[eventTypeLabel(e.event_type), e.event_date ? fmtDate(e.event_date) : null, e.city].filter(Boolean).join(" · ")}
+                        {[optionLabel(lists.event_type, e.event_type), e.event_date ? fmtDate(e.event_date) : null, e.city].filter(Boolean).join(" · ")}
                       </span>
                     </Link>
                     <span className="flex shrink-0 flex-wrap items-center gap-1.5">
-                      <Badge>{EVENT_STATUS[e.status]}</Badge>
+                      <Badge>{statusLabel(lists.event_status, e)}</Badge>
                       {e.is_published ? <Badge tone="success">منشورة</Badge> : <Badge>{CONSENT_STATUS[e.publication_consent]}</Badge>}
                     </span>
                     {isAdmin ? (
@@ -236,6 +241,7 @@ type EventRow = {
   venue: string | null;
   city: string | null;
   status: (typeof Constants.public.Enums.event_status)[number];
+  status_option_id?: string | null;
   public_slug: string | null;
   seo_title: string | null;
   seo_description: string | null;
@@ -243,34 +249,23 @@ type EventRow = {
   coverage_notes: string | null;
 };
 
-function EventFields({ e, notes, withPrice }: { e?: EventRow; notes?: { production_note: string | null; equipment_note: string | null } | null; withPrice?: boolean }) {
+/** «النوع» / «المدينة» / «الحالة» / «المعدات» come from the editable lists (migration 0062). Admins get «+ إضافة …». */
+function EventFields({ e, notes, withPrice, lists, canAdd }: { e?: EventRow; notes?: { production_note: string | null; equipment_note: string | null } | null; withPrice?: boolean; lists: Lists; canAdd: boolean }) {
+  const status = e?.status ? { status: e.status, status_option_id: e.status_option_id ?? null } : undefined;
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="العنوان" className="sm:col-span-2"><input name="title" required maxLength={200} defaultValue={e?.title} className={inputCls} /></Field>
         {withPrice ? <PriceField /> : null}
-        <Field label="النوع">
-          <select name="event_type" defaultValue={e?.event_type ?? "wedding"} className={inputCls}>
-            {Object.entries(EVENT_TYPES).map(([v, l]) => (
-              <option key={v} value={v}>{l}</option>
-            ))}
-            {e?.event_type && !EVENT_TYPES[e.event_type] ? <option value={e.event_type}>{e.event_type}</option> : null}
-          </select>
-        </Field>
+        <OptionSelect name="event_type" label="النوع" listKey="event_type" options={selectOptions(lists.event_type, e?.event_type)} defaultValue={e?.event_type ?? "wedding"} canAdd={canAdd} testId="event-type-select" />
         <Field label="التاريخ"><input name="event_date" type="date" defaultValue={e?.event_date ?? ""} className={inputCls} /></Field>
         <Field label="المكان"><input name="venue" maxLength={200} defaultValue={e?.venue ?? ""} className={inputCls} /></Field>
-        <Field label="المدينة"><input name="city" maxLength={120} defaultValue={e?.city ?? ""} className={inputCls} /></Field>
-        <Field label="الحالة">
-          <select name="status" defaultValue={e?.status ?? "planned"} className={inputCls}>
-            {Constants.public.Enums.event_status.map((s) => (
-              <option key={s} value={s}>{EVENT_STATUS[s]}</option>
-            ))}
-          </select>
-        </Field>
+        <OptionSelect name="city" label="المدينة" listKey="city" options={selectOptions(lists.city, e?.city)} defaultValue={e?.city ?? ""} allowEmpty canAdd={canAdd} testId="event-city-select" />
+        <OptionSelect name="status" label="الحالة" listKey="event_status" options={statusSelectOptions(lists.event_status, status)} defaultValue={status ? currentStatusValue(status) : "planned"} canAdd={canAdd} testId="event-status-select" />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="ملاحظة إنتاج (داخلية)"><textarea name="production_note" rows={3} maxLength={5000} defaultValue={notes?.production_note ?? ""} className={inputCls} /></Field>
-        <Field label="ملاحظة معدات (داخلية)"><textarea name="equipment_note" rows={3} maxLength={5000} defaultValue={notes?.equipment_note ?? ""} className={inputCls} /></Field>
+        <EquipmentPicker name="equipment_note" items={selectOptions(lists.equipment).map((o) => o.label)} current={notes?.equipment_note ?? null} canAdd={canAdd} />
       </div>
     </>
   );
@@ -290,7 +285,7 @@ export async function EventNew({ searchParams }: { searchParams: SP }) {
       <Card>
         <ActionForm action={createEvent} submitLabel="إنشاء المناسبة" kind="primary">
           <CustomerChoice customers={customers ?? []} preset={isUuid(preset) ? preset : ""} />
-          <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} withPrice />
+          <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} withPrice lists={await loadLists()} canAdd />
         </ActionForm>
         <p className="mt-3 text-sm text-adm-muted">صورة الغلاف: بعد إنشاء المناسبة اختر صورة من صورها أو ارفع صورة جديدة من قسم «صورة الغلاف» في صفحتها.</p>
       </Card>
@@ -307,12 +302,13 @@ export async function EventDetail({ params }: { params: IdParams }) {
   const sb = await createClient();
   const evRes = await sb
     .from("events")
-    .select("id, customer_id, booking_request_id, title, event_type, event_date, venue, city, status, public_slug, publication_consent, consent_at, is_published, featured, featured_order, seo_title, seo_description, highlight, coverage_notes, deleted_at, cover_media_id")
+    .select("id, customer_id, booking_request_id, title, event_type, event_date, venue, city, status, public_slug, publication_consent, consent_at, is_published, featured, featured_order, seo_title, seo_description, highlight, coverage_notes, deleted_at, cover_media_id, status_option_id")
     .eq("id", id)
     .maybeSingle();
   if (evRes.error) return <LoadError what="المناسبة" />;
   if (!evRes.data) notFound();
   const ev = evRes.data;
+  const lists = await loadLists();
 
   const [notes, customer, assigns, staff, eqAssigns, equipment, deliverables, mediaCount, publicLeft, fin, images] = await Promise.all([
     sb.from("event_internal_notes").select("production_note, equipment_note").eq("event_id", id).maybeSingle(),
@@ -348,11 +344,11 @@ export async function EventDetail({ params }: { params: IdParams }) {
     <>
       <PageHeader
         title={ev.title}
-        lead={<>{eventTypeLabel(ev.event_type)} · {fmtDate(ev.event_date)} · {customer.data?.full_name ?? ""}</>}
+        lead={<>{optionLabel(lists.event_type, ev.event_type)} · {fmtDate(ev.event_date)} · {customer.data?.full_name ?? ""}</>}
         back={{ href: "/admin/events", label: "المناسبات" }}
         actions={
           <>
-            <Badge>{EVENT_STATUS[ev.status]}</Badge>
+            <Badge>{statusLabel(lists.event_status, ev)}</Badge>
             {isPublic ? <Badge tone="success">منشورة</Badge> : null}
             <Link className={btn("primary")} href={`/admin/events/${id}/media`}>الوسائط ({mediaCount.count ?? 0})</Link>
           </>
@@ -435,7 +431,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
             {isAdmin ? (
               <ActionForm action={updateEvent} submitLabel="حفظ التغييرات" testId="event-form">
                 <input type="hidden" name="id" value={id} />
-                <EventFields e={ev} notes={notes.data} />
+                <EventFields e={ev} notes={notes.data} lists={lists} canAdd />
               </ActionForm>
             ) : (
               <DL
