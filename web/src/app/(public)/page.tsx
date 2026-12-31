@@ -40,7 +40,7 @@ export default async function HomePage() {
     getHeroMediaCounts(),
     getPublishedPackages(),
     getSiteHeroPhotoIds(),
-    getApprovedReviews(6),
+    getApprovedReviews(3),
   ]);
   const s = settings.status === "ok" ? settings.data : null;
   const counts = heroCounts.status === "ok" ? heroCounts.data : null;

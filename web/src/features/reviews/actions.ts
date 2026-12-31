@@ -46,3 +46,17 @@ export async function addReview(_p: ActionResult, fd: FormData): Promise<ActionR
   refresh();
   return ok(status === "approved" ? "أُضيف الرأي ونُشر." : "أُضيف الرأي للمراجعة.");
 }
+
+/** Delete a review for good (spam, or the customer asked). Approved ones leave the site at once. */
+export async function deleteReview(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const id = str(fd, "id");
+  if (!isUuid(id)) return fail("طلب غير صالح.");
+  const sb = await createClient();
+  const { error, count } = await sb.from("reviews").delete({ count: "exact" }).eq("id", id);
+  if (error) return fail(dbMessage(error));
+  if (!count) return fail("التقييم غير موجود.");
+  updateTag(TAGS.reviews);
+  refresh();
+  return ok("حُذف التقييم.");
+}

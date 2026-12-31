@@ -56,6 +56,7 @@ export function SelfieSearch({
   scopeText,
   onResult,
   className,
+  inline = false,
 }: {
   albumSlug?: string;
   label?: string;
@@ -63,6 +64,8 @@ export function SelfieSearch({
   scopeText: string;
   onResult: (albums: SelfieAlbumResult[]) => void;
   className?: string;
+  /** Show the steps in the page (the album's «لاقي صوري» tab) instead of a button that opens a dialog. */
+  inline?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -89,6 +92,7 @@ export function SelfieSearch({
   const close = () => {
     stopCamera();
     dialogRef.current?.close();
+    if (inline) setStep("consent");
   };
 
   const send = async (blob: Blob | null) => {
@@ -156,6 +160,65 @@ export function SelfieSearch({
   };
 
   const titleId = `${uid}-title`;
+  const steps = (
+    <>
+      {step === "consent" ? (
+        <>
+          <p data-selfie-consent className="m-0 text-base leading-relaxed text-ivory-2">
+            بنستعمل صورتك بس للبحث عن صورك {scopeText}. ما بنحفظها.
+          </p>
+          <div className="flex flex-col gap-3">
+            <button type="button" data-selfie-camera onClick={() => void startCamera()} className={buttonClasses({ className: "w-full" })}>
+              موافق، افتح الكاميرا
+            </button>
+            <button type="button" data-selfie-file onClick={() => fileRef.current?.click()} className={buttonClasses({ variant: "outline", className: "w-full" })}>
+              موافق، صوّر أو اختر صورة من جهازك
+            </button>
+          </div>
+        </>
+      ) : null}
+
+      <div hidden={step !== "camera"} className="flex flex-col gap-4">
+        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-black">
+          {/* mirrored like a mirror; the captured frame is not mirrored (it does not matter for matching) */}
+          <video ref={videoRef} playsInline muted autoPlay aria-label="معاينة الكاميرا الأمامية" className="size-full -scale-x-100 object-cover" />
+          {!cameraReady ? <p className="absolute inset-0 m-0 flex items-center justify-center text-sm text-ivory-muted">جارٍ فتح الكاميرا…</p> : null}
+        </div>
+        <p className="m-0 text-sm text-ivory-muted">خلّي وجهك لحاله بالصورة وبإضاءة كويسة.</p>
+        <button type="button" data-selfie-capture disabled={!cameraReady} onClick={() => void capture()} className={buttonClasses({ className: "w-full" })}>
+          التقط الصورة
+        </button>
+      </div>
+
+      {step === "searching" ? (
+        <p role="status" aria-live="polite" data-selfie-searching className="m-0 py-6 text-center text-base">
+          جارٍ البحث عن صورك…
+        </p>
+      ) : null}
+
+      {step === "error" ? (
+        <div className="flex flex-col gap-4">
+          <p role="alert" data-selfie-error className="m-0 text-base text-[#ffb4a8]">
+            {error}
+          </p>
+          <button type="button" onClick={() => void startCamera()} className={buttonClasses({ className: "w-full" })}>
+            جرّب مرة ثانية بالكاميرا
+          </button>
+          <button type="button" onClick={() => fileRef.current?.click()} className={buttonClasses({ variant: "outline", className: "w-full" })}>
+            صوّر أو اختر صورة من جهازك
+          </button>
+        </div>
+      ) : null}
+
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e)} />
+    </>
+  );
+  if (inline)
+    return (
+      <div data-selfie-inline data-step={step} className="flex max-w-md flex-col gap-5">
+        {steps}
+      </div>
+    );
   return (
     <>
       <button type="button" data-selfie-open onClick={open} className={className ?? buttonClasses({ variant: "outline" })}>
@@ -184,55 +247,7 @@ export function SelfieSearch({
             </button>
           </div>
 
-          {step === "consent" ? (
-            <>
-              <p data-selfie-consent className="m-0 text-base leading-relaxed text-ivory-2">
-                بنستعمل صورتك بس للبحث عن صورك {scopeText}. ما بنحفظها.
-              </p>
-              <div className="flex flex-col gap-3">
-                <button type="button" data-selfie-camera onClick={() => void startCamera()} className={buttonClasses({ className: "w-full" })}>
-                  موافق، افتح الكاميرا
-                </button>
-                <button type="button" data-selfie-file onClick={() => fileRef.current?.click()} className={buttonClasses({ variant: "outline", className: "w-full" })}>
-                  موافق، صوّر أو اختر صورة من جهازك
-                </button>
-              </div>
-            </>
-          ) : null}
-
-          <div hidden={step !== "camera"} className="flex flex-col gap-4">
-            <div className="relative aspect-square w-full overflow-hidden rounded-md bg-black">
-              {/* mirrored like a mirror; the captured frame is not mirrored (it does not matter for matching) */}
-              <video ref={videoRef} playsInline muted autoPlay aria-label="معاينة الكاميرا الأمامية" className="size-full -scale-x-100 object-cover" />
-              {!cameraReady ? <p className="absolute inset-0 m-0 flex items-center justify-center text-sm text-ivory-muted">جارٍ فتح الكاميرا…</p> : null}
-            </div>
-            <p className="m-0 text-sm text-ivory-muted">خلّي وجهك لحاله بالصورة وبإضاءة كويسة.</p>
-            <button type="button" data-selfie-capture disabled={!cameraReady} onClick={() => void capture()} className={buttonClasses({ className: "w-full" })}>
-              التقط الصورة
-            </button>
-          </div>
-
-          {step === "searching" ? (
-            <p role="status" aria-live="polite" data-selfie-searching className="m-0 py-6 text-center text-base">
-              جارٍ البحث عن صورك…
-            </p>
-          ) : null}
-
-          {step === "error" ? (
-            <div className="flex flex-col gap-4">
-              <p role="alert" data-selfie-error className="m-0 text-base text-[#ffb4a8]">
-                {error}
-              </p>
-              <button type="button" onClick={() => void startCamera()} className={buttonClasses({ className: "w-full" })}>
-                جرّب مرة ثانية بالكاميرا
-              </button>
-              <button type="button" onClick={() => fileRef.current?.click()} className={buttonClasses({ variant: "outline", className: "w-full" })}>
-                صوّر أو اختر صورة من جهازك
-              </button>
-            </div>
-          ) : null}
-
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e)} />
+          {steps}
         </div>
       </dialog>
     </>

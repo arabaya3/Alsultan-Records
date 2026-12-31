@@ -11,7 +11,8 @@ import { SelfieSearch } from "./SelfieSearch";
 /** A person published in this album; `name` is null when the studio did not name the group (features/public-content/gallery-queries.ts). */
 export type AlbumPerson = { id: string; name: string | null; coverPhotoId: string | null; coverBox: FaceBox | null; photoIds: string[] };
 
-type View = { tab: "all" | "people"; person: string | null };
+type Tab = "all" | "people" | "selfie";
+type View = { tab: Tab; person: string | null };
 
 const selectedLabel = (n: number) =>
   n === 0 ? "لم تُحدَّد أي صورة" : n === 1 ? "صورة واحدة محددة" : n === 2 ? "صورتان محددتان" : n <= 10 ? `${arNum(n)} صور محددة` : `${arNum(n)} صورة محددة`;
@@ -21,6 +22,8 @@ function readView(people: AlbumPerson[]): View {
   const q = new URLSearchParams(window.location.search);
   const person = q.get("person");
   if (person && people.some((p) => p.id === person)) return { tab: "people", person };
+  // ?selfie=1: the live-upload QR code opens «لاقي صوري»
+  if (q.get("selfie") === "1" && people.length) return { tab: "selfie", person: null };
   return { tab: q.get("view") === "people" && people.length ? "people" : "all", person: null };
 }
 
@@ -28,15 +31,17 @@ function writeView(v: View) {
   const url = new URL(window.location.href);
   url.searchParams.delete("view");
   url.searchParams.delete("person");
+  url.searchParams.delete("selfie");
   if (v.person) url.searchParams.set("person", v.person);
   else if (v.tab === "people") url.searchParams.set("view", "people");
+  else if (v.tab === "selfie") url.searchParams.set("selfie", "1");
   window.history.pushState(window.history.state, "", url);
 }
 
 const pill = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-base font-medium transition-colors";
 
 /**
- * The public album's content: «كل الصور» / «الأشخاص» (only when the album has published people), a person's photos
+ * The public album's content: «كل الصور» / «الأشخاص» / «لاقي صوري» (only when the album has published people), a person's photos
  * with a way back, and «تحديد الصور» with a download bar.
  *
  * - The grid, the viewer and their behaviour are AlbumGallery's, unchanged; outside selection mode a click opens
@@ -92,6 +97,7 @@ export function AlbumBrowser({
   const person = view.person ? (visiblePeople.find((p) => p.id === view.person) ?? null) : null;
   const minePhotos = useMemo(() => (mine ? mine.map((id) => byId.get(id)?.photo).filter((p): p is AlbumGalleryPhoto => !!p) : null), [mine, byId]);
   const shown = minePhotos ?? (person ? person.photos : view.tab === "all" ? photos : []);
+  const selfieOpen = view.tab === "selfie" && !minePhotos;
   useEffect(() => {
     if (mine) mineRef.current?.focus();
   }, [mine]);
@@ -121,7 +127,7 @@ export function AlbumBrowser({
   // «عرض الشرائح» lives in the page head and needs a grid: from the people list it starts on «كل الصور»
   useEffect(() => {
     const on = () => {
-      if (view.tab === "people" && !view.person) {
+      if (view.tab !== "all" && !view.person) {
         pendingSlideshow.current = true;
         go({ tab: "all", person: null });
       }
@@ -178,12 +184,16 @@ export function AlbumBrowser({
   const tabs = [
     { key: "all" as const, label: "كل الصور" },
     { key: "people" as const, label: "الأشخاص" },
+    { key: "selfie" as const, label: "لاقي صوري" },
   ];
+  // RTL: ArrowLeft moves to the next tab, ArrowRight to the previous one
   const onTabKey = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home" && e.key !== "End") return;
     e.preventDefault();
-    const next = e.key === "Home" ? "all" : e.key === "End" ? "people" : view.tab === "all" ? "people" : "all";
-    go({ tab: next, person: null });
+    const i = tabs.findIndex((t) => t.key === view.tab);
+    const n = tabs.length;
+    const next = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowLeft" ? (i + 1) % n : (i - 1 + n) % n;
+    go({ tab: tabs[next].key, person: null });
   };
   const hasPeople = visiblePeople.length > 0;
   const panelId = `${uid}-panel`;
@@ -222,14 +232,6 @@ export function AlbumBrowser({
         ) : (
           <span />
         )}
-        {hasPeople ? (
-          <SelfieSearch
-            albumSlug={albumSlug}
-            scopeText="بهالألبوم"
-            onResult={(albums) => setMine(albums.find((a) => a.slug === albumSlug)?.photos.map((p) => p.id) ?? [])}
-            className={`${pill} border-gold/70 text-gold hover:border-gold hover:bg-gold/10`}
-          />
-        ) : null}
         {shown.length || selecting ? (
           <button
             type="button"
@@ -253,7 +255,7 @@ export function AlbumBrowser({
             <button
               type="button"
               data-album-mine-back
-              onClick={() => setMine(null)}
+              onClick={() => go({ tab: "all", person: null })}
               className="inline-flex min-h-11 items-center gap-2 border-0 bg-transparent p-0 text-sm text-ivory-muted hover:text-gold"
             >
               → رجوع للألبوم
@@ -293,7 +295,14 @@ export function AlbumBrowser({
           </div>
         ) : null}
 
-        {view.tab === "people" && !person && !minePhotos ? (
+        {selfieOpen ? (
+          <SelfieSearch
+            inline
+            albumSlug={albumSlug}
+            scopeText="بهالألبوم"
+            onResult={(albums) => setMine(albums.find((a) => a.slug === albumSlug)?.photos.map((p) => p.id) ?? [])}
+          />
+        ) : view.tab === "people" && !person && !minePhotos ? (
           <ul data-album-people className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-8 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {visiblePeople.map((p) => {
               const cover = p.coverPhotoId ? byId.get(p.coverPhotoId)?.photo : undefined;

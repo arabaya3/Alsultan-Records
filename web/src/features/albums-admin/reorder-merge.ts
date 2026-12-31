@@ -23,7 +23,7 @@ export function leadingOrder(current: readonly string[], leading: readonly strin
   return [...first, ...current.filter((id) => !picked.has(id))];
 }
 
-/** «رفع صور العريس»: the groom photos that lead the album — earlier groom photos first, then this batch (in upload
+/** «اختر الصور التي تريد أن تظهر أولاً» (was «رفع صور العريس»): the photos that lead the album — earlier ones first, then this batch (in upload
  *  order), without duplicates. The result is sent as the leading ids of the album order. */
 export function groomFirst(earlier: readonly string[], batch: readonly string[]): string[] {
   return [...new Set([...earlier, ...batch])];

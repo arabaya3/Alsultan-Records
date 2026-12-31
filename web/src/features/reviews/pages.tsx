@@ -6,7 +6,7 @@ import { one, pageOf, PAGE_SIZE, pick, rangeOf, type SP } from "@/features/admin
 import { fmtDate } from "@/features/admin/format";
 import { REVIEW_STATUS } from "@/features/admin/labels";
 import { Constants } from "@/types/database";
-import { addReview, moderateReviews } from "./actions";
+import { addReview, deleteReview, moderateReviews } from "./actions";
 
 export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
   if (!(await guard(ADMIN_ROLES))) return <Forbidden />;
@@ -14,13 +14,13 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
   const status = pick(one(sp.status), Constants.public.Enums.review_status);
   const page = pageOf(sp.page);
   const sb = await createClient();
-  let q = sb.from("reviews").select("id, display_name, rating, body, status, created_at, customers(full_name), events(title)", { count: "exact" }).order("created_at", { ascending: false });
+  let q = sb.from("reviews").select("*, customers(full_name), events(title)", { count: "exact" }).order("created_at", { ascending: false });
   if (status) q = q.eq("status", status);
   const { data, count, error } = await q.range(...rangeOf(page));
   const params = { status: status ?? "" };
   return (
     <>
-      <PageHeader title="التقييمات" lead="لا يظهر للعامة إلا ما تنشره هنا. الآراء المنشورة تظهر في الصفحة الرئيسية." />
+      <PageHeader title="التقييمات" lead="لا يظهر للعامة إلا ما تنشره هنا. الآراء المنشورة تظهر في الصفحة الرئيسية. الآراء المرسلة من «أعطينا رأيك» تصل هنا بانتظار المراجعة." />
       <details className="mb-5 rounded-md border border-adm-ink/10 bg-adm-card p-4 text-sm" data-testid="review-add">
         <summary className="min-h-10 cursor-pointer font-medium">إضافة رأي زبون</summary>
         <ActionForm action={addReview} submitLabel="إضافة الرأي" resetOnSuccess>
@@ -65,7 +65,10 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
             </ActionForm>
           </div>
           <ul className="space-y-3">
-            {data?.map((r) => (
+            {data?.map((row) => {
+              // occasion and from_site arrive with migration 0065 («أعطينا رأيك»)
+              const r = row as typeof row & { occasion?: string | null; from_site?: boolean };
+              return (
               <li key={r.id} className="rounded-md border border-adm-ink/10 bg-adm-card p-4 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="flex items-center gap-2 font-medium">
@@ -73,6 +76,8 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
                     {r.display_name ?? r.customers?.full_name ?? "عميل"} · <span dir="ltr">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
                   </label>
                   <span className="flex items-center gap-2 text-adm-muted">
+                    {r.from_site ? <Badge tone="gold">من الموقع</Badge> : null}
+                    {r.occasion ? `${r.occasion} · ` : ""}
                     {r.events?.title ? `${r.events.title} · ` : ""}{fmtDate(r.created_at)}
                     <Badge tone={r.status === "approved" ? "success" : r.status === "rejected" ? "danger" : "gold"}>{REVIEW_STATUS[r.status]}</Badge>
                   </span>
@@ -89,9 +94,19 @@ export async function ReviewsPage({ searchParams }: { searchParams: SP }) {
                       <input type="hidden" name="ids" value={r.id} /><input type="hidden" name="status" value="rejected" />
                     </ActionForm>
                   ) : null}
+                  <ActionForm
+                    action={deleteReview}
+                    submitLabel="حذف"
+                    kind="danger"
+                    inline
+                    confirm={{ title: "حذف التقييم؟", body: "يُحذف التقييم نهائياً، وإن كان منشوراً يختفي من الموقع.", confirmLabel: "حذف" }}
+                  >
+                    <input type="hidden" name="id" value={r.id} />
+                  </ActionForm>
                 </div>
               </li>
-            ))}
+              );
+            })}
             {!data?.length ? <li className="text-sm text-adm-muted">لا توجد تقييمات.</li> : null}
           </ul>
           <Pagination base="/admin/reviews" page={page} total={count ?? 0} size={PAGE_SIZE} params={params} />
