@@ -388,7 +388,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
     sb.from("photo_albums").select(ALBUM_COLS).eq("id", id).maybeSingle(),
     allRowsResult((a, b) => sb.from("album_photos").select(PHOTO_COLS).eq("album_id", id).order("sort_order").order("created_at").order("id").range(a, b)),
     // Live photography (migration 0060), read apart so the page still works before the migration is applied.
-    sb.from("photo_albums").select("live_mode, live_token").eq("id", id).maybeSingle(),
+    sb.from("photo_albums").select("live_mode, live_token, live_folder").eq("id", id).maybeSingle(),
   ]);
   if (albumRes.error || !albumRes.data) return <LoadError what="الألبوم" />;
   const a = albumRes.data as Album;
@@ -475,7 +475,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
         {a.deleted_at ? <Notice tone="danger">هذا الألبوم في سلة المحذوفات ومخفي عن الموقع.</Notice> : a.archived_at ? <Notice>هذا الألبوم مؤرشف ومخفي عن الموقع.</Notice> : null}
         {liveRes.error || !liveRes.data || a.deleted_at ? null : (
           <LiveCard
-            album={{ id: a.id, slug: a.slug, is_published: a.is_published, live_mode: !!liveRes.data.live_mode, live_token: liveRes.data.live_token ?? null, locked }}
+            album={{ id: a.id, slug: a.slug, is_published: a.is_published, live_mode: !!liveRes.data.live_mode, live_token: liveRes.data.live_token ?? null, live_folder: liveRes.data.live_folder ?? null, locked }}
           />
         )}
         {a.deleted_at ? null : (

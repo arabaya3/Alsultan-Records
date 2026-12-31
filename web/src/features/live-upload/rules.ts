@@ -8,6 +8,33 @@ import path from "node:path";
 
 /** Album folder = the album's live_token (migration 0060). */
 export const LIVE_TOKEN_RE = /^[0-9a-f]{32}$/;
+/** Short folder name the owner may choose instead (migration 0066), e.g. "wedding". Latin letters, digits and "-",
+ *  2–31 characters: never 32 long, so it can never be mistaken for a live_token. */
+export const LIVE_FOLDER_RE = /^[a-z0-9][a-z0-9-]{1,30}$/;
+
+/** Owner input → short folder name, or null when it is not a valid one. Empty input means "no short name". */
+export function normalizeLiveFolder(input: string): string | null {
+  const v = input.trim().toLowerCase();
+  return LIVE_FOLDER_RE.test(v) ? v : null;
+}
+
+/** Folder names the ingest accepts as an album folder. */
+export function isAlbumFolderName(name: string): boolean {
+  return LIVE_TOKEN_RE.test(name) || LIVE_FOLDER_RE.test(name);
+}
+
+/** Logo width as a share of the photo's shorter side, and the gap to the top and right edges (studio album look). */
+export const WATERMARK_SCALE = 0.13;
+export const WATERMARK_MARGIN = 0.012;
+
+/** Where the logo goes on an upright photo: top-right, sized from the shorter side, aspect ratio kept. */
+export function watermarkBox(width: number, height: number, logoWidth: number, logoHeight: number): { width: number; height: number; left: number; top: number } {
+  const short = Math.min(width, height);
+  const w = Math.max(1, Math.min(width, Math.round(short * WATERMARK_SCALE)));
+  const h = Math.max(1, Math.min(height, Math.round((w * logoHeight) / logoWidth)));
+  const margin = Math.round(short * WATERMARK_MARGIN);
+  return { width: w, height: h, left: Math.max(0, width - w - margin), top: Math.min(margin, Math.max(0, height - h)) };
+}
 /** Camera file names (Canon: IMG_1234.JPG, _MG_1234.JPG, or a custom prefix). No dot first, no separators. */
 const FILE_RE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}$/;
 /** Names an upload in progress may use (lftp/WinSCP/FileZilla and some cameras write here and rename at the end). */
