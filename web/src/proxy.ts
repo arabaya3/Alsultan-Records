@@ -12,6 +12,10 @@ export async function proxy(request: NextRequest) {
   // The offers section is off the public site (owner, 2026-12-30): old /offers links go to the booking form.
   // Temporary (307), so the section can come back without browsers holding a permanent redirect.
   if (/^\/offers(\/|$)/.test(request.nextUrl.pathname)) return NextResponse.redirect(new URL("/book", request.url), 307);
+  // The admin offers section was removed (owner, 2026-12-31): packages replace it. Old bookmarks land on packages.
+  if (/^\/admin\/content\/offers(\/|$)/.test(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL("/admin/content/packages", request.url), 307);
+  }
   // Real 404 for unknown public slugs: with Cache Components the shell streams 200 before notFound().
   const nested = request.nextUrl.pathname.match(/^\/work\/(v|albums)\/([^/]+)\/?$/);
   const slug = nested ?? request.nextUrl.pathname.match(/^\/(work|offers)\/([^/]+)\/?$/);

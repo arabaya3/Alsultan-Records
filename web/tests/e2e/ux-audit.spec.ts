@@ -104,7 +104,7 @@ test("UX sweep: public, admin, portal × 4 widths", async ({ browser }) => {
     ["admin-overview", "/admin/overview"], ["admin-events", "/admin/events"], ["admin-event", `/admin/events/${EV.A1}`],
     ["admin-customers", "/admin/customers"], ["admin-bookings", "/admin/bookings"], ["admin-calendar", "/admin/calendar"],
     ["admin-videos", "/admin/videos"], ["admin-albums", "/admin/albums"], ["admin-content", "/admin/content"],
-    ["admin-offers", "/admin/content/offers"], ["admin-packages", "/admin/content/packages"], ["admin-home", "/admin/content/home"],
+    ["admin-packages", "/admin/content/packages"], ["admin-home", "/admin/content/home"],
     ["admin-quotes", "/admin/quotes"], ["admin-contracts", "/admin/contracts"], ["admin-finance", "/admin/finance"],
     ["admin-reviews", "/admin/reviews"], ["admin-support", "/admin/support"], ["admin-settings", "/admin/settings"],
     ["admin-users", "/admin/users"], ["admin-account", "/admin/account"], ["admin-production", "/admin/production"],
@@ -133,7 +133,6 @@ test("UX sweep: public, admin, portal × 4 widths", async ({ browser }) => {
   addA("admin-album", await first("photo_albums"), (id) => `/admin/albums/${id}`);
   addA("admin-album-preview", await first("photo_albums"), (id) => `/admin/albums/${id}/preview`);
   addA("admin-package", await first("packages"), (id) => `/admin/content/packages/${id}`);
-  addA("admin-offer", await first("offers"), (id) => `/admin/content/offers/${id}`);
   addA("admin-announcement", await first("announcements"), (id) => `/admin/content/announcements/${id}`);
   addA("admin-announcements", "x", () => "/admin/content/announcements");
   addA("admin-service", await first("services"), (id) => `/admin/content/services/${id}`);

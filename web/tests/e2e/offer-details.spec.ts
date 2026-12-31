@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { db, newLoggedIn, overflowPx, refreshPublicCache, skipSiteIntro, setHiddenSlug } from "./qa-helpers";
+import { db, overflowPx, refreshPublicCache, skipSiteIntro } from "./qa-helpers";
 
 /**
  * OD — offer details page layout (fix/production-presentation). LOCAL STACK ONLY: temporary offers, removed afterwards.
@@ -22,7 +22,6 @@ const LONG_TEXT =
   "فقرة أولى فيها كلمة طويلة جدًا: ابببببببببببببببببببببببببببببببببببببببببببببببببببببببب ثم تكمل.\n\n• بند منقّط https://example.com/a/very/long/link/that/should/wrap/inside/the/page\n\nملاحظة أخيرة غير معروفة البنية 🙂";
 const SILVER = { id: randomUUID(), slug: `qa-od-silver-${STAMP}`, title: "🥈 باقة اختبار التفاصيل" };
 const LONG = { id: randomUUID(), slug: `qa-od-long-${STAMP}`, title: "عرض اختبار نص حر" };
-const ADMIN = { slug: `qa-od-admin-${STAMP}`, title: `عرض من الإدارة ${STAMP}` };
 
 /** The text a visitor reads, line by line, with list markers removed (what must survive the layout). */
 const lines = (t: string) => t.split("\n").map((l) => l.replace(/^\s*(\d{1,3}[.)]|[-•*])\s+/, "").trim()).filter(Boolean);
@@ -52,7 +51,6 @@ async function until(request: import("@playwright/test").APIRequestContext, slug
 
 test.afterAll(async ({ browser }) => {
   await db.from("offers").delete().in("id", [SILVER.id, LONG.id]);
-  await db.from("offers").delete().eq("slug", ADMIN.slug);
   await refreshPublicCache(browser); // later specs must not be served the deleted offers from the cache
 });
 
@@ -120,26 +118,7 @@ test("OD6 redesign v2: one WhatsApp question on screen (sticky summary on deskto
   }
 });
 
-test("OD4 an offer published from the admin is on the public page at once — the save expires the offers cache", async ({ browser, request }) => {
-  // warm the cached active-offers list first, so a stale entry would hide the new offer
-  expect((await request.get("/offers")).ok()).toBe(true);
-  expect((await request.get(`/offers/${SILVER.slug}`)).ok()).toBe(true);
-  const admin = await newLoggedIn(browser, "admin", "/admin/content/offers/new");
-  const form = admin.getByTestId("offer-form");
-  await form.locator('input[name="title"]').fill(ADMIN.title);
-  await setHiddenSlug(admin, ADMIN.slug);
-  await form.locator('[name="description"]').fill(SILVER_TEXT);
-  await form.getByRole("button", { name: "معاينة" }).click();
-  await admin.waitForURL(/\/preview$/);
-  await admin.getByRole("button", { name: "نشر" }).click();
-  await expect.poll(async () => (await db.from("offers").select("status").eq("slug", ADMIN.slug).maybeSingle()).data?.status).toBe("published");
-  // one request each, no polling for revalidation: the admin action's updateTag must already have expired the entry
-  const html = await (await request.get(`/offers/${ADMIN.slug}`)).text();
-  expect(html).toContain("data-offer-description");
-  expect(html).toContain("التسليمات والهدايا");
-  expect(await (await request.get("/offers")).text()).toContain(ADMIN.title);
-  await admin.context().close();
-});
+// OD4 (an offer published from the admin) was removed with the admin offers section (2026-12-31).
 
 // The four combinations of a shown price and an image, each with a sectioned description.
 const CASES = [

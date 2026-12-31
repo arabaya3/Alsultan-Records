@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { BASE, db, lockTable, newLoggedIn, refreshAlbumsCache, reveal } from "./qa-helpers";
+import { BASE, db, lockTable, newLoggedIn, refreshAlbumsCache } from "./qa-helpers";
 
 /**
  * Editing a PUBLISHED event in the admin updates its public page at once (updateEvent expires the "projects"
@@ -128,16 +128,13 @@ test("PC3: a video title saved while the home page is being rebuilt is on the ho
     await admin.reload();
     await expect(form).toBeVisible();
 
-    // The home page also reads the active offers: expire that read (an unchanged save of the offers heading), then
-    // hold it. Saving a video never touches offers.
-    const owner = await newLoggedIn(browser, "owner", "/admin/content/offers");
-    const heading = await reveal(owner, "section-intro-offers");
-    await heading.getByRole("button", { name: "حفظ" }).click();
-    await expect(heading.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
-    await owner.context().close();
+    // The home page also reads the published albums: expire that read, then hold it. Saving a video never touches
+    // albums. (The offers read this used to hold is gone: offers left the site on 2026-12-30.)
+    const album = (await db.from("photo_albums").select("id").eq("is_published", true).is("deleted_at", null).limit(1).single()).data!;
+    await refreshAlbumsCache(browser, album.id);
     await new Promise((r) => setTimeout(r, SETUP_SETTLE_MS));
 
-    const lock = await lockTable("offers");
+    const lock = await lockTable("photo_albums");
     let inFlight = "";
     try {
       const rebuild = html(request, "/");

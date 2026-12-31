@@ -78,14 +78,6 @@ export function SectionIntroForm({ section, sectionKey, note }: { section: Secti
   );
 }
 
-/** «10 أكتوبر 2026» (Western digits, as in the designs); dates are plain YYYY-MM-DD calendar days. */
-export function dayAr(d: string | null): string | null {
-  if (!d) return null;
-  const t = Date.parse(`${d.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(t)) return d;
-  return new Intl.DateTimeFormat("ar", { day: "numeric", month: "long", year: "numeric", numberingSystem: "latn", timeZone: "UTC" }).format(t);
-}
-
 export const today = (d: string) => `اليوم حسب توقيت الخليل/فلسطين: ${d}`;
 export const DATE_HELP = "التواريخ تُحسب بتوقيت فلسطين (Asia/Hebron) وتشمل يوم البداية ويوم النهاية. بعد يوم النهاية يختفي تلقائياً بدون أي إجراء.";
 
@@ -115,10 +107,6 @@ export function PageTabsPlain({ label, tabs, current }: { label: string; tabs: {
   );
 }
 
-export const OFFERS_TABS = [
-  { href: "/admin/content/offers", label: "العروض" },
-  { href: "/admin/content/announcements", label: "الإعلانات" },
-];
 export const VIDEOS_TABS = [
   { href: "/admin/videos", label: "الفيديوهات" },
   { href: "/admin/videos/categories", label: "التصنيفات" },

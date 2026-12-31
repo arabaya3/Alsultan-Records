@@ -241,8 +241,6 @@ export function offerDatesLabel(o: Pick<OfferRow, "starts_on" | "ends_on">): str
   if (o.starts_on) return `ابتداءً من ${formatDayAr(o.starts_on)}`;
   return null;
 }
-export const offerWhatsappText = (o: Pick<OfferRow, "title" | "whatsapp_message">) =>
-  o.whatsapp_message ?? `مرحباً، بدي أستفسر عن عرض: ${o.title}`;
 
 /* ---------------- packages ---------------- */
 export const packageRow = z.object({

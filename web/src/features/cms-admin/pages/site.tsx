@@ -26,7 +26,6 @@ export const CONTENT_LINKS = [
   { href: "/admin/videos", label: "الفيديوهات", lead: "أعمال وبرومو من يوتيوب." },
   { href: "/admin/albums", label: "ألبومات الموقع", lead: "ألبومات الصور المنشورة على الموقع." },
   { href: "/admin/content/packages", label: "البكجات", lead: "باقات خدمات ثابتة: الخدمات المشمولة، السعر الاختياري، التمييز." },
-  { href: "/admin/content/offers", label: "العروض", lead: "عروض مؤقتة بتواريخ بداية ونهاية وشهر مستهدف." },
   { href: "/admin/content/announcements", label: "الإعلانات", lead: "شريط أو لافتة أعلى الموقع." },
   { href: "/admin/content/nav", label: "القائمة العلوية", lead: "أسماء روابط القائمة وترتيبها." },
   { href: "/admin/content/identity", label: "هوية النشاط", lead: "الاسم، الأرقام، الروابط والشعار (من الإعدادات)." },
