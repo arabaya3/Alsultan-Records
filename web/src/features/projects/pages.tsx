@@ -19,6 +19,7 @@ import { Constants } from "@/types/database";
 import { createDeliverable } from "@/features/projects/production-actions";
 import { signMediaUrls } from "@/features/media/sign";
 import { MediaUploader } from "./MediaUploader";
+import { NewEventCoverField, PendingCoverUpload } from "./NewEventCover";
 import {
   assignEquipment,
   assignStaff,
@@ -286,8 +287,8 @@ export async function EventNew({ searchParams }: { searchParams: SP }) {
         <ActionForm action={createEvent} submitLabel="إنشاء المناسبة" kind="primary">
           <CustomerChoice customers={customers ?? []} preset={isUuid(preset) ? preset : ""} />
           <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} withPrice lists={await loadLists()} canAdd />
+          <NewEventCoverField />
         </ActionForm>
-        <p className="mt-3 text-sm text-adm-muted">صورة الغلاف: بعد إنشاء المناسبة اختر صورة من صورها أو ارفع صورة جديدة من قسم «صورة الغلاف» في صفحتها.</p>
       </Card>
     </>
   );
@@ -380,6 +381,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
         <div className="space-y-4">
           {isAdmin ? (
             <Card title="صورة الغلاف" id="cover">
+              <PendingCoverUpload eventId={id} />
               <div className="mb-3 flex items-center gap-3">
                 <CoverThumb url={coverUrl} size="h-24 w-32" />
                 <p className="text-sm text-adm-muted">
