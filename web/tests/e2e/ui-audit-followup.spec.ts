@@ -261,7 +261,7 @@ test("UA5 admin categories + album: visible labels; slug suggested for a NEW ite
   await page.locator('input[name="title"]').first().fill("عنوان جديد للاختبار");
   await expect(slug).toHaveValue(ALBUM.slug);
   // Arabic file chooser: real input still reachable by keyboard
-  await expect(page.locator("[data-file-picker-button]").first()).toHaveText(/اختيار الصور/);
+  await expect(page.locator("[data-file-picker-button]").first()).toHaveText(/إضافة الصور/);
   await page.getByTestId("album-upload-input").focus();
   await expect(page.getByTestId("album-upload-input")).toBeFocused();
   await page.getByTestId("album-upload-input").setInputFiles({ name: "قاعة-١.jpg", mimeType: "image/jpeg", buffer: await jpeg(0) });

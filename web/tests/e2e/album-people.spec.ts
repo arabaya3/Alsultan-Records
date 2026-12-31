@@ -219,7 +219,12 @@ test("admin: review — only published groups reach visitors; a name is optional
   await page.getByTestId("people-public-toggle").getByRole("button").click();
   await expect(page.getByTestId("people-public-toggle").getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
   await visitor.reload();
-  await expect(visitor.getByRole("tab")).toHaveCount(2);
+  await expect(visitor.getByRole("tab")).toHaveCount(3);
+  // «لاقي صوري» is the third tab; ?selfie=1 (the live-upload QR code) opens it
+  await visitor.locator("[data-album-tab=selfie]").click();
+  await expect(visitor.locator("[data-selfie-inline] [data-selfie-consent]")).toBeVisible();
+  await visitor.goto(`${publicUrl}?selfie=1`);
+  await expect(visitor.locator("[data-album-tab=selfie]")).toHaveAttribute("aria-selected", "true");
   await visitor.locator("[data-album-tab=people]").click();
   await expect(visitor.locator("[data-album-person-card]")).toHaveCount(1); // the unnamed draft is not shown
   await expect(visitor.locator(`[data-album-person-card="${A}"]`)).toContainText(NAME_A);

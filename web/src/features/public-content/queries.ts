@@ -190,12 +190,10 @@ export async function getApprovedReviews(limit = 6): Promise<Loaded<ReviewRow[]>
       const sb = getPublicClient();
       if (!sb) return { status: "unavailable" };
       try {
-        const { data, error } = await sb
-          .from("reviews")
-          .select("id, rating, body, display_name")
-          .eq("status", "approved")
-          .order("created_at", { ascending: false })
-          .limit(limit);
+        const read = (cols: string) => sb.from("reviews").select(cols).eq("status", "approved").order("created_at", { ascending: false }).limit(limit);
+        // occasion arrives with migration 0065; before it, read without it
+        let { data, error } = await read("id, rating, body, display_name, occasion");
+        if (error) ({ data, error } = await read("id, rating, body, display_name"));
         if (error) throw error;
         return { status: "ok", data: parseRows(reviewRow, data) };
       } catch {

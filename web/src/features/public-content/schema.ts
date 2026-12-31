@@ -84,6 +84,7 @@ export const reviewRow = z.object({
   rating: z.number().int().min(1).max(5),
   body: z.string(),
   display_name: nullableText,
+  occasion: nullableText.optional(),
 });
 export type ReviewRow = z.infer<typeof reviewRow>;
 

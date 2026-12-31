@@ -13,7 +13,7 @@ import { dbMessage, fail, FORBIDDEN, isUuid, ok, str, uuid, type ActionResult } 
 import { runPhotoJobs, runPhotoJobsIfIdle } from "@/features/photo-processing/runner";
 import { readAlbumForm, altTextSchema, readCategoryForm, albumSlug, type AlbumForm } from "./schema";
 import { slugWithSuffix } from "@/lib/slug";
-import { leadingOrder } from "./reorder-merge";
+import { groomFirst, leadingOrder } from "./reorder-merge";
 import { after } from "next/server";
 import { ALBUM_MAX_FILES_PER_BATCH, albumObjectPath, FORMATS, fmtMb, maxBytesFor, SHA256_RE, type FormatId } from "./rules";
 import { albumStore, type AlbumProvider } from "@/lib/album-storage";
@@ -572,6 +572,31 @@ export async function reorderPhotos(albumId: string, orderedIds: string[]): Prom
   if (err) return fail(err);
   published();
   return ok("حُفظ الترتيب.");
+}
+
+/**
+ * «اختر الصور التي تريد أن تظهر أولاً»: a settled batch joins the album's leading photos (flag leads_album,
+ * migration 0064) — earlier leading photos first, then this batch, then every other photo in its order.
+ * Before the migration is applied the batch still goes first; only the memory of earlier batches is missing.
+ */
+export async function putPhotosFirst(albumId: string, batch: string[]): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  if (!isUuid(albumId) || !Array.isArray(batch) || !batch.length || !batch.every(isUuid) || batch.length > 5000) return fail("طلب غير صالح.");
+  const sb = await db();
+  const lead = await allRowsResult((a, b) =>
+    sb.from("album_photos").select("id").eq("album_id", albumId).eq("leads_album", true).is("deleted_at", null).order("sort_order").order("created_at").order("id").range(a, b),
+  );
+  const earlier = lead.error || !lead.data ? [] : lead.data.map((r) => r.id as string);
+  if (!lead.error) {
+    for (let k = 0; k < batch.length; k += 200) {
+      const u = await sb.from("album_photos").update({ leads_album: true }).eq("album_id", albumId).in("id", batch.slice(k, k + 200));
+      if (u.error) return fail(dbMessage(u.error));
+    }
+  }
+  const err = await renumber(sb, albumId, groomFirst(earlier, batch));
+  if (err) return fail(err);
+  published();
+  return ok("الصور المختارة صارت في أول الألبوم.");
 }
 
 /** Soft delete (trash). Files stay until the album is purged; restorable. Cover is cleared if needed. */

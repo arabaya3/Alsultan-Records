@@ -82,6 +82,8 @@ test.describe("empty production state (stub Supabase)", () => {
     await expect(page.locator("[data-home-work]")).toHaveCount(0);
     await expect(page.locator("[data-home-section=works] [role=status]")).toBeVisible();
     await expect(page.locator("#reviews-title")).toHaveCount(0);
+    // no review yet: only the short «أعطينا رأيك» invitation, never a made-up opinion
+    await expect(page.locator("[data-home-review-link]")).toHaveAttribute("href", "/review");
     await expect(page.locator("main a[href='/work']")).toHaveCount(0);
     // Since the CMS redesign the process steps come from the admin and the home has no contact band: with no data
     // the steps section is NOT rendered (never an empty box), and the hero itself offers the booking step.

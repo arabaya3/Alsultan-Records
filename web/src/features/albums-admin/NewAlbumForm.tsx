@@ -16,6 +16,9 @@ export function NewAlbumForm({ children }: { children: ReactNode }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [files, setFiles] = useState<File[]>([]);
+  // «اختر الصور التي تريد أن تظهر أولاً» (owner 2026-12-31): upload first and lead the album; «إضافة الصور» follow.
+  const [first, setFirst] = useState<File[]>([]);
+  const total = files.length + first.length;
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [drag, setDrag] = useState(false);
@@ -27,13 +30,14 @@ export function NewAlbumForm({ children }: { children: ReactNode }) {
     try {
       const fd = new FormData(e.currentTarget);
       fd.delete("photos"); // files go straight to storage from the editor, never through this request
+      fd.delete("photos_first");
       const r = await createAlbumDraft(fd);
       if (!r.ok || !r.id) {
         setMsg({ ok: false, text: r.message ?? "تعذّر إنشاء الألبوم." });
         return;
       }
-      if (files.length) putHandoff(r.id, files);
-      setMsg({ ok: true, text: files.length ? "انعمل الألبوم — بلّش رفع الصور…" : "انعمل الألبوم." });
+      if (total) putHandoff(r.id, files, first);
+      setMsg({ ok: true, text: total ? "انعمل الألبوم — بلّش رفع الصور…" : "انعمل الألبوم." });
       router.push(`/admin/albums/${r.id}`);
     } catch {
       setMsg({ ok: false, text: "تعذّر الاتصال بالخادم — بياناتك والصور المختارة ما زالت هنا." });
@@ -60,7 +64,16 @@ export function NewAlbumForm({ children }: { children: ReactNode }) {
       >
         <div className="block text-sm">
           <span className="mb-1 block font-medium">صور الألبوم (اختياري — بتقدر تضيف لاحقاً)</span>
+          <div className="mb-3">
+            <FilePicker
+              files={first}
+              buttonLabel="اختر الصور التي تريد أن تظهر أولاً"
+              hint="تُرفع أولاً وتظهر في أول الألبوم."
+              inputProps={{ name: "photos_first", multiple: true, accept: ALBUM_ACCEPT, "data-testid": "album-create-first", onChange: (e) => setFirst(Array.from(e.currentTarget.files ?? [])) }}
+            />
+          </div>
           <FilePicker
+            buttonLabel="إضافة الصور"
             files={files}
             hint={`اختر أو اسحب الصور هنا · الصور حتى ${fmtMb(ALBUM_IMAGE_MAX_BYTES)} وملفات RAW حتى ${fmtMb(ALBUM_RAW_MAX_BYTES)} للملف.`}
             inputProps={{ name: "photos", multiple: true, accept: ALBUM_ACCEPT, "data-testid": "album-create-photos", onChange: (e) => setFiles(Array.from(e.currentTarget.files ?? [])) }}
@@ -69,7 +82,7 @@ export function NewAlbumForm({ children }: { children: ReactNode }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center rounded-sm bg-adm-gold px-5 text-sm font-medium text-ink hover:bg-adm-gold-hover disabled:opacity-50">
-          {busy ? "جارٍ الإنشاء…" : files.length ? `إنشاء ورفع (${files.length})` : "إنشاء الألبوم"}
+          {busy ? "جارٍ الإنشاء…" : total ? `إنشاء ورفع (${total})` : "إنشاء الألبوم"}
         </button>
         {msg ? (
           <p role={msg.ok ? "status" : "alert"} data-testid="action-msg" data-ok={msg.ok ? "1" : "0"} className={`text-sm ${msg.ok ? "text-adm-pub" : "text-adm-danger-text"}`}>
