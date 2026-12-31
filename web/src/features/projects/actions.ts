@@ -97,7 +97,7 @@ export async function createEvent(_p: ActionResult, fd: FormData): Promise<Actio
     const { data: row } = await sb.from("events").select("customer_id").eq("id", data).maybeSingle();
     const priceErr = row ? await createPriceQuote(sb, row.customer_id, data, price.minor, `سعر المناسبة: ${ev.title}`.slice(0, 500)) : true;
     if (priceErr) return fail(PRICE_SAVE_FAILED);
-    redirect(`/admin/events/${data}`);
+    redirect(`/admin/events/${data}${afterCreate(fd)}`);
   }
   const customerId = uuid(fd, "customer_id");
   if (!customerId) return fail("اختر العميل.");
@@ -112,8 +112,11 @@ export async function createEvent(_p: ActionResult, fd: FormData): Promise<Actio
   );
   if (error || !data) return fail(dbMessage(error, SLUG_TAKEN));
   if (await createPriceQuote(sb, customerId, data.id, price.minor, `سعر المناسبة: ${ev.title}`.slice(0, 500))) return fail(PRICE_SAVE_FAILED);
-  redirect(`/admin/events/${data.id}`);
+  redirect(`/admin/events/${data.id}${afterCreate(fd)}`);
 }
+
+/** A cover picked in «مناسبة جديدة» is uploaded by the event page (NewEventCover.tsx) once the event exists. */
+const afterCreate = (fd: FormData) => (fd.get("cover_pending") === "1" ? "?cover=upload" : "");
 
 export async function updateEvent(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
