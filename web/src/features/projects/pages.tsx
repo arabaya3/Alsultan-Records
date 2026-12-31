@@ -13,6 +13,8 @@ import { CONSENT_STATUS, DELIVERABLE_KIND, DELIVERABLE_STATUS, EQUIPMENT_STATUS,
 import { isUuid } from "@/features/admin/result";
 import { Constants } from "@/types/database";
 import { createDeliverable } from "@/features/projects/production-actions";
+import { signMediaUrls } from "@/features/media/sign";
+import { MediaUploader } from "./MediaUploader";
 import {
   assignEquipment,
   assignStaff,
@@ -22,13 +24,32 @@ import {
   removeEquipmentAssignment,
   returnEquipment,
   setConsent,
+  setEventCover,
   setPublication,
   trashEvent,
   unassignStaff,
   updateEvent,
 } from "./actions";
 
-const EVENT_LIST_COLS = "id, title, event_type, event_date, city, status, publication_consent, is_published, customer_id, deleted_at";
+const EVENT_LIST_COLS = "id, title, event_type, event_date, city, status, publication_consent, is_published, customer_id, deleted_at, cover_media_id";
+
+/** Short-lived signed thumb URLs for event covers (private images; admin/assigned staff only via RLS). */
+async function coverThumbs(ids: (string | null | undefined)[]): Promise<Map<string, string>> {
+  const wanted = [...new Set(ids.filter((x): x is string => !!x))];
+  const urls = new Map<string, string>();
+  if (!wanted.length) return urls;
+  for (const r of await signMediaUrls({ assetIds: wanted, variant: "thumb" })) if (r.url) urls.set(r.key, r.url);
+  return urls;
+}
+
+function CoverThumb({ url, size = "h-12 w-16" }: { url?: string; size?: string }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
+    <img src={url} alt="" loading="lazy" className={`${size} shrink-0 rounded-md bg-adm-ground object-cover`} data-testid="event-cover-thumb" />
+  ) : (
+    <span aria-hidden className={`${size} shrink-0 rounded-md bg-adm-ground`} />
+  );
+}
 
 type Price = { amount: number | null; basis: string };
 const PRICE_BASIS: Record<string, string> = { contract: "حسب العقد المعتمد", quote: "حسب عرض السعر المقبول", pending: "حسب عرض سعر لم يُقبل بعد" };
@@ -89,6 +110,7 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
   if (status) query = query.eq("status", status);
   if (q) query = query.or(`title.ilike.*${q}*,city.ilike.*${q}*,venue.ilike.*${q}*`);
   const { data, count, error } = await query.range(...rangeOf(page));
+  const covers = await coverThumbs((data ?? []).map((e) => e.cover_media_id));
   // Prices: admin-only RPC (server-enforced); staff never receive financial data.
   const prices = new Map<string, Price>();
   if (isAdmin && data?.length) {
@@ -156,7 +178,8 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
                     data-event-id={e.id}
                     className={`flex flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-3.5 transition-colors hover:bg-[#fbf7ee] ${i ? "border-t border-adm-ink/6" : ""}`}
                   >
-                    <Link href={`/admin/events/${e.id}`} className="min-w-0 flex-[1_1_220px] text-adm-ink no-underline">
+                    <CoverThumb url={e.cover_media_id ? covers.get(e.cover_media_id) : undefined} />
+                    <Link href={`/admin/events/${e.id}`} className="min-w-0 flex-[1_1_180px] text-adm-ink no-underline">
                       <span className="block font-medium">{e.title}</span>
                       <span className="block text-sm text-adm-muted">
                         {[eventTypeLabel(e.event_type), e.event_date ? fmtDate(e.event_date) : null, e.city].filter(Boolean).join(" · ")}
@@ -203,6 +226,8 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
     </div>
   );
 }
+
+const COVER_CHOICES = 48;
 
 type EventRow = {
   title: string;
@@ -267,6 +292,7 @@ export async function EventNew({ searchParams }: { searchParams: SP }) {
           <CustomerChoice customers={customers ?? []} preset={isUuid(preset) ? preset : ""} />
           <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} withPrice />
         </ActionForm>
+        <p className="mt-3 text-sm text-adm-muted">صورة الغلاف: بعد إنشاء المناسبة اختر صورة من صورها أو ارفع صورة جديدة من قسم «صورة الغلاف» في صفحتها.</p>
       </Card>
     </>
   );
@@ -281,14 +307,14 @@ export async function EventDetail({ params }: { params: IdParams }) {
   const sb = await createClient();
   const evRes = await sb
     .from("events")
-    .select("id, customer_id, booking_request_id, title, event_type, event_date, venue, city, status, public_slug, publication_consent, consent_at, is_published, featured, featured_order, seo_title, seo_description, highlight, coverage_notes, deleted_at")
+    .select("id, customer_id, booking_request_id, title, event_type, event_date, venue, city, status, public_slug, publication_consent, consent_at, is_published, featured, featured_order, seo_title, seo_description, highlight, coverage_notes, deleted_at, cover_media_id")
     .eq("id", id)
     .maybeSingle();
   if (evRes.error) return <LoadError what="المناسبة" />;
   if (!evRes.data) notFound();
   const ev = evRes.data;
 
-  const [notes, customer, assigns, staff, eqAssigns, equipment, deliverables, mediaCount, publicLeft, fin] = await Promise.all([
+  const [notes, customer, assigns, staff, eqAssigns, equipment, deliverables, mediaCount, publicLeft, fin, images] = await Promise.all([
     sb.from("event_internal_notes").select("production_note, equipment_note").eq("event_id", id).maybeSingle(),
     sb.from("customers").select("id, full_name, phone").eq("id", ev.customer_id).maybeSingle(),
     sb.from("event_staff_assignments").select("id, role_label, override_reason, staff_members(id, full_name)").eq("event_id", id),
@@ -299,7 +325,21 @@ export async function EventDetail({ params }: { params: IdParams }) {
     sb.from("media_assets").select("id", { count: "exact", head: true }).eq("event_id", id).eq("bucket", "private-media"),
     sb.from("media_assets").select("id", { count: "exact", head: true }).eq("event_id", id).eq("bucket", "public-media"),
     isAdmin ? sb.rpc("event_financials", { p_event_id: id }) : Promise.resolve({ data: null }),
+    isAdmin
+      ? sb
+          .from("media_assets")
+          .select("id, variants")
+          .eq("event_id", id)
+          .eq("bucket", "private-media")
+          .eq("kind", "image")
+          .eq("upload_status", "ready")
+          .order("created_at", { ascending: false })
+          .limit(COVER_CHOICES)
+      : Promise.resolve({ data: [] as { id: string; variants: unknown }[] }),
   ]);
+  const choices = (images.data ?? []).filter((a) => !!(a.variants as Record<string, unknown> | null)?.thumb);
+  const thumbs = await coverThumbs([ev.cover_media_id, ...choices.map((a) => a.id)]);
+  const coverUrl = ev.cover_media_id ? thumbs.get(ev.cover_media_id) : undefined;
   const isPublic = ev.is_published && ev.publication_consent === "granted";
   const consentOk = ev.publication_consent === "granted";
   const f = fin.data?.[0];
@@ -342,6 +382,55 @@ export async function EventDetail({ params }: { params: IdParams }) {
       ) : null}
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
+          {isAdmin ? (
+            <Card title="صورة الغلاف" id="cover">
+              <div className="mb-3 flex items-center gap-3">
+                <CoverThumb url={coverUrl} size="h-24 w-32" />
+                <p className="text-sm text-adm-muted">
+                  {ev.cover_media_id
+                    ? "غلاف هذه المناسبة في لوحة التحكم فقط. لا يظهر في الموقع العام، ولا يغيّر غلاف أي ألبوم."
+                    : "لم تُختر صورة غلاف بعد. اختر من صور المناسبة أو ارفع صورة جديدة."}
+                </p>
+              </div>
+              {choices.length ? (
+                <ActionForm action={setEventCover} submitLabel="حفظ صورة الغلاف" testId="event-cover-form">
+                  <input type="hidden" name="id" value={id} />
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-medium">اختر من صور المناسبة</legend>
+                    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {choices.map((a, i) => (
+                        <li key={a.id}>
+                          <label className="block cursor-pointer rounded-md border border-adm-ink/10 p-1 has-[:checked]:border-adm-gold has-[:checked]:ring-2 has-[:checked]:ring-adm-gold has-[:focus-visible]:outline has-[:focus-visible]:outline-2">
+                            <input
+                              type="radio"
+                              name="cover_media_id"
+                              value={a.id}
+                              required
+                              defaultChecked={a.id === ev.cover_media_id}
+                              className="sr-only"
+                              aria-label={`صورة ${i + 1}`}
+                            />
+                            <CoverThumb url={thumbs.get(a.id)} size="aspect-[4/3] w-full" />
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </fieldset>
+                </ActionForm>
+              ) : null}
+              {ev.cover_media_id ? (
+                <ActionForm action={setEventCover} submitLabel="إزالة الغلاف" kind="ghost" inline className="mt-2" testId="event-cover-remove">
+                  <input type="hidden" name="id" value={id} />
+                  <input type="hidden" name="cover_media_id" value="" />
+                </ActionForm>
+              ) : null}
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-medium">رفع صورة جديدة</summary>
+                <p className="my-2 text-sm text-adm-muted">تُضاف الصورة إلى وسائط المناسبة (خاصة)، ثم تظهر هنا لتختارها غلافاً.</p>
+                <MediaUploader eventId={id} />
+              </details>
+            </Card>
+          ) : null}
           <Card title="بيانات المناسبة" id="edit">
             {isAdmin ? (
               <ActionForm action={updateEvent} submitLabel="حفظ التغييرات" testId="event-form">
