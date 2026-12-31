@@ -2,7 +2,7 @@ import Link from "next/link";
 import { activeLogoSrc, Logo } from "@/components/brand/Logo";
 import { telHref } from "@/features/public-content/contact";
 import { getBusinessSettings } from "@/features/public-content/queries";
-import { getActiveOffers, getSiteNav } from "@/features/public-content/cms-queries";
+import { getSiteNav } from "@/features/public-content/cms-queries";
 import { safeHttp } from "@/features/public-content/seo";
 
 const quiet = "text-ivory no-underline hover:text-gold";
@@ -15,13 +15,13 @@ const faint = "text-ivory-muted no-underline hover:text-gold";
  * Every contact value comes from business_settings; a missing one is simply not shown.
  */
 export async function Footer() {
-  const [settings, nav, offers] = await Promise.all([getBusinessSettings(), getSiteNav(), getActiveOffers()]);
+  const [settings, nav] = await Promise.all([getBusinessSettings(), getSiteNav()]);
   const s = settings.status === "ok" ? settings.data : null;
   const facebook = safeHttp(s?.facebook ?? null) ? s!.facebook! : null;
   const youtube = safeHttp(s?.youtube_url ?? null) ? s!.youtube_url! : null;
   const phone = s?.phone ?? null;
-  const noOffers = offers.status === "ok" && offers.data.length === 0;
-  const pages = nav.header.filter((l) => !(noOffers && l.target === "offers"));
+  // The offers section is off the public site (owner, 2026-12-30).
+  const pages = nav.header.filter((l) => l.target !== "offers");
 
   return (
     <footer data-site-footer className="relative overflow-hidden text-ivory">

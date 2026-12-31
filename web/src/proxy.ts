@@ -9,6 +9,9 @@ import { publicSlugExists, slugRedirectTarget, type PublicSlugKind } from "@/fea
  * re-checks the user server-side, and RLS enforces access in the database.
  */
 export async function proxy(request: NextRequest) {
+  // The offers section is off the public site (owner, 2026-12-30): old /offers links go to the booking form.
+  // Temporary (307), so the section can come back without browsers holding a permanent redirect.
+  if (/^\/offers(\/|$)/.test(request.nextUrl.pathname)) return NextResponse.redirect(new URL("/book", request.url), 307);
   // Real 404 for unknown public slugs: with Cache Components the shell streams 200 before notFound().
   const nested = request.nextUrl.pathname.match(/^\/work\/(v|albums)\/([^/]+)\/?$/);
   const slug = nested ?? request.nextUrl.pathname.match(/^\/(work|offers)\/([^/]+)\/?$/);
@@ -71,5 +74,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/work/:slug", "/work/v/:id", "/work/albums/:slug", "/offers/:slug", "/portal/:path*", "/admin/:path*", "/login", "/auth/:path*"],
+  matcher: ["/work/:slug", "/work/v/:id", "/work/albums/:slug", "/offers", "/offers/:slug", "/portal/:path*", "/admin/:path*", "/login", "/auth/:path*"],
 };

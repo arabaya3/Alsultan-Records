@@ -1,8 +1,8 @@
-import { HomeAbout, HomeHero, HomeOfferPackages, HomeWorks, type HomeAlbum, type HomeFrame, type HomeOffer, type HomePkgTile, type HomeVideo } from "@/components/home/HomeV2";
+import { HomeAbout, HomeHero, HomeOfferPackages, HomeWorks, type HomeAlbum, type HomeFrame, type HomePkgTile, type HomeVideo } from "@/components/home/HomeV2";
 import { HomeReviews } from "@/components/home/HomeReviews";
 import { JsonLd } from "@/components/ui/JsonLd";
-import { groupPackages, offerDatesLabel, offerPeriodLabel } from "@/features/public-content/cms-model";
-import { getActiveOffers, getPublishedPackages, getSiteSections } from "@/features/public-content/cms-queries";
+import { groupPackages } from "@/features/public-content/cms-model";
+import { getPublishedPackages, getSiteSections } from "@/features/public-content/cms-queries";
 import { bookingHref } from "@/features/public-content/contact";
 import { homeAlbumPicks, homeSelection, photoUrl } from "@/features/public-content/gallery-model";
 import { getPublishedAlbums, getSiteHeroPhotoIds, getVideoGallery } from "@/features/public-content/gallery-queries";
@@ -11,8 +11,7 @@ import { cleanVideoTitle, durationLabel } from "@/features/public-content/labels
 import { getApprovedReviews, getBusinessSettings, getHeroMediaCounts } from "@/features/public-content/queries";
 import { heroCounter, heroCounterLabel } from "@/features/public-content/hero-counters";
 import { localBusinessJsonLd, pageMetadata, websiteJsonLd } from "@/features/public-content/seo";
-import { offerPath, packagePath } from "@/lib/site-targets";
-import { listPreview } from "@/lib/text-blocks";
+import { packagePath } from "@/lib/site-targets";
 import { stripEmoji } from "@/lib/strip-emoji";
 
 export const metadata = pageMetadata({
@@ -25,20 +24,19 @@ const photos = (n: number) => `${n} صورة`;
 
 /**
  * Home page, redesign v2 «الكادر» (design_handoff_sultan_v2): hero with the three newest album covers, «من نحن»,
- * the works (latest videos + four newest albums), and the current offer with the package groups. The layout is fixed
+ * the works (latest videos + four newest albums), and the package groups (offers are off the public site since 2026-12-30). The layout is fixed
  * by the design; the data is the site's own:
  *   hero     — «الصفحة الرئيسية»: title (empty = the design's two-line title), the line above it (hero subtitle, empty =
  *              the studio and place), the WhatsApp label; covers of the three most recently published albums;
  *   counters — the owner's starting numbers that grow with published items (0042), Latin digits;
  *   videos   — the «من أعمالنا» picks (site_sections.featured_ids), else the newest; three of them;
- *   offer    — the first active offer (owner order); packages — the published groups with their counts.
+ *   packages — the published groups with their counts.
  */
 export default async function HomePage() {
-  const [settings, gallery, sections, offers, albums, heroCounts, packages, heroIds, reviews] = await Promise.all([
+  const [settings, gallery, sections, albums, heroCounts, packages, heroIds, reviews] = await Promise.all([
     getBusinessSettings(),
     getVideoGallery(),
     getSiteSections(),
-    getActiveOffers(),
     getPublishedAlbums(),
     getHeroMediaCounts(),
     getPublishedPackages(),
@@ -96,23 +94,7 @@ export default async function HomePage() {
     count: photos(a.photoCount),
   }));
 
-  // Offer + packages
-  const o = offers.status === "ok" ? offers.data[0] : undefined;
-  let offer: HomeOffer | null = null;
-  if (o) {
-    const preview = listPreview(o.description, 4);
-    const all = preview ? null : o.items;
-    offer = {
-      href: offerPath(o.slug),
-      name: stripEmoji(o.title),
-      pkg: o.package_id ? (pkgs.find((p) => p.id === o.package_id)?.title ?? null) : null,
-      items: preview ? preview.items : (all ?? []).slice(0, 4),
-      more: preview ? preview.more : Math.max(0, (all ?? []).length - 4),
-      period: offerPeriodLabel(o),
-      dates: offerDatesLabel(o),
-    };
-    if (offer.pkg) offer.pkg = stripEmoji(offer.pkg);
-  }
+  // The offers section is off the public site (owner, 2026-12-30): the home shows the package groups only.
   const tiles: HomePkgTile[] = groupPackages(pkgs)
     .slice(0, 4)
     .map((grp) => ({ href: packagePath(grp.items[0].slug), label: grp.label ?? "بكجات أخرى", n: grp.items.length }));
@@ -130,7 +112,7 @@ export default async function HomePage() {
       />
       <HomeAbout stats={stats} />
       <HomeWorks videos={videos} albums={albumList} />
-      <HomeOfferPackages offer={offer} tiles={tiles} />
+      <HomeOfferPackages offer={null} tiles={tiles} />
       <HomeReviews reviews={reviews.status === "ok" ? reviews.data : []} />
     </>
   );

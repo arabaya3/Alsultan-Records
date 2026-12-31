@@ -2,9 +2,7 @@ import Link from "next/link";
 import { activeLogoSrc, Logo } from "@/components/brand/Logo";
 import { bookingHref } from "@/features/public-content/contact";
 import { getBusinessSettings } from "@/features/public-content/queries";
-import { getActiveOffers, getSiteNav } from "@/features/public-content/cms-queries";
-import { offerPath } from "@/lib/site-targets";
-import { stripEmoji } from "@/lib/strip-emoji";
+import { getSiteNav } from "@/features/public-content/cms-queries";
 import { HeaderNav } from "./HeaderNav";
 import { HeaderShell } from "./HeaderShell";
 import { MobileMenu } from "./MobileMenu";
@@ -12,16 +10,13 @@ import { MobileMenu } from "./MobileMenu";
 /**
  * Redesign v2 header (fixed, 72px; 64px on phones): logo · CMS nav (active item gold) · spacer · «تسجيل الدخول» ·
  * outlined gold «تواصل عبر واتساب». Transparent at the top; HeaderShell fades in the night background after 60px and
- * hides the WhatsApp button on the home page until then. The «العروض» link shows only while an offer is active.
+ * hides the WhatsApp button on the home page until then. The offers section is off the public site (owner, 2026-12-30): no «العروض» link or offer card.
  */
 export async function Header() {
-  const [settings, nav, offers] = await Promise.all([getBusinessSettings(), getSiteNav(), getActiveOffers()]);
+  const [settings, nav] = await Promise.all([getBusinessSettings(), getSiteNav()]);
   const s = settings.status === "ok" ? settings.data : null;
   const book = bookingHref(s);
-  const noOffers = offers.status === "ok" && offers.data.length === 0;
-  const links = nav.header.filter((l) => !(noOffers && l.target === "offers")).map((l) => ({ href: l.href, label: l.label }));
-  const first = offers.status === "ok" ? offers.data[0] : undefined;
-  const offer = first ? { href: offerPath(first.slug), title: stripEmoji(first.title) } : null;
+  const links = nav.header.filter((l) => l.target !== "offers").map((l) => ({ href: l.href, label: l.label }));
   const logo = activeLogoSrc(s?.active_logo_id);
   return (
     <HeaderShell>
@@ -53,7 +48,7 @@ export async function Header() {
           ) : null}
         </div>
         <div className="lg:hidden">
-          <MobileMenu bookHref={book} links={links} logo={logo} offer={offer} />
+          <MobileMenu bookHref={book} links={links} logo={logo} offer={null} />
         </div>
       </div>
     </HeaderShell>
