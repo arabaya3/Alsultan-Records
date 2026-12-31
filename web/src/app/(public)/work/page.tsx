@@ -432,6 +432,12 @@ async function Albums({ cat }: { cat: string | null }) {
         </nav>
       ) : null}
       <h2 className="sr-only">ألبومات الصور</h2>
+      <p className="mt-0 mb-6 text-[15px] text-ivory-muted">
+        بتدوّر على صورك؟{" "}
+        <Link href="/my-photos" data-albums-my-photos className="font-medium text-gold underline-offset-8 hover:underline">
+          شاهد كل صورك بسيلفي واحد ←
+        </Link>
+      </p>
       <AlbumFilter
         years={
           [...new Set(albums.map(albumYear).filter(Boolean))]
