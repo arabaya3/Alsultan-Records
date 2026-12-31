@@ -38,6 +38,7 @@ import { bidiDir } from "@/lib/bidi";
 import { AutoSlug } from "./AutoSlug";
 import { AltField, BulkAltProvider } from "./BulkAlt";
 import { PhotoViews } from "./PhotoViews";
+import { LiveCard } from "@/features/live-upload/LiveCard";
 
 type Album = {
   id: string;
@@ -383,9 +384,11 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
   const view = one((await searchParams)?.view) === "order" ? "order" : "details";
   if (!isUuid(id)) return <LoadError what="الألبوم" />;
   const sb = await db();
-  const [albumRes, photosRes] = await Promise.all([
+  const [albumRes, photosRes, liveRes] = await Promise.all([
     sb.from("photo_albums").select(ALBUM_COLS).eq("id", id).maybeSingle(),
     allRowsResult((a, b) => sb.from("album_photos").select(PHOTO_COLS).eq("album_id", id).order("sort_order").order("created_at").order("id").range(a, b)),
+    // Live photography (migration 0060), read apart so the page still works before the migration is applied.
+    sb.from("photo_albums").select("live_mode, live_token").eq("id", id).maybeSingle(),
   ]);
   if (albumRes.error || !albumRes.data) return <LoadError what="الألبوم" />;
   const a = albumRes.data as Album;
@@ -470,6 +473,11 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
       />
       <div className="space-y-4">
         {a.deleted_at ? <Notice tone="danger">هذا الألبوم في سلة المحذوفات ومخفي عن الموقع.</Notice> : a.archived_at ? <Notice>هذا الألبوم مؤرشف ومخفي عن الموقع.</Notice> : null}
+        {liveRes.error || !liveRes.data || a.deleted_at ? null : (
+          <LiveCard
+            album={{ id: a.id, slug: a.slug, is_published: a.is_published, live_mode: !!liveRes.data.live_mode, live_token: liveRes.data.live_token ?? null, locked }}
+          />
+        )}
         {a.deleted_at ? null : (
           <Card title="أضف صوراً">
             <AlbumUploader albumId={a.id} />

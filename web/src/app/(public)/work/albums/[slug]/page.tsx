@@ -14,6 +14,7 @@ import { formatDateAr } from "@/features/public-content/labels";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { breadcrumbJsonLd, metaDescription, pageMetadata, safeHttp } from "@/features/public-content/seo";
 import { bidiDir } from "@/lib/bidi";
+import { LiveRefresh } from "@/features/live-upload/LiveRefresh";
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,79}$/;
 const ALBUMS = workHref({ tab: "photos" });
@@ -44,7 +45,7 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
     );
   }
   if (!res.data) notFound();
-  const { album, photos, people } = res.data;
+  const { album, photos, people, live } = res.data;
   const sourceUrl = safeHttp(album.source_url);
   const title = stripEmoji(album.title);
   const meta = [formatDateAr(album.event_date ?? album.published_at?.slice(0, 10) ?? album.created_at?.slice(0, 10) ?? null), photoCountLabel(photos.length)].filter(Boolean);
@@ -69,6 +70,11 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
           </div>
           <div className="flex flex-col items-start gap-1.5 text-[15px] text-ivory-muted">
             <span>{meta.join(" · ")}</span>
+            {live ? (
+              <span data-album-live className="text-gold">
+                تصوير مباشر: الصور الجديدة تظهر هنا تلقائياً
+              </span>
+            ) : null}
             {album.source_label ? (
               <span data-album-source>
                 {sourceUrl ? (
@@ -86,8 +92,10 @@ async function AlbumView({ params }: { params: PageProps<"/work/albums/[slug]">[
       </section>
       <section aria-label="صور الألبوم" className="mx-auto max-w-[1280px] px-5 pt-10 pb-14 lg:px-10 lg:pt-14 lg:pb-[140px]">
         <h2 className="sr-only">صور الألبوم</h2>
+        {/* Live photography: re-read the photo list every 15 s (feature/live-event-upload). */}
+        {live ? <LiveRefresh /> : null}
         {photos.length === 0 ? (
-          <EmptyState title="لا توجد صور منشورة في هذا الألبوم بعد" action={<ButtonLink href={ALBUMS} variant="outline">العودة للألبومات</ButtonLink>} />
+          <EmptyState title={live ? "الصور في الطريق: تظهر هنا فور التقاطها" : "لا توجد صور منشورة في هذا الألبوم بعد"} action={<ButtonLink href={ALBUMS} variant="outline">العودة للألبومات</ButtonLink>} />
         ) : (
           <AlbumBrowser
             albumTitle={album.title}
