@@ -106,6 +106,24 @@ export async function updateEvent(_p: ActionResult, fd: FormData): Promise<Actio
 }
 
 /**
+ * «صورة الغلاف»: one of the event's own images (admin-only, never public). An empty `cover_media_id` removes it.
+ * The database (migration 0058 trigger) refuses an image of another event.
+ */
+export async function setEventCover(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const id = uuid(fd, "id");
+  if (!id) return fail("طلب غير صالح.");
+  const raw = str(fd, "cover_media_id");
+  const cover = raw ? uuid(fd, "cover_media_id") : null;
+  if (raw && !cover) return fail("اختر صورة صالحة.");
+  const sb = await createClient();
+  const { error } = await sb.from("events").update({ cover_media_id: cover }).eq("id", id);
+  if (error) return fail(dbMessage(error, { "23514": "الصورة المختارة ليست من صور هذه المناسبة." }));
+  refresh();
+  return ok(cover ? "حُفظت صورة الغلاف." : "أُزيلت صورة الغلاف.");
+}
+
+/**
  * «حذف» = move to the trash (recoverable). Nothing is removed: media, deliverables, quotes, contracts, payments
  * and expenses stay attached; the event just stops being public. Server-enforced: guard + app.is_admin() in the RPC.
  */
