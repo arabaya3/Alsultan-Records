@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ADMIN_ROLES, Forbidden, guard } from "@/features/admin/guard";
 import { Card, Notice, PageHeader, Table } from "@/features/admin/ui";
-import { summarize, type StatRow } from "./summary";
+import { countryName, summarize, topCountries, type CountryRow, type StatRow } from "./summary";
 
 const PAGE_LABEL: Record<string, string> = {
   "/": "الرئيسية",
@@ -28,9 +28,10 @@ export async function SiteStatsPage() {
   if (!(await guard(ADMIN_ROLES))) return <Forbidden />;
   const days = lastDays(30);
   const sb = await createClient();
-  const [{ data, error }, albums] = await Promise.all([
+  const [{ data, error }, albums, countryRes] = await Promise.all([
     sb.from("site_daily_stats" as never).select("day, kind, path, hits").gte("day", days[0]),
     sb.from("photo_albums").select("slug, title"),
+    sb.from("site_daily_countries" as never).select("day, country, hits").gte("day", days[0]),
   ]);
   if (error) {
     return (
@@ -43,6 +44,7 @@ export async function SiteStatsPage() {
   const s = summarize((data ?? []) as unknown as StatRow[], days);
   const titleOf = new Map(((albums.data ?? []) as { slug: string; title: string }[]).map((a) => [`/work/albums/${a.slug}`, a.title]));
   const label = (p: string) => titleOf.get(p) ?? PAGE_LABEL[p] ?? p;
+  const countries = countryRes.error ? null : topCountries((countryRes.data ?? []) as unknown as CountryRow[]);
   const max = Math.max(1, ...s.perDay.map((d) => d.views));
   return (
     <>
@@ -82,6 +84,18 @@ export async function SiteStatsPage() {
             </tr>
           ))}
         </Table>
+        {countries ? (
+          <Table head={["البلدان", "مشاهدات"]} empty={!countries.length}>
+            {countries.map((r) => (
+              <tr key={r.country}>
+                <td>{countryName(r.country)}</td>
+                <td>{r.hits}</td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <Notice tone="gold">البلدان غير مفعّلة بعد على قاعدة البيانات (ملف 0057).</Notice>
+        )}
         <Table head={["طلبات الحجز من صفحة", "ضغطات"]} empty={!s.bookingPages.length}>
           {s.bookingPages.map((r) => (
             <tr key={r.path}>

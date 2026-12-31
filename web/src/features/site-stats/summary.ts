@@ -18,3 +18,24 @@ export function summarize(rows: StatRow[], days: string[]) {
     bookingPages: group(rows.filter((r) => r.kind === "booking")).slice(0, 10),
   };
 }
+
+export type CountryRow = { day: string; country: string; hits: number };
+
+/** Views per country over the period, most first (top n). */
+export function topCountries(rows: CountryRow[], n = 15) {
+  const m = new Map<string, number>();
+  for (const r of rows) m.set(r.country, (m.get(r.country) ?? 0) + r.hits);
+  return [...m]
+    .map(([country, hits]) => ({ country, hits }))
+    .sort((a, b) => b.hits - a.hits || a.country.localeCompare(b.country))
+    .slice(0, n);
+}
+
+/** Arabic country name for a two-letter code («PS» gives «فلسطين»); the code itself when unknown. */
+export function countryName(code: string): string {
+  try {
+    return new Intl.DisplayNames(["ar"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
