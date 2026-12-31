@@ -9,6 +9,7 @@ import { expireAgainAfterSettling } from "@/lib/expire-after-settling";
 import { guard, ADMIN_ROLES } from "@/features/admin/guard";
 import { dbMessage, fail, FORBIDDEN, isUuid, ok, uuid, type ActionResult } from "@/features/admin/result";
 import { liveCounts } from "./ingest";
+import { normalizeLiveFolder } from "./rules";
 
 const db = async () => (await createClient()) as unknown as SupabaseClient;
 
@@ -31,6 +32,22 @@ export async function setLiveMode(_p: ActionResult, fd: FormData): Promise<Actio
   expireAgainAfterSettling(TAGS.albums);
   refresh();
   return ok(on ? "بدأ التصوير اللايف: كل صورة تصل من الكاميرا تظهر في الألبوم." : "توقف التصوير اللايف. الصور الجديدة تصل مخفية حتى تظهرها.");
+}
+
+/** Short camera folder name (migration 0066), e.g. "wedding". Empty clears it; the long folder always keeps working. */
+export async function setLiveFolder(_p: ActionResult, fd: FormData): Promise<ActionResult> {
+  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
+  const id = uuid(fd, "id");
+  if (!id) return fail("سجل غير صالح.");
+  const raw = String(fd.get("folder") ?? "").trim();
+  const folder = raw ? normalizeLiveFolder(raw) : null;
+  if (raw && !folder) return fail("اسم المجلد: أحرف إنجليزية صغيرة وأرقام و - فقط، من 2 إلى 31 حرفاً، مثل wedding.");
+  const sb = await db();
+  const { data, error } = await sb.from("photo_albums").update({ live_folder: folder }).eq("id", id).select("id");
+  if (error) return fail(error.code === "23505" ? "هذا الاسم مستخدم لألبوم آخر. اختر اسماً غيره." : dbMessage(error));
+  if (!data?.length) return fail("السجل غير موجود.");
+  refresh();
+  return ok(folder ? `صار مجلد الكاميرا: ${folder}` : "أُلغي الاسم القصير. يبقى المجلد الطويل يعمل.");
 }
 
 /** Live counter for the admin card (polled every few seconds while live). */

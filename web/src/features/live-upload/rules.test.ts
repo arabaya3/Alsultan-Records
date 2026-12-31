@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { STABLE_MS, checkJpeg, classifyName, isDuplicate, isStable, liveOrder, liveQrUrl, safeJoin } from "./rules";
+import { STABLE_MS, checkJpeg, classifyName, isAlbumFolderName, isDuplicate, isStable, liveOrder, liveQrUrl, normalizeLiveFolder, safeJoin, watermarkBox } from "./rules";
 
 const root = path.resolve("/srv/live-inbox");
 const token = "0123456789abcdef0123456789abcdef";
@@ -90,5 +90,39 @@ describe("liveQrUrl / liveOrder", () => {
     ];
     expect(liveOrder(rows, false).map((r) => r.id)).toEqual(["a", "b", "c"]);
     expect(liveOrder(rows, true).map((r) => r.id)).toEqual(["b", "c", "a"]);
+  });
+});
+
+describe("short folder name", () => {
+  it("accepts simple latin names, lower-cased", () => {
+    expect(normalizeLiveFolder(" Wedding ")).toBe("wedding");
+    expect(normalizeLiveFolder("ahmad-2027")).toBe("ahmad-2027");
+  });
+  it("rejects empty, too short, too long, separators and Arabic", () => {
+    for (const v of ["", "a", "-x", "a b", "a/b", "../x", "زفاف", "x".repeat(32), "a_b"]) expect(normalizeLiveFolder(v)).toBeNull();
+  });
+  it("can never collide with a live_token", () => {
+    expect(normalizeLiveFolder(token)).toBeNull();
+    expect(isAlbumFolderName(token)).toBe(true);
+    expect(isAlbumFolderName("wedding")).toBe(true);
+    expect(isAlbumFolderName("..")).toBe(false);
+  });
+});
+
+describe("watermarkBox", () => {
+  it("puts the logo top-right, sized from the shorter side", () => {
+    const p = watermarkBox(4000, 6000, 1400, 1171);
+    expect(p.width).toBe(520);
+    expect(p.height).toBe(435);
+    expect(p.top).toBe(48);
+    expect(p.left).toBe(4000 - 520 - 48);
+    const l = watermarkBox(6000, 4000, 1400, 1171);
+    expect(l.width).toBe(520);
+    expect(l.left).toBe(6000 - 520 - 48);
+  });
+  it("stays inside tiny images", () => {
+    const t = watermarkBox(10, 10, 1400, 1171);
+    expect(t.left + t.width).toBeLessThanOrEqual(10);
+    expect(t.top + t.height).toBeLessThanOrEqual(10);
   });
 });

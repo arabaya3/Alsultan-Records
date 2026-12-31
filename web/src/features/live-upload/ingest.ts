@@ -8,7 +8,8 @@ import { albumWriteProvider } from "@/lib/album-storage/s3";
 import { ALBUM_IMAGE_MAX_BYTES, albumObjectPath } from "@/features/albums-admin/rules";
 import { sha256Hex } from "@/features/photo-processing/core";
 import { exifTakenAt } from "@/features/albums-admin/exif-date";
-import { LIVE_TOKEN_RE, ORPHAN_MS, checkJpeg, classifyName, isDuplicate, isStable, safeJoin } from "./rules";
+import { ORPHAN_MS, checkJpeg, classifyName, isAlbumFolderName, isDuplicate, isStable, safeJoin } from "./rules";
+import { addLiveWatermark } from "./watermark";
 
 /**
  * Live-upload ingest (docs/ops/live-upload.md). Runs inside the app (POST /api/jobs/live-ingest, called every few
@@ -42,11 +43,16 @@ export async function runLiveIngest(opts: { budgetMs?: number } = {}): Promise<I
     const provider = albumWriteProvider();
     if (provider === "misconfigured") return { ...out, error: "storage misconfigured" };
     const sb = createAdminClient() as unknown as SB;
-    const { data: albums, error } = await sb.from("photo_albums").select("id, live_mode, live_token, archived_at, deleted_at").not("live_token", "is", null);
+    const { data: albums, error } = await sb.from("photo_albums").select("id, live_mode, live_token, live_folder, archived_at, deleted_at").not("live_token", "is", null);
     if (error) return { ...out, error: "album lookup failed" };
-    const byToken = new Map<string, Album>((albums ?? []).map((a) => [String(a.live_token), a as Album]));
+    // An album's folder is its live_token, or the short name the owner chose (migration 0066): both are read.
+    const byToken = new Map<string, Album>();
+    for (const a of albums ?? []) {
+      byToken.set(String(a.live_token), a as Album);
+      if (a.live_folder) byToken.set(String(a.live_folder), a as Album);
+    }
 
-    // Each live album gets its folder, so the camera never has to create one.
+    // Each live album gets its folder(s), so the camera never has to create one.
     for (const [token, a] of byToken) {
       const dir = safeJoin(root, token);
       if (dir && a.live_mode && !a.deleted_at && !a.archived_at) await fs.mkdir(dir, { recursive: true, mode: 0o770 }).catch(() => undefined);
@@ -58,7 +64,7 @@ export async function runLiveIngest(opts: { budgetMs?: number } = {}): Promise<I
       if (!ent.isDirectory() || ent.isSymbolicLink()) continue;
       const dir = safeJoin(root, ent.name);
       if (!dir) continue;
-      const album = LIVE_TOKEN_RE.test(ent.name) ? byToken.get(ent.name) : undefined;
+      const album = isAlbumFolderName(ent.name) ? byToken.get(ent.name) : undefined;
       const open = !!album && !album.deleted_at && !album.archived_at;
       for (const f of await fs.readdir(dir, { withFileTypes: true })) {
         const file = safeJoin(root, ent.name, f.name);
@@ -97,11 +103,26 @@ export async function runLiveIngest(opts: { budgetMs?: number } = {}): Promise<I
 
 async function ingestFile(sb: SB, album: Album, file: string, provider: "s3" | "supabase"): Promise<"added" | "duplicates" | "rejected" | "waiting"> {
   const name = file.split(/[\\/]/).pop() ?? "file";
-  const buf = await fs.readFile(file);
-  const check = checkJpeg(buf, ALBUM_IMAGE_MAX_BYTES);
+  const camera = await fs.readFile(file);
+  const check = checkJpeg(camera, ALBUM_IMAGE_MAX_BYTES);
   if (!check.ok) {
     if (!check.permanent) return "waiting";
     console.warn(`[live-ingest] rejected ${name}: ${check.reason}`);
+    await fs.unlink(file).catch(() => undefined);
+    return "rejected";
+  }
+  // Studio logo before anything is stored (owner request 2027-01-01). The same camera file always gives the same
+  // bytes, so the sha256 below still finds a file sent twice. If the logo cannot be added the file stays in the inbox
+  // (retried next run, removed after ORPHAN_MS): a live photo is never published without it.
+  let buf: Buffer;
+  try {
+    buf = await addLiveWatermark(camera);
+  } catch {
+    console.warn(`[live-ingest] logo failed on ${name}; will retry`);
+    return "waiting";
+  }
+  if (buf.length > ALBUM_IMAGE_MAX_BYTES) {
+    console.warn(`[live-ingest] rejected ${name}: file too large after logo`);
     await fs.unlink(file).catch(() => undefined);
     return "rejected";
   }
@@ -148,7 +169,7 @@ async function ingestFile(sb: SB, album: Album, file: string, provider: "s3" | "
     await sb.from("album_photos").delete().eq("id", photoId).eq("upload_status", "uploading");
     return "waiting";
   }
-  const taken = exifTakenAt(buf.subarray(0, 256 * 1024));
+  const taken = exifTakenAt(camera.subarray(0, 256 * 1024));
   const upd = await sb
     .from("album_photos")
     .update({ upload_status: "pending", attempts: 0, ...(taken ? { taken_at: taken } : {}) })

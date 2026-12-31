@@ -17,6 +17,12 @@ camera ──SFTP──▶ sftp container ──(shared volume /srv/live-inbox)�
 
 - Folder = the album's `live_token` (32 hex characters, migration 0060), created when live mode is first switched
   on and shown to admins on the album page. The app creates the folder in the inbox for every album in live mode.
+- Optional short folder name (`live_folder`, migration 0066), e.g. `wedding`: set on the album's live card. Latin
+  lower-case letters, digits and `-`, 2–31 characters, unique. Both folders work; the app creates both. It must be a
+  real folder: a symlink in the inbox is skipped by the camera (Canon refuses it) and by the ingest.
+- Studio logo: every live photo gets `public/brand/live-watermark.png` in its top-right corner before it is stored
+  (13% of the shorter side, 1.2% margin, upright after EXIF orientation, JPEG q96 4:4:4, EXIF and colour profile
+  kept). If the logo cannot be added, the file stays in the inbox and is retried; it is never published without it.
 - Each file: only `*.jpg|*.jpeg` names of plain characters; no links, no sub-folders; read only after its size and
   time have not changed for 8 s (and `.part`/`.tmp` names are waited for); JPEG start and end markers checked; size
   ≤ the album image limit; pixels ≤ `ALBUM_MAX_PIXELS` (enforced while making the web copies); sha256 dedupe within
@@ -103,7 +109,7 @@ not accepted from the camera (JPEG only).
    - **عنوان الخادم**: كما في البطاقة (مثل live.example.com).
    - **المنفذ**: كما في البطاقة (مثل 2222).
    - **اسم المستخدم وكلمة المرور**: اسم المستخدم من البطاقة، وكلمة المرور من المسؤول التقني.
-   - **المجلد الهدف (Target folder)**: «تحديد مجلد» واكتب مسار مجلد الألبوم من البطاقة كما هو، مثل `/inbox/0123…cdef`.
+   - **المجلد الهدف (Target folder)**: «تحديد مجلد» واكتب مسار مجلد الألبوم من البطاقة كما هو، مثل `/inbox/0123…cdef`. إذا حفظت اسماً قصيراً للمجلد في البطاقة (مثل `wedding`) يصير المسار `/inbox/wedding`.
    - عند أول اتصال تسأل الكاميرا عن **الوثوق بالخادم (بصمة المفتاح)**: اختر موافق.
 5. بعد الحفظ: **إعدادات نقل FTP (FTP transfer settings)**:
    - **النقل التلقائي (Auto transfer)**: تفعيل.
