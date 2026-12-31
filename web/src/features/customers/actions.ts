@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { guard, ADMIN_ROLES, OWNER_ONLY } from "@/features/admin/guard";
+import { createPriceQuote, readRequiredPrice } from "@/features/quotes/price-quote";
 import { dbMessage, fail, FORBIDDEN, ok, optStr, str, uuid, type ActionResult } from "@/features/admin/result";
 
 const customerSchema = z.object({
@@ -27,6 +28,10 @@ export async function createCustomer(_p: ActionResult, fd: FormData): Promise<Ac
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
   const parsed = readCustomer(fd);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
+  // «السعر» is required (owner, 2026-12-30): the customer's price is their booking/event price. A new customer has no
+  // event yet, so it is kept as the customer's draft price quote (no event); link it to the event from /admin/quotes.
+  const price = readRequiredPrice(fd);
+  if ("error" in price) return fail(price.error);
   const sb = await createClient();
   const { data, error } = await sb
     .from("customers")
@@ -34,6 +39,8 @@ export async function createCustomer(_p: ActionResult, fd: FormData): Promise<Ac
     .select("id")
     .single();
   if (error || !data) return fail(dbMessage(error));
+  if (await createPriceQuote(sb, data.id, null, price.minor, "سعر الحجز"))
+    return fail("حُفظ العميل لكن تعذّر حفظ السعر. أضفه من «عروض الأسعار».");
   redirect(`/admin/customers/${data.id}`);
 }
 

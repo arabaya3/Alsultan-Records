@@ -15,7 +15,6 @@ import { AlbumGallery } from "@/components/media/gallery/AlbumGallery";
 import { AlbumUploader } from "./AlbumUploader";
 import { PublishGate } from "./PublishGate";
 import { NewAlbumForm } from "./NewAlbumForm";
-import { AlbumAutoFill } from "./AlbumAutoFill";
 import { PhotoReorder } from "./PhotoReorder";
 import { albumStore } from "@/lib/album-storage";
 import { dateAr } from "@/features/portal/format";
@@ -88,30 +87,13 @@ function albumState(a: Album) {
   return a.is_published ? <Badge tone="success">منشور</Badge> : <Badge>مسودة</Badge>;
 }
 
-function AlbumFields({ a, categories, suggestedDate }: { a?: Album; categories: Category[]; suggestedDate?: string | null }) {
+/** Only «العنوان», «تاريخ المناسبة», «الوصف» (owner, 2026-12-30): slug, category, source and rights note stay on the
+ *  record but are no longer edited here (a new album's slug is made from its title on the server). */
+function AlbumFields({ a, suggestedDate }: { a?: Album; suggestedDate?: string | null }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="العنوان">
         <input name="title" required minLength={2} maxLength={160} defaultValue={a?.title ?? ""} className={inputCls} />
-      </Field>
-      <AutoSlug
-        label="المعرّف في الرابط (slug)"
-        hint="أحرف إنجليزية صغيرة وأرقام و -."
-        defaultValue={a?.slug}
-        pattern="[a-z0-9][a-z0-9\-]{1,79}"
-        maxLength={80}
-        testId="album-slug"
-      />
-      <Field label="التصنيف">
-        <select name="category_id" defaultValue={a?.category_id ?? ""} className={inputCls} data-testid="album-category">
-          <option value="">بلا تصنيف</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-              {c.is_published ? "" : " (مخفي)"}
-            </option>
-          ))}
-        </select>
       </Field>
       <Field label="تاريخ المناسبة (أي تاريخ؛ إذا تُرك فارغًا يظهر تاريخ النشر)">
         <input name="event_date" type="date" defaultValue={a?.event_date ?? ""} className={inputCls} />
@@ -129,16 +111,6 @@ function AlbumFields({ a, categories, suggestedDate }: { a?: Album; categories: 
         يُسجَّل تلقائياً أول مرة تنشر فيها الألبوم، والألبوم الأحدث نشراً يظهر أولاً. تعديل الألبوم أو إضافة صور له لا يغيّر مكانه.
         {a?.published_at ? ` نُشر أول مرة: ${dateAr(a.published_at)}.` : ""}
       </p>
-      <Field label="اسم المصدر (يظهر للعامة)" hint={a ? "مثال: فيسبوك — ستوديو وتسجيلات السلطان" : "يُعبّأ تلقائياً من رابط المصدر، ويمكنك تعديله."}>
-        <input name="source_label" maxLength={120} defaultValue={a?.source_label ?? ""} className={inputCls} />
-      </Field>
-      {a ? null : <AlbumAutoFill categories={categories.map((c) => ({ id: c.id, title: c.title }))} />}
-      <Field label="رابط المصدر (يظهر للعامة)" hint="https://www.facebook.com/…" className="sm:col-span-2">
-        <input name="source_url" type="url" maxLength={500} dir="ltr" defaultValue={a?.source_url ?? ""} className={inputCls} />
-      </Field>
-      <Field label="ملاحظة الحقوق والموافقة (للإدارة فقط)" hint="من صاحب الصور ومن وافق على النشر ومتى." className="sm:col-span-2">
-        <textarea name="rights_note" rows={2} maxLength={2000} defaultValue={a?.rights_note ?? ""} className={inputCls} />
-      </Field>
     </div>
   );
 }
@@ -376,15 +348,12 @@ export async function AlbumsPage({ searchParams }: { searchParams: SP }) {
 /** «ألبوم جديد» on its own short page: details + photos → «إنشاء ورفع» (created as a draft, as before). */
 export async function AlbumNewPage() {
   if (!(await guard(ADMIN_ROLES))) return <Forbidden />;
-  const sb = await db();
-  const cats = await sb.from("album_categories").select("id, slug, title, sort_order, is_published").order("sort_order").order("title");
-  const categories = (cats.data ?? []) as Category[];
   return (
     <>
       <PageHeader title="ألبوم جديد" back={{ href: "/admin/albums", label: "ألبومات الموقع" }} lead="يُنشأ الألبوم مسودة، ثم تفتح صفحته وتبدأ الصور المختارة بالرفع هناك." />
       <Card className="!rounded-2xl">
         <NewAlbumForm>
-          <AlbumFields categories={categories} />
+          <AlbumFields />
         </NewAlbumForm>
         <p className="mt-2 text-[13px] text-adm-muted">يُنشأ الألبوم مسودة (ما بينشر تلقائياً). الصور المختارة تبلّش ترفع فوراً بصفحة الألبوم، وبتقدر تضيف صور لاحقاً من نفس الصفحة.</p>
       </Card>
@@ -414,10 +383,9 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
   const view = one((await searchParams)?.view) === "order" ? "order" : "details";
   if (!isUuid(id)) return <LoadError what="الألبوم" />;
   const sb = await db();
-  const [albumRes, photosRes, cats] = await Promise.all([
+  const [albumRes, photosRes] = await Promise.all([
     sb.from("photo_albums").select(ALBUM_COLS).eq("id", id).maybeSingle(),
     allRowsResult((a, b) => sb.from("album_photos").select(PHOTO_COLS).eq("album_id", id).order("sort_order").order("created_at").order("id").range(a, b)),
-    sb.from("album_categories").select("id, slug, title, sort_order, is_published").order("sort_order").order("title"),
   ]);
   if (albumRes.error || !albumRes.data) return <LoadError what="الألبوم" />;
   const a = albumRes.data as Album;
@@ -426,7 +394,6 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
   // Capture times (migration 0054; empty before it): order by time and the suggested occasion date.
   const takenAt = await photoTakenTimes(id);
   const trashed = all.filter((p) => p.deleted_at);
-  const categories = (cats.data ?? []) as Category[];
   // Admin previews: short-lived signed URLs (admin storage policy), thumb variant only (never needs the original).
   const urlByPath = await signedMap(sb, all, ["thumb"]);
   const thumbOf = (p: Photo) => (p.variants?.thumb ? (urlByPath.get(p.variants.thumb) ?? null) : null);
@@ -612,7 +579,7 @@ export async function AlbumEditPage({ params, searchParams }: { params: IdParams
         <Card title="بيانات الألبوم">
           <ActionForm action={updateAlbum} submitLabel="حفظ" kind="primary" testId="album-edit">
             <input type="hidden" name="id" value={a.id} />
-            <AlbumFields a={a} categories={categories} suggestedDate={likelyEventDate([...takenAt.values()])} />
+            <AlbumFields a={a} suggestedDate={likelyEventDate([...takenAt.values()])} />
           </ActionForm>
         </Card>
 

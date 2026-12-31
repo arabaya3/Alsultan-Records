@@ -23,3 +23,23 @@ export function slugFromTitle(title: string, max = 60): string {
     .slice(0, max)
     .replace(/-+$/g, "");
 }
+
+/** Slug for a new record: from the title, else `<prefix>-<date|random>`. Always matches ^[a-z0-9]+(-[a-z0-9]+)*$. */
+export function autoSlug(title: string, prefix: string, date?: string | null): string {
+  const s = slugFromTitle(title);
+  if (s) return s;
+  const d = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : randomSuffix();
+  return `${prefix}-${d}`;
+}
+
+/** Same slug with a short random suffix, used to retry after a unique-violation (23505). */
+export function slugWithSuffix(slug: string): string {
+  return `${slug.slice(0, 53).replace(/-+$/g, "")}-${randomSuffix()}`;
+}
+
+function randomSuffix(): string {
+  const a = "abcdefghijkmnpqrstuvwxyz23456789";
+  let out = "";
+  for (let i = 0; i < 5; i++) out += a[Math.floor(Math.random() * a.length)];
+  return out;
+}

@@ -1,4 +1,5 @@
 import { CustomerChoice } from "./CustomerChoice";
+import { PriceField } from "@/features/quotes/price-quote-ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +31,7 @@ import {
 const EVENT_LIST_COLS = "id, title, event_type, event_date, city, status, publication_consent, is_published, customer_id, deleted_at";
 
 type Price = { amount: number | null; basis: string };
-const PRICE_BASIS: Record<string, string> = { contract: "حسب العقد المعتمد", quote: "حسب عرض السعر المقبول" };
+const PRICE_BASIS: Record<string, string> = { contract: "حسب العقد المعتمد", quote: "حسب عرض السعر المقبول", pending: "حسب عرض سعر لم يُقبل بعد" };
 
 /** Agreed price in shekels («1,050 شيكل»), or «غير محدد» — never an empty cell or a made-up 0. */
 function PriceCell({ p }: { p?: Price }) {
@@ -93,6 +94,18 @@ export async function EventsList({ searchParams }: { searchParams: SP }) {
   if (isAdmin && data?.length) {
     const r = await sb.rpc("admin_event_prices", { p_ids: data.map((e) => e.id) });
     for (const x of r.data ?? []) prices.set(x.event_id, { amount: x.amount, basis: x.basis });
+    // No contract/accepted quote yet: show the price entered when the event was created (a draft/sent quote).
+    const pending = data.filter((e) => prices.get(e.id)?.amount == null).map((e) => e.id);
+    if (pending.length) {
+      const dq = await sb
+        .from("quotes")
+        .select("event_id, total")
+        .in("event_id", pending)
+        .in("status", ["draft", "sent"])
+        .gt("total", 0)
+        .order("created_at", { ascending: false });
+      for (const x of dq.data ?? []) if (x.event_id && prices.get(x.event_id)?.amount == null) prices.set(x.event_id, { amount: x.total, basis: "pending" });
+    }
   }
   const params = { status: status ?? "", q, ...(trash ? { view: "trash" } : {}) };
   const filtered = Boolean(status || q);
@@ -205,11 +218,12 @@ type EventRow = {
   coverage_notes: string | null;
 };
 
-function EventFields({ e, notes }: { e?: EventRow; notes?: { production_note: string | null; equipment_note: string | null } | null }) {
+function EventFields({ e, notes, withPrice }: { e?: EventRow; notes?: { production_note: string | null; equipment_note: string | null } | null; withPrice?: boolean }) {
   return (
     <>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="العنوان" className="sm:col-span-2"><input name="title" required maxLength={200} defaultValue={e?.title} className={inputCls} /></Field>
+        {withPrice ? <PriceField /> : null}
         <Field label="النوع">
           <select name="event_type" defaultValue={e?.event_type ?? "wedding"} className={inputCls}>
             {Object.entries(EVENT_TYPES).map(([v, l]) => (
@@ -229,18 +243,6 @@ function EventFields({ e, notes }: { e?: EventRow; notes?: { production_note: st
           </select>
         </Field>
       </div>
-      <details className="rounded-md border border-adm-ink/10 p-3" open={!!e?.public_slug}>
-        <summary className="cursor-pointer text-sm font-medium">صفحة العمل العامة والظهور في البحث</summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <Field label="الرابط العام" hint="مثال: wedding-ahmad-2026 — أحرف إنجليزية صغيرة وأرقام وشرطات.">
-            <input name="public_slug" dir="ltr" maxLength={120} pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={e?.public_slug ?? ""} className={inputCls} data-testid="public-slug" />
-          </Field>
-          <Field label="عنوان البحث (SEO)"><input name="seo_title" maxLength={120} defaultValue={e?.seo_title ?? ""} className={inputCls} /></Field>
-          <Field label="وصف البحث (SEO)" className="sm:col-span-2"><textarea name="seo_description" rows={2} maxLength={320} defaultValue={e?.seo_description ?? ""} className={inputCls} /></Field>
-          <Field label="سطر مميز (دراسة الحالة)" className="sm:col-span-2"><input name="highlight" maxLength={500} defaultValue={e?.highlight ?? ""} className={inputCls} /></Field>
-          <Field label="تفاصيل التغطية (دراسة الحالة)" className="sm:col-span-2"><textarea name="coverage_notes" rows={4} maxLength={5000} defaultValue={e?.coverage_notes ?? ""} className={inputCls} /></Field>
-        </div>
-      </details>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="ملاحظة إنتاج (داخلية)"><textarea name="production_note" rows={3} maxLength={5000} defaultValue={notes?.production_note ?? ""} className={inputCls} /></Field>
         <Field label="ملاحظة معدات (داخلية)"><textarea name="equipment_note" rows={3} maxLength={5000} defaultValue={notes?.equipment_note ?? ""} className={inputCls} /></Field>
@@ -263,7 +265,7 @@ export async function EventNew({ searchParams }: { searchParams: SP }) {
       <Card>
         <ActionForm action={createEvent} submitLabel="إنشاء المناسبة" kind="primary">
           <CustomerChoice customers={customers ?? []} preset={isUuid(preset) ? preset : ""} />
-          <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} />
+          <EventFields e={date ? ({ event_date: date } as EventRow) : undefined} withPrice />
         </ActionForm>
       </Card>
     </>
@@ -395,7 +397,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                 items={[
                   ["موافقة العميل", <Badge key="c" tone={consentOk ? "success" : "neutral"}>{CONSENT_STATUS[ev.publication_consent]}</Badge>],
                   ["آخر تغيير", fmtDateTime(ev.consent_at)],
-                  ["الرابط العام", ev.public_slug ? <span key="s" dir="ltr">/work/{ev.public_slug}</span> : "غير محدد"],
+                  ["الرابط العام", ev.public_slug ? <span key="s" dir="ltr">/work/{ev.public_slug}</span> : "يُنشأ تلقائياً عند النشر"],
                 ]}
               />
               <ActionForm action={setConsent} submitLabel="تحديث الموافقة" className="mt-3" testId="consent-form">
@@ -413,8 +415,6 @@ export async function EventDetail({ params }: { params: IdParams }) {
                 <p className="mb-2 text-sm text-adm-danger-text" data-testid="publish-blocked">
                   النشر غير متاح: لم يمنح العميل موافقته على نشر هذه المناسبة.
                 </p>
-              ) : !ev.public_slug ? (
-                <p className="mb-2 text-sm text-adm-danger-text">أضف رابطاً عاماً واحفظه قبل النشر.</p>
               ) : null}
               {ev.is_published ? (
                 <ActionForm
@@ -431,7 +431,7 @@ export async function EventDetail({ params }: { params: IdParams }) {
                 action={setPublication}
                 submitLabel={ev.is_published ? "تحديث الإبراز" : "نشر في صفحة الأعمال"}
                 kind="primary"
-                disabled={!consentOk || !ev.public_slug}
+                disabled={!consentOk}
                 testId="publish-form"
                 className="mt-3"
               >

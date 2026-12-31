@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readAlbumForm } from "./schema";
+import { albumSlug, readAlbumForm } from "./schema";
 import { albumObjectPath, checkAlbumFile } from "./rules";
 
 function fd(over: Record<string, string> = {}) {
@@ -13,7 +13,21 @@ describe("readAlbumForm", () => {
   it("accepts a valid album and nulls empty optionals", () => {
     const r = readAlbumForm(fd({ event_date: "2026-07-13" }));
     expect(r.success).toBe(true);
-    expect(r.data).toMatchObject({ slug: "wedding-2026-07", event_date: "2026-07-13", description: null, rights_note: null });
+    expect(r.data).toEqual({ title: "عرس آل فلان", event_date: "2026-07-13", description: null });
+  });
+  // Owner 2026-12-30: the form is only title, date and description. Slug, category, source and rights note are never
+  // read from it, so an edit leaves the stored values unchanged (they are not in the update).
+  it("reads only title, occasion date and description", () => {
+    const r = readAlbumForm(fd({ category_id: "not-a-uuid", rights_note: "x" }));
+    expect(r.success).toBe(true);
+    expect(Object.keys(r.data!).sort()).toEqual(["description", "event_date", "title"]);
+  });
+  it("makes a valid album slug from the title, else from the date", () => {
+    const ok = /^[a-z0-9][a-z0-9-]{1,79}$/;
+    expect(albumSlug("عرس آل فلان", null)).toBe("ars-al-flan");
+    expect(albumSlug("ع", "2026-12-30")).toBe("album-2026-12-30");
+    expect(albumSlug("!!", null)).toMatch(ok);
+    expect(albumSlug("عرس ".repeat(60), null)).toMatch(ok);
   });
   // Owner request 2026-10-28: an album added today for an occasion a year ago; the date stays optional.
   it.each(["2025-10-28", "2019-01-01", "2026-10-28", "2027-06-01"])("accepts any occasion date (%s): past, today or future", (d) => {
@@ -29,11 +43,7 @@ describe("readAlbumForm", () => {
     expect(r.data).not.toHaveProperty("published_at");
   });
   it.each([
-    ["slug", "Bad Slug"],
-    ["slug", "-x"],
     ["title", "x"],
-    ["source_url", "http://facebook.com/x"],
-    ["source_url", "javascript:alert(1)"],
     ["event_date", "13/07/2026"],
   ])("rejects %s=%s", (k, v) => {
     expect(readAlbumForm(fd({ [k]: v })).success).toBe(false);
@@ -55,8 +65,8 @@ describe("album upload rules", () => {
   });
 });
 
-describe("category form + album category", () => {
-  it("accepts a category and an optional album category id", async () => {
+describe("category form", () => {
+  it("accepts a category; the album form no longer carries a category", async () => {
     const { readCategoryForm } = await import("./schema");
     const f = new FormData();
     f.set("title", "أعراس");
@@ -65,8 +75,7 @@ describe("category form + album category", () => {
     expect(readCategoryForm(f).data).toMatchObject({ slug: "weddings", is_published: true, sort_order: 100 });
     f.set("slug", "Bad");
     expect(readCategoryForm(f).success).toBe(false);
-    expect(readAlbumForm(fd({ category_id: "not-a-uuid" })).success).toBe(false);
-    expect(readAlbumForm(fd({ category_id: "" })).data?.category_id).toBeNull();
+    expect(readAlbumForm(fd({ category_id: "" })).data).not.toHaveProperty("category_id");
   });
   it("computes sha256 like the server", async () => {
     const { fileSha256 } = await import("./rules");

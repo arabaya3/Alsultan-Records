@@ -11,7 +11,9 @@ import { TAGS } from "@/lib/cache-tags";
 import { guard, ADMIN_ROLES } from "@/features/admin/guard";
 import { dbMessage, fail, FORBIDDEN, isUuid, ok, str, uuid, type ActionResult } from "@/features/admin/result";
 import { runPhotoJobs, runPhotoJobsIfIdle } from "@/features/photo-processing/runner";
-import { readAlbumForm, altTextSchema, readCategoryForm } from "./schema";
+import { readAlbumForm, altTextSchema, readCategoryForm, albumSlug, type AlbumForm } from "./schema";
+import { slugWithSuffix } from "@/lib/slug";
+import { leadingOrder } from "./reorder-merge";
 import { after } from "next/server";
 import { ALBUM_MAX_FILES_PER_BATCH, albumObjectPath, FORMATS, fmtMb, maxBytesFor, SHA256_RE, type FormatId } from "./rules";
 import { albumStore, type AlbumProvider } from "@/lib/album-storage";
@@ -22,7 +24,7 @@ import { ALBUM_BUCKET, ALBUM_MAX_PIXELS } from "./rules";
 import { CLIENT_VARIANT_MAX_BYTES, validDimensions, variantPaths, type VariantKey } from "./variant-rules";
 import { acceptClientVariants } from "./client-variant-accept";
 
-const SLUG_DUP = { "23505": "هذا المعرّف مستخدم لألبوم آخر." };
+const SLUG_DUP = { "23505": "تعذّر إنشاء معرّف فريد للألبوم. أعد المحاولة." };
 const CAT_DUP = { "23505": "هذا المعرّف مستخدم لتصنيف آخر." };
 // Generated types may lag the CMS migration (categories, soft delete, queue columns): use an untyped view.
 type SB = SupabaseClient;
@@ -72,11 +74,20 @@ export async function deleteCategory(_p: ActionResult, fd: FormData): Promise<Ac
 }
 
 // ------------------------------------------------------------------ albums
+/** New album (always a draft) with a slug made from its title; retried with a short suffix on a duplicate (23505). */
+async function insertAlbum(sb: SB, form: AlbumForm) {
+  const base = albumSlug(form.title, form.event_date);
+  const run = (slug: string) => sb.from("photo_albums").insert({ ...form, slug, is_published: false }).select("id").single();
+  let res = await run(base);
+  for (let i = 0; i < 3 && res.error?.code === "23505"; i++) res = await run(slugWithSuffix(base));
+  return res;
+}
+
 export async function createAlbum(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
   const parsed = readAlbumForm(fd);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
-  const { data, error } = await (await db()).from("photo_albums").insert({ ...parsed.data, is_published: false }).select("id").single();
+  const { data, error } = await insertAlbum(await db(), parsed.data);
   if (error || !data) return fail(dbMessage(error, SLUG_DUP));
   redirect(`/admin/albums/${data.id}`);
 }
@@ -87,7 +98,7 @@ export async function createAlbumDraft(fd: FormData): Promise<{ ok: boolean; id?
   if (!(await guard(ADMIN_ROLES))) return { ok: false, message: FORBIDDEN.message };
   const parsed = readAlbumForm(fd);
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "راجع الحقول." };
-  const { data, error } = await (await db()).from("photo_albums").insert({ ...parsed.data, is_published: false }).select("id").single();
+  const { data, error } = await insertAlbum(await db(), parsed.data);
   if (error || !data) return { ok: false, message: fail(dbMessage(error, SLUG_DUP)).message };
   updateTag(TAGS.albums);
   return { ok: true, id: data.id };
@@ -504,8 +515,7 @@ export async function setPhotoAlt(_p: ActionResult, fd: FormData): Promise<Actio
 async function renumber(sb: SB, albumId: string, orderedIds: string[]): Promise<string | null> {
   const { data: rows, error } = await allRowsResult((a, b) => sb.from("album_photos").select("id, sort_order").eq("album_id", albumId).is("deleted_at", null).order("sort_order").order("created_at").order("id").range(a, b));
   if (error || !rows) return dbMessage(error);
-  const known = new Set(rows.map((r) => r.id));
-  const order = [...orderedIds.filter((id) => known.has(id)), ...rows.map((r) => r.id).filter((id) => !orderedIds.includes(id))];
+  const order = leadingOrder(rows.map((r) => r.id as string), orderedIds);
   const current = new Map(rows.map((r) => [r.id, r.sort_order]));
   for (let k = 0; k < order.length; k++) {
     const want = (k + 1) * 10;

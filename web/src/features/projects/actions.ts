@@ -11,8 +11,8 @@ import { expirePublicProjects } from "@/features/publishing/public-cache";
 import { retractEventPublicCopies } from "@/features/publishing/server";
 import { cleanupMessage, processStorageCleanup } from "@/features/publishing/cleanup";
 import { Constants } from "@/types/database";
-
-const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+import { autoSlug, slugWithSuffix } from "@/lib/slug";
+import { createPriceQuote, readRequiredPrice } from "@/features/quotes/price-quote";
 
 const eventSchema = z.object({
   title: z.string().min(1, "العنوان مطلوب").max(200),
@@ -21,15 +21,6 @@ const eventSchema = z.object({
   venue: z.string().max(200).nullable(),
   city: z.string().max(120).nullable(),
   status: z.enum(Constants.public.Enums.event_status),
-  public_slug: z
-    .string()
-    .max(120)
-    .regex(SLUG_RE, "الرابط العام: أحرف إنجليزية صغيرة وأرقام وشرطات فقط")
-    .nullable(),
-  seo_title: z.string().max(120).nullable(),
-  seo_description: z.string().max(320).nullable(),
-  highlight: z.string().max(500).nullable(),
-  coverage_notes: z.string().max(5000).nullable(),
   production_note: z.string().max(5000).nullable(),
   equipment_note: z.string().max(5000).nullable(),
 });
@@ -42,16 +33,22 @@ function readEvent(fd: FormData) {
     venue: optStr(fd, "venue"),
     city: optStr(fd, "city"),
     status: str(fd, "status") || "planned",
-    public_slug: optStr(fd, "public_slug")?.toLowerCase() ?? null,
-    seo_title: optStr(fd, "seo_title"),
-    seo_description: optStr(fd, "seo_description"),
-    highlight: optStr(fd, "highlight"),
-    coverage_notes: optStr(fd, "coverage_notes"),
     production_note: optStr(fd, "production_note"),
     equipment_note: optStr(fd, "equipment_note"),
   });
 }
-const SLUG_TAKEN = { "23505": "الرابط العام مستخدم لمناسبة أخرى." };
+// The public page/SEO fields (public_slug, seo_*, highlight, coverage_notes) are no longer in the form (owner, 2026-12-30):
+// readEvent returns only the form's columns, so an update never wipes them. New events get a public_slug from the title.
+const SLUG_TAKEN = { "23505": "تعذّر إنشاء رابط عام فريد للمناسبة. أعد المحاولة." };
+const PRICE_SAVE_FAILED = "حُفظت المناسبة لكن تعذّر حفظ السعر. أضفه من «عروض الأسعار».";
+
+/** Tries the title's slug, then up to 3 suffixed variants on a unique violation (23505). */
+async function withEventSlug<R extends { error: { code?: string } | null }>(title: string, date: string | null, run: (slug: string) => PromiseLike<R>): Promise<R> {
+  const base = autoSlug(title, "event", date).slice(0, 120).replace(/-+$/g, "");
+  let res = await run(base);
+  for (let i = 0; i < 3 && res.error?.code === "23505"; i++) res = await run(slugWithSuffix(base));
+  return res;
+}
 
 const newCustomerSchema = z.object({
   full_name: z.string().min(1, "اكتب اسم العميل الجديد").max(200),
@@ -62,26 +59,35 @@ const newCustomerSchema = z.object({
 export async function createEvent(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
   const parsed = readEvent(fd);
+  const price = readRequiredPrice(fd);
   // «+ عميل جديد» (migration 0049): the customer and the event are saved together, or neither is.
   if (fd.get("customer_mode") === "new") {
     const c = newCustomerSchema.safeParse({ full_name: str(fd, "new_full_name"), phone: optStr(fd, "new_phone"), email: optStr(fd, "new_email") });
     if (!c.success) return fail(c.error.issues[0]?.message ?? "راجع بيانات العميل.");
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
+    if ("error" in price) return fail(price.error);
+    const ev = parsed.data;
     const sb = await createClient();
-    const { data, error } = await sb.rpc("create_event_with_customer", { p_customer: c.data, p_event: parsed.data });
+    const { data, error } = await withEventSlug(ev.title, ev.event_date, async (slug) =>
+      sb.rpc("create_event_with_customer", { p_customer: c.data, p_event: { ...ev, public_slug: slug } }),
+    );
     if (error || !data) return fail(dbMessage(error, SLUG_TAKEN));
+    const { data: row } = await sb.from("events").select("customer_id").eq("id", data).maybeSingle();
+    const priceErr = row ? await createPriceQuote(sb, row.customer_id, data, price.minor, `سعر المناسبة: ${ev.title}`.slice(0, 500)) : true;
+    if (priceErr) return fail(PRICE_SAVE_FAILED);
     redirect(`/admin/events/${data}`);
   }
   const customerId = uuid(fd, "customer_id");
   if (!customerId) return fail("اختر العميل.");
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
+  if ("error" in price) return fail(price.error);
+  const ev = parsed.data;
   const sb = await createClient();
-  const { data, error } = await sb
-    .from("events")
-    .insert({ ...parsed.data, customer_id: customerId })
-    .select("id")
-    .single();
+  const { data, error } = await withEventSlug(ev.title, ev.event_date, async (slug) =>
+    sb.from("events").insert({ ...ev, public_slug: slug, customer_id: customerId }).select("id").single(),
+  );
   if (error || !data) return fail(dbMessage(error, SLUG_TAKEN));
+  if (await createPriceQuote(sb, customerId, data.id, price.minor, `سعر المناسبة: ${ev.title}`.slice(0, 500))) return fail(PRICE_SAVE_FAILED);
   redirect(`/admin/events/${data.id}`);
 }
 
@@ -93,7 +99,7 @@ export async function updateEvent(_p: ActionResult, fd: FormData): Promise<Actio
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
   const sb = await createClient();
   const { error } = await sb.from("events").update(parsed.data).eq("id", id);
-  if (error) return fail(dbMessage(error, { ...SLUG_TAKEN, "23514": "لا يمكن إزالة الرابط العام لمناسبة منشورة. أوقف النشر أولاً." }));
+  if (error) return fail(dbMessage(error));
   expirePublicProjects(); // a published event's public page/lists/sitemap must not stay stale
   refresh();
   return ok("حُفظت المناسبة.");
@@ -160,6 +166,16 @@ export async function setPublication(_p: ActionResult, fd: FormData): Promise<Ac
   const order = orderRaw ? Number.parseInt(orderRaw, 10) : undefined;
   if (orderRaw && (!Number.isFinite(order) || (order ?? 0) < 0 || (order ?? 0) > 10000)) return fail("ترتيب العرض غير صالح.");
   const sb = await createClient();
+  // Events created before the slug left the form may have none: give one from the title before publishing.
+  if (publish) {
+    const { data: ev } = await sb.from("events").select("title, event_date, public_slug").eq("id", id).maybeSingle();
+    if (ev && !ev.public_slug) {
+      const { error: slugErr } = await withEventSlug(ev.title, ev.event_date, async (slug) =>
+        sb.from("events").update({ public_slug: slug }).eq("id", id).is("public_slug", null).select("id").maybeSingle(),
+      );
+      if (slugErr) return fail(dbMessage(slugErr, SLUG_TAKEN));
+    }
+  }
   const { error } = await sb.rpc("set_event_publication", {
     p_event_id: id,
     p_publish: publish,

@@ -14,6 +14,21 @@ export function moveToStart(order: ReorderItem[], picked: ReadonlySet<string>): 
   return [...order.filter((o) => picked.has(o.id)), ...order.filter((o) => !picked.has(o.id))];
 }
 
+/** Full album order when `leading` ids go first (in their given order); unknown ids are ignored and every other photo
+ *  keeps its current relative order after them. Used by the server's renumbering. */
+export function leadingOrder(current: readonly string[], leading: readonly string[]): string[] {
+  const known = new Set(current);
+  const first = [...new Set(leading)].filter((id) => known.has(id));
+  const picked = new Set(first);
+  return [...first, ...current.filter((id) => !picked.has(id))];
+}
+
+/** «رفع صور العريس»: the groom photos that lead the album — earlier groom photos first, then this batch (in upload
+ *  order), without duplicates. The result is sent as the leading ids of the album order. */
+export function groomFirst(earlier: readonly string[], batch: readonly string[]): string[] {
+  return [...new Set([...earlier, ...batch])];
+}
+
 /** «ترتيب حسب وقت التصوير»: oldest first; photos without a capture time keep their order after the dated ones. */
 export function byTakenAt(order: ReorderItem[]): ReorderItem[] {
   const dated = order.filter((o) => o.takenAt).sort((a, b) => a.takenAt!.localeCompare(b.takenAt!));
