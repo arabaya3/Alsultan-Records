@@ -12,7 +12,7 @@ import { cleanSearch, one, pageOf, PAGE_SIZE, rangeOf, type IdParams, type SP } 
 import { fmtDate } from "@/features/admin/format";
 import { BOOKING_STATUS, CONTRACT_STATUS, EVENT_STATUS, eventTypeLabel, QUOTE_STATUS, REVIEW_STATUS } from "@/features/admin/labels";
 import { formatMinor } from "@/features/admin/money";
-import { dateFilterParams, hasDateFilter, nextDay, parseCustomerDateFilter } from "./date-filter";
+import { parseSearchDate } from "./search-date";
 import { isUuid } from "@/features/admin/result";
 import { loadLists } from "@/features/options/queries";
 import { selectOptions } from "@/features/options/lists";
@@ -28,31 +28,33 @@ export async function CustomersList({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const q = cleanSearch(one(sp.q));
   const page = pageOf(sp.page);
-  const df = parseCustomerDateFilter({ by: one(sp.by), from: one(sp.from), to: one(sp.to) });
-  const dated = hasDateFilter(df);
+  // A date (or month) typed in the search box matches customers with an event on that day (or in that month).
+  const dateRange = parseSearchDate(one(sp.q));
   const sb = await createClient();
   let query = sb.from("customers").select(CUSTOMER_COLS, { count: "exact" }).order("created_at", { ascending: false });
-  if (q) query = query.or(`full_name.ilike.*${q}*,phone.ilike.*${q}*,email.ilike.*${q}*`);
   let eventIdsError = false;
-  if (dated && df.by === "created") {
-    if (df.from) query = query.gte("created_at", df.from);
-    if (df.to) query = query.lt("created_at", nextDay(df.to));
-  } else if (dated) {
-    // Customers with at least one (non-trashed) event in the range.
-    let ev = sb.from("events").select("customer_id").is("deleted_at", null).limit(EVENT_FILTER_MAX);
-    if (df.from) ev = ev.gte("event_date", df.from);
-    if (df.to) ev = ev.lte("event_date", df.to);
-    const r = await ev;
+  if (dateRange) {
+    const r = await sb
+      .from("events")
+      .select("customer_id")
+      .is("deleted_at", null)
+      .gte("event_date", dateRange.from)
+      .lte("event_date", dateRange.to)
+      .limit(EVENT_FILTER_MAX);
     eventIdsError = !!r.error;
-    const ids = [...new Set((r.data ?? []).map((e) => e.customer_id))];
+    const ids = [...new Set((r.data ?? []).map((e) => e.customer_id).filter((id): id is string => isUuid(id)))];
     // No match: filter on an impossible id so count/pagination stay correct (0).
     query = query.in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+  } else if (q) {
+    query = query.or(`full_name.ilike.*${q}*,phone.ilike.*${q}*,email.ilike.*${q}*`);
   }
   const res = await query.range(...rangeOf(page));
   const { data, count } = res;
   const error = res.error || eventIdsError;
-  const params = { q, ...dateFilterParams(df) };
-  const filtered = Boolean(q || dated);
+  // Keep the typed date as written (cleanSearch would turn 31.12.2026 into 31 12 2026); it was validated above.
+  const shownQ = dateRange ? one(sp.q).trim() : q;
+  const params = { q: shownQ };
+  const filtered = Boolean(q);
   const cols = "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_7rem_8rem_7.5rem_10rem]";
   return (
     <>
@@ -65,35 +67,14 @@ export async function CustomersList({ searchParams }: { searchParams: SP }) {
           </Link>
         }
       />
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <SearchBox base="/admin/customers" q={q} params={params} placeholder="ابحث بالاسم أو الهاتف أو البريد" />
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <SearchBox base="/admin/customers" q={shownQ} params={params} placeholder="ابحث بالاسم أو الهاتف أو البريد أو تاريخ المناسبة" />
         {!error ? (
           <p className="text-sm text-adm-muted" data-testid="customers-count">
             {(count ?? 0).toLocaleString("en-US")} عميل
           </p>
         ) : null}
       </div>
-      <form action="/admin/customers" method="get" className="mb-5 flex flex-wrap items-end gap-3" aria-label="تصفية العملاء بالتاريخ" data-testid="customers-date-filter">
-        {q ? <input type="hidden" name="q" value={q} /> : null}
-        <Field label="حسب">
-          <select name="by" defaultValue={df.by} className={inputCls}>
-            <option value="event">تاريخ المناسبة</option>
-            <option value="created">تاريخ الإضافة</option>
-          </select>
-        </Field>
-        <Field label="من">
-          <input name="from" type="date" defaultValue={df.from} className={inputCls} />
-        </Field>
-        <Field label="إلى">
-          <input name="to" type="date" defaultValue={df.to} className={inputCls} />
-        </Field>
-        <button type="submit" className={btn("ghost", "min-h-11")}>تصفية</button>
-        {dated ? (
-          <Link href={q ? `/admin/customers?q=${encodeURIComponent(q)}` : "/admin/customers"} className={btn("ghost", "min-h-11")}>
-            إلغاء التصفية
-          </Link>
-        ) : null}
-      </form>
       {error ? (
         <LoadError what="العملاء" />
       ) : data?.length ? (
@@ -177,7 +158,7 @@ export async function CustomersList({ searchParams }: { searchParams: SP }) {
         </>
       ) : (
         <div className="rounded-2xl border border-adm-ink/10 bg-adm-card">
-          <EmptyState icon={<IconUsers size={40} />} title={filtered ? "لا يوجد عملاء مطابقون" : "لا يوجد عملاء بعد"} body={filtered ? "جرّب البحث أو نطاق التاريخ بطريقة أخرى." : "أضف أول عميل من «عميل جديد»."} />
+          <EmptyState icon={<IconUsers size={40} />} title={filtered ? "لا يوجد عملاء مطابقون" : "لا يوجد عملاء بعد"} body={filtered ? "جرّب البحث بكلمة أو تاريخ آخر." : "أضف أول عميل من «عميل جديد»."} />
         </div>
       )}
     </>
