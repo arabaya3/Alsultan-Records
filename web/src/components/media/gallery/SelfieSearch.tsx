@@ -172,7 +172,7 @@ export function SelfieSearch({
               موافق، افتح الكاميرا
             </button>
             <button type="button" data-selfie-file onClick={() => fileRef.current?.click()} className={buttonClasses({ variant: "outline", className: "w-full" })}>
-              موافق، صوّر أو اختر صورة من جهازك
+              موافق، اختر صورة من الاستوديو
             </button>
           </div>
         </>
@@ -205,12 +205,12 @@ export function SelfieSearch({
             جرّب مرة ثانية بالكاميرا
           </button>
           <button type="button" onClick={() => fileRef.current?.click()} className={buttonClasses({ variant: "outline", className: "w-full" })}>
-            صوّر أو اختر صورة من جهازك
+            اختر صورة من الاستوديو
           </button>
         </div>
       ) : null}
 
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e)} />
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void onFile(e)} />
     </>
   );
   if (inline)
