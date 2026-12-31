@@ -200,18 +200,16 @@ export async function PackageEditPage({ params, searchParams }: { params: IdPara
   const isNew = id === "new";
   if (!isNew && !isUuid(id)) return <CmsLoadError what="البكج" />;
   const sb = await cms();
-  const [row, items, photos, linked, groupsRes] = await Promise.all([
+  const [row, items, photos, groupsRes] = await Promise.all([
     isNew ? Promise.resolve({ data: null, error: null }) : sb.from("packages").select(PACKAGE_COLS).eq("id", id).maybeSingle(),
     isNew ? Promise.resolve({ data: [] }) : sb.from("package_items").select("label, sort_order").eq("package_id", id).order("sort_order"),
     pickPhotos(sb),
-    isNew ? Promise.resolve({ data: [] }) : sb.from("offers").select("id, title").eq("package_id", id).order("sort_order"),
     sb.from("packages").select("group_label").not("group_label", "is", null),
   ]);
   const groups = Array.from(new Set(((groupsRes.data ?? []) as { group_label: string }[]).map((g) => g.group_label)));
   if (row.error || (!isNew && !row.data)) return <CmsLoadError error={row.error} what="البكج" />;
   const p = row.data as PackageDb | null;
   const b = p ? packageBadge(p) : null;
-  const offers = (linked.data ?? []) as { id: string; title: string }[];
   return (
     <>
       <PageHeader
@@ -293,20 +291,6 @@ export async function PackageEditPage({ params, searchParams }: { params: IdPara
       </Card>
       {p ? (
         <div className="mt-4 space-y-4">
-          {offers.length ? (
-            <Card title="عروض مرتبطة بهذا البكج">
-              <ul className="list-disc ps-5 text-sm" data-testid="package-linked-offers">
-                {offers.map((o) => (
-                  <li key={o.id}>
-                    <Link href={`/admin/content/offers/${o.id}`} className="underline underline-offset-4">
-                      {o.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-[13px] text-adm-muted">العروض تشير للبكج فقط؛ تعديلها أو انتهاؤها لا يغيّر البكج.</p>
-            </Card>
-          ) : null}
           <Card title="حذف">
             <ActionForm action={deleteRow} submitLabel="حذف البكج نهائياً" kind="danger" confirm={{ title: "حذف هذا البكج؟", body: "الأفضل «إخفاء» إذا أردت الاحتفاظ به. العروض المرتبطة تبقى بدون ربط.", confirmLabel: "حذف" }}>
               <input type="hidden" name="table" value="packages" />

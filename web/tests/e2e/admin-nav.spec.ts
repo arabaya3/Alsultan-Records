@@ -22,21 +22,18 @@ test("N1: admin sees the groups (اليوم، الموقع، الزبائن، ا
   for (const g of ["الموقع", "الزبائن"]) await expect(nav.getByText(g, { exact: true })).toBeVisible();
   // «الإدارة» lists only switched-on modules: none by default, so the group is not shown.
   await expect(nav.getByText("الإدارة", { exact: true })).toHaveCount(0);
-  for (const l of ["اليوم", "الصفحة الرئيسية", "الفيديوهات", "الألبومات", "البكجات", "العروض", "الإعلانات", "الإعدادات"])
+  for (const l of ["اليوم", "الصفحة الرئيسية", "الفيديوهات", "الألبومات", "البكجات", "الإعلانات", "الإعدادات"])
     await expect(nav.getByRole("link", { name: l, exact: true })).toHaveCount(1);
   // Moved inside a page: process steps (from «الصفحة الرئيسية»), studio details, account, users, backups (settings tabs).
   // «القائمة العلوية» moved into the settings tabs (design handoff).
-  for (const gone of ["نظرة عامة", "ألبومات الموقع", "القائمة العلوية", "الخدمات وطريقة الشغل", "كل المحتوى", "تصنيفات الفيديو", "طريقة شغلنا", "طريقة الشغل", "الهوية ومعلومات النشاط", "القائمة والأقسام", "إعدادات اللوحة", "حسابي وكلمة السر", "النسخ الاحتياطي", "المستخدمون والصلاحيات", "العروض والإعلانات", "ألبومات الصور"])
+  for (const gone of ["نظرة عامة", "ألبومات الموقع", "القائمة العلوية", "الخدمات وطريقة الشغل", "كل المحتوى", "تصنيفات الفيديو", "طريقة شغلنا", "طريقة الشغل", "الهوية ومعلومات النشاط", "القائمة والأقسام", "إعدادات اللوحة", "حسابي وكلمة السر", "النسخ الاحتياطي", "المستخدمون والصلاحيات", "العروض والإعلانات", "ألبومات الصور", "العروض"])
     await expect(nav.getByRole("link", { name: gone, exact: true })).toHaveCount(0);
   // Default modules: customers/events/calendar only.
   for (const l of ["العملاء", "المناسبات", "التقويم"]) await expect(nav.getByRole("link", { name: l, exact: true })).toBeVisible();
   for (const l of ["المالية", "طلبات الحجز", "العقود"]) await expect(nav.getByRole("link", { name: l, exact: true })).toHaveCount(0);
 
   // In-page tabs: both directions, aria-current on the active one.
-  for (const [parent, child, childLabel] of [
-    ["/admin/videos", "/admin/videos/categories", "التصنيفات"],
-    ["/admin/content/offers", "/admin/content/announcements", "الإعلانات"],
-  ] as const) {
+  for (const [parent, child, childLabel] of [["/admin/videos", "/admin/videos/categories", "التصنيفات"]] as const) {
     await page.goto(`${BASE}${parent}`);
     const tabs = page.getByTestId("page-tabs");
     await expect(tabs.locator('[aria-current="page"]')).toHaveAttribute("href", parent);
@@ -44,6 +41,14 @@ test("N1: admin sees the groups (اليوم، الموقع، الزبائن، ا
     await page.waitForURL((u) => u.pathname === child);
     await expect(page.getByTestId("page-tabs").locator('[aria-current="page"]')).toHaveAttribute("href", child);
   }
+  // The offers admin section was removed (packages replace it, 2026-12-31): old URLs land on the packages list, and
+  // the announcements page has no tabs any more.
+  for (const old of ["/admin/content/offers", "/admin/content/offers/new"]) {
+    await page.goto(`${BASE}${old}`);
+    await expect(page).toHaveURL(/\/admin\/content\/packages$/);
+  }
+  await page.goto(`${BASE}/admin/content/announcements`);
+  await expect(page.getByTestId("page-tabs")).toHaveCount(0);
   // The services admin screens were removed: old URLs land on the process page, which has no tabs any more.
   for (const old of ["/admin/content/services", "/admin/content/services/new"]) {
     await page.goto(`${BASE}${old}`);
@@ -141,13 +146,13 @@ test("N4: «اليوم» in the design: greeting and date, quick «+» buttons, 
   await expect(page.getByRole("heading", { level: 1, name: "أهلاً بك في لوحة السلطان" })).toBeVisible();
   await expect(page.getByTestId("today-date")).toHaveText(/^\S+ \d{1,2} \S+( \S+)? \d{4}$/); // «الاثنين 30 تشرين الثاني 2026», Latin digits
   const qa = page.getByTestId("quick-actions");
-  for (const [label, href] of [["+ فيديو", "/admin/videos"], ["+ ألبوم صور", "/admin/albums/new"], ["+ عرض", "/admin/content/offers/new"], ["+ مناسبة", "/admin/events/new"]] as const)
+  for (const [label, href] of [["+ فيديو", "/admin/videos"], ["+ ألبوم صور", "/admin/albums/new"], ["+ مناسبة", "/admin/events/new"]] as const)
     await expect(qa.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
   await expect(page.getByRole("heading", { level: 2, name: "يحتاج انتباهك" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "مناسبات هذا الأسبوع" })).toBeVisible();
   const stats = page.getByTestId("site-status").getByRole("link");
-  await expect(stats).toHaveCount(4);
-  for (const [i, label] of ["عروض جارية", "ألبومات منشورة", "فيديو منشور", "بكجات منشورة"].entries()) await expect(stats.nth(i)).toContainText(label);
+  await expect(stats).toHaveCount(3);
+  for (const [i, label] of ["ألبومات منشورة", "فيديو منشور", "بكجات منشورة"].entries()) await expect(stats.nth(i)).toContainText(label);
   // The top bar keeps «افتح الموقع ↗».
   await expect(page.getByRole("link", { name: /افتح الموقع/ })).toHaveAttribute("href", "/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);

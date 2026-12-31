@@ -9,7 +9,6 @@ const SOURCES = [
   ["/admin/videos", "showcase_videos"],
   ["/admin/albums", "photo_albums"],
   ["/admin/content/packages", "packages"],
-  ["/admin/content/offers", "offers"],
   ["/admin/content/announcements", "announcements"],
 ] as const;
 

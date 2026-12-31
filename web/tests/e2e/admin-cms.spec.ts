@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { anon, BASE, db, newLoggedIn, openRowMenu, refreshPublicCache, reveal, setHiddenSlug } from "./qa-helpers";
+import { anon, BASE, db, newLoggedIn, refreshPublicCache, reveal } from "./qa-helpers";
 
 /**
  * Owner content area («محتوى الموقع»). Runs against a PRODUCTION build (cache components + updateTag), e.g.
@@ -19,11 +19,6 @@ let navBefore: { id: string; label: string } | null = null;
 let navRetired: { id: string; label: string } | null = null;
 
 const msg = (p: Page, testId: string) => p.getByTestId(testId).getByTestId("action-msg");
-const yesterday = () => {
-  const d = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hebron" }).format(new Date()));
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
-};
 /** Public pages are cached for a day (offers until the next Hebron midnight); admin saves expire the tags at once. */
 async function publicText(page: Page, path: string) {
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
@@ -70,53 +65,11 @@ test("C1: identity edit appears on the public site without a deploy", async ({ b
 // C2 (service create -> reorder -> hide) was removed with the services screens; see C5b and admin-nav N1 for the
 // new contract (old admin URLs redirect, the stored nav link is retired, the public pages redirect to /packages).
 
-test("C3: offer create -> pin -> expire by date disappears from public", async ({ browser }) => {
-  const page = await newLoggedIn(browser, "admin", "/admin/content/offers/new");
-  const form = page.getByTestId("offer-form");
-  await form.locator('input[name="title"]').fill(OFFER.title);
-  await setHiddenSlug(page, OFFER.slug);
-  await form.locator('input[name="items"]').first().fill("ساعتان تصوير");
-  await form.locator('input[name="price"]').fill("1500");
-  await form.locator('input[name="show_price"]').check();
-  await form.getByRole("button", { name: "معاينة" }).click();
-  await page.waitForURL(/\/preview$/);
-  await expect(page.getByTestId("offer-preview")).toContainText(OFFER.title);
-  await page.getByRole("button", { name: "نشر" }).click();
-  const row = async () => (await db.from("offers").select("id, status, pinned_home").eq("slug", OFFER.slug).single()).data!;
-  await expect.poll(async () => (await row()).status).toBe("published");
-
-  await page.goto(`${BASE}/admin/content/offers`);
-  const r = page.getByTestId("offer-row").filter({ hasText: OFFER.title });
-  await expect(r.getByTestId("offer-status")).toContainText("ساري");
-  // the row actions are in its «⋯» menu, beside the row text (admin redesign)
-  const item = page.getByTestId("offers-list").locator("li").filter({ has: r });
-  await openRowMenu(item);
-  await item.getByRole("button", { name: "تثبيت", exact: true }).click();
-  await expect.poll(async () => (await row()).pinned_home).toBe(true);
-  await expect.poll(() => publicText(page, "/offers"), { timeout: 20_000 }).toContain(OFFER.title);
-
-  // Expire through the secret-key fixture (no admin action -> no tag update): RLS hides it at once and the admin
-  // lists it as ended. The cached public list is rebuilt at the next Hebron midnight (cache-life.ts, unit-tested in
-  // cache-policy.test.ts) — a test cannot wait for midnight, so the rebuild is triggered the other documented way, an
-  // admin save of the offers heading (unchanged), and the rebuilt list must no longer carry the ended offer.
-  await db.from("offers").update({ starts_on: null, ends_on: yesterday() }).eq("slug", OFFER.slug);
-  expect((await anon().from("offers").select("id").eq("slug", OFFER.slug)).data).toHaveLength(0);
-  await page.goto(`${BASE}/admin/content/offers`);
-  await expect(page.getByTestId("offer-row").filter({ hasText: OFFER.title }).getByTestId("offer-status")).toContainText("منتهي");
-  expect(await publicText(page, "/offers")).toContain(OFFER.title); // still the cached list: nothing has refreshed it yet
-  await page.goto(`${BASE}/admin/content/offers`);
-  const heading = await reveal(page, "section-intro-offers"); // in the «عنوان قسم العروض» dialog
-  await heading.getByRole("button", { name: "حفظ" }).click();
-  await expect(heading.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
-  await expect.poll(() => publicText(page, "/offers"), { timeout: 20_000, intervals: [1_000] }).not.toContain(OFFER.title);
-  expect((await page.request.get(`${BASE}/offers/${OFFER.slug}`)).status()).toBe(404);
-  await page.context().close();
-});
+// C3 (offer create -> pin -> expire) was removed with the admin offers section (2026-12-31; packages replace it).
 
 test("C4: announcement linked to an offer", async ({ browser }) => {
   test.setTimeout(300_000); // waits up to ~200 s for the public offers cache (see below)
-  // Fresh active offer for the link (C3 left OFFER expired; a brand-new published offer avoids depending on
-  // the previous offer's cached "expired" state).
+  // A fresh published offer for the link, written straight to the database (the offers admin was removed).
   const c4Slug = `${OFFER.slug}-c4`;
   await db.from("offers").delete().eq("slug", c4Slug);
   expect((await db.from("offers").insert({ slug: c4Slug, title: "[E2E] عرض للإعلان", status: "published" })).error).toBeNull();
@@ -137,20 +90,20 @@ test("C4: announcement linked to an offer", async ({ browser }) => {
         await page.goto(`${BASE}/`);
         return page.locator("[data-announcement-link]").filter({ hasText: ANN_TEXT }).getAttribute("href").catch(() => null);
       },
-      // The offer was re-activated with the secret key above (bypassing admin updateTag), so the public offers
-      // cache can keep it "expired" until cacheLife("minutes") lapses — same wait as C3.
+      // The offer was written with the secret key above (bypassing admin updateTag), so the public offers
+      // cache can miss it until cacheLife("minutes") lapses.
       { timeout: 200_000, intervals: [5_000] },
     )
     .toBe(`/offers/${c4Slug}`);
-  // Clean up THROUGH THE ADMIN so the public cache is invalidated. A direct DB delete left the announcement in
-  // cached pages linking to a deleted offer; the link prefetch 404 then failed public.spec's console check.
+  // Clean up the announcement THROUGH THE ADMIN so the public cache is invalidated. A direct DB delete left the
+  // announcement in cached pages linking to a deleted offer; the link prefetch 404 then failed public.spec's console
+  // check. The offer itself goes straight from the database (no offers admin since 2026-12-31) once nothing links it.
   const annId = (await db.from("announcements").select("id").eq("text", ANN_TEXT).single()).data!.id;
-  for (const [path, label] of [[`/admin/content/announcements/${annId}`, "حذف الإعلان"], [`/admin/content/offers/${offerId}`, "حذف العرض نهائياً"]]) {
-    await page.goto(`${BASE}${path}`);
-    await page.getByRole("button", { name: label }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "حذف" }).click();
-    await page.waitForURL((u) => !u.pathname.endsWith(path.split("/").pop()!));
-  }
+  await page.goto(`${BASE}/admin/content/announcements/${annId}`);
+  await page.getByRole("button", { name: "حذف الإعلان" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "حذف" }).click();
+  await page.waitForURL((u) => !u.pathname.endsWith(annId));
+  await db.from("offers").delete().eq("slug", c4Slug);
   expect((await db.from("announcements").select("id").eq("text", ANN_TEXT)).data).toHaveLength(0);
   expect((await db.from("offers").select("id").eq("slug", c4Slug)).data).toHaveLength(0);
   await expect.poll(async () => (await (await fetch(`${BASE}/`)).text()).includes(c4Slug), { timeout: 15_000 }).toBe(false);

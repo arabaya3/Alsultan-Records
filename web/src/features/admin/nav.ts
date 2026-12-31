@@ -76,7 +76,6 @@ export const NAV: NavGroup[] = [
       { href: "/admin/videos", label: "الفيديوهات", roles: A },
       { href: "/admin/albums", label: "الألبومات", roles: A },
       { href: "/admin/content/packages", label: "البكجات", roles: A },
-      { href: "/admin/content/offers", label: "العروض", roles: A },
       { href: "/admin/content/announcements", label: "الإعلانات", roles: A },
       { href: "/admin/stats", label: "الإحصائيات", roles: A },
     ],

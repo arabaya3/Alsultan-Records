@@ -184,14 +184,21 @@ async function withAdminBrowser<T>(browser: Browser, fn: (b: Browser) => Promise
  * Public pages are cached for a day and refreshed by the admin's own saves (cache tags, src/lib/cache-tags.ts); the
  * timed refresh is only a safety net (the next Hebron midnight for offers and announcements). A fixture written
  * straight to the database therefore stays invisible to visitors until an admin save expires the tags. This does what
- * the owner's next save would do: it re-saves three admin forms UNCHANGED (offers heading, process heading, home
- * page), which expires nav, sections, offers, announcements, process steps, business settings and videos.
+ * the owner's next save would do: it re-saves two admin forms UNCHANGED (process heading, home page) and saves a
+ * throwaway HIDDEN announcement (removed straight after; never shown to visitors), which together expire nav, sections,
+ * announcements, process steps, business settings and videos. (Until 2026-12-31 an unchanged save of the offers
+ * heading did the announcements part; the offers admin was removed.)
  */
 export async function refreshPublicCache(browser: Browser) {
   await withAdminBrowser(browser, async (b) => {
-    const page = await newLoggedIn(b, "owner", "/admin/content/offers");
+    const page = await newLoggedIn(b, "owner", "/admin/content/announcements/new");
+    const marker = `[E2E] تحديث الكاش ${Date.now().toString(36)}`;
+    const ann = page.getByTestId("announcement-form");
+    await ann.locator('input[name="text"]').fill(marker);
+    await ann.getByRole("button", { name: "حفظ مخفياً", exact: true }).click();
+    await page.waitForURL(/\/admin\/content\/announcements\/[0-9a-f-]{36}/);
+    await db.from("announcements").delete().eq("text", marker);
     for (const [url, id] of [
-      ["/admin/content/offers", "section-intro-offers"],
       ["/admin/content/process", "section-intro-process"],
       ["/admin/content/home", "home-form"],
     ]) {
@@ -257,7 +264,7 @@ export async function lockTable(table: string): Promise<{ release: () => Promise
 }
 
 /**
- * Admin redesign: some forms open in a centred dialog («إضافة فيديو», «عنوان قسم العروض», «تعديل» of a menu link…).
+ * Admin redesign: some forms open in a centred dialog («إضافة فيديو», «تعديل» of a menu link…).
  * Opens the dialog that holds the form `formTestId` (its opener is `${dialogTestId}-open`) when the form is not visible
  * yet, and returns the form. Pages without a dialog are unaffected.
  */

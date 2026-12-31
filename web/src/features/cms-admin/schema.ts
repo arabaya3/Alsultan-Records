@@ -170,30 +170,6 @@ const money = z
     return Math.round(Number(v) * 100);
   });
 
-export const offerSchema = z
-  .object({
-    title: reqText(120, "عنوان العرض", 2),
-    slug,
-    description: optText(LONG_TEXT, "الوصف"),
-    image_photo_id: optUuid,
-    price_minor: money,
-    currency: z.enum(["ILS", "USD", "JOD"], { message: "عملة غير مدعومة" }),
-    show_price: z.boolean(),
-    starts_on: optDate,
-    ends_on: optDate,
-    terms: optText(LONG_TEXT, "الشروط"),
-    whatsapp_message: optText(LONG_TEXT, "رسالة واتساب"),
-    status: z.enum(["draft", "published", "archived"]),
-    pinned_home: z.boolean(),
-    target_month: optInt(1, 12, "الشهر المستهدف"),
-    target_year: optInt(2000, 2100, "السنة المستهدفة"),
-    package_id: optUuid,
-    items: z.array(reqText(LONG_TEXT, "بند العرض")).max(20, "بنود كثيرة (20 حداً أقصى)"),
-  })
-  .refine((v) => (v.target_month === null) === (v.target_year === null), { message: "اختر الشهر والسنة المستهدفين معاً، أو اتركهما فارغين." })
-  .refine((v) => !v.starts_on || !v.ends_on || v.ends_on >= v.starts_on, { message: "تاريخ النهاية يجب أن يكون بعد البداية أو مساوياً لها." })
-  .refine((v) => !v.show_price || v.price_minor !== null, { message: "أدخل السعر أو ألغِ «إظهار السعر»." });
-
 export const packageSchema = z
   .object({
     title: reqText(120, "اسم البكج", 2),
@@ -261,5 +237,4 @@ export function suggestSlug(input: string): string {
     .slice(0, 60);
 }
 
-export const defaultOfferMessage = (title: string) => `مرحباً، بدي أستفسر عن عرض: ${title}`;
 export const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? "راجع الحقول.";

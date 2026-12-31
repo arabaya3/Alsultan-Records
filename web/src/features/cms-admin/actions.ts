@@ -15,7 +15,6 @@ import {
   identitySchema,
   keyOrderSchema,
   navItemSchema,
-  offerSchema,
   packageSchema,
   orderSchema,
   sectionIntroSchema,
@@ -71,10 +70,9 @@ const bool = (fd: FormData, k: string) => fd.get(k) === "on" || fd.get(k) === "1
 const all = (fd: FormData, k: string) => Array.from(new Set(fd.getAll(k).map(String).filter(Boolean)));
 
 // Ordered tables an action may renumber (never user-controlled).
-type OrderedTable = "process_steps" | "offers" | "packages" | "announcements" | "nav_items";
+type OrderedTable = "process_steps" | "packages" | "announcements" | "nav_items";
 const ORDER_TAGS: Record<OrderedTable, CacheTag[]> = {
   process_steps: T.process,
-  offers: T.offers,
   packages: T.packages,
   announcements: T.announcements,
   nav_items: T.nav,
@@ -130,10 +128,9 @@ export async function setVisible(_p: ActionResult, fd: FormData): Promise<Action
   return ok(on ? "أصبح ظاهراً في الموقع." : "أُخفي من الموقع.");
 }
 
-const DELETABLE = { process_steps: T.process, offers: T.offers, packages: T.packages, announcements: T.announcements } as const;
+const DELETABLE = { process_steps: T.process, packages: T.packages, announcements: T.announcements } as const;
 const BACK: Record<keyof typeof DELETABLE, string> = {
   process_steps: "/admin/content/process",
-  offers: "/admin/content/offers",
   packages: "/admin/content/packages",
   announcements: "/admin/content/announcements",
 };
@@ -178,7 +175,7 @@ export async function saveHome(_p: ActionResult, fd: FormData): Promise<ActionRe
   return ok(DRAFT_SAVED);
 }
 
-/** Section title/intro only (process / offers pages). */
+/** Section title/intro only (process page). */
 export async function saveSectionIntro(_p: ActionResult, fd: FormData): Promise<ActionResult> {
   if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
   const parsed = sectionIntroSchema.safeParse({ key: str(fd, "key"), title: str(fd, "title"), intro: str(fd, "intro") });
@@ -295,88 +292,6 @@ export async function saveStep(_p: ActionResult, fd: FormData): Promise<ActionRe
   }
   publish(...T.process);
   return ok(id ? "حُفظت الخطوة." : "أُضيفت الخطوة.");
-}
-
-// ------------------------------------------------------------------ offers
-function readOffer(fd: FormData) {
-  const intent = str(fd, "intent");
-  const status = intent === "publish" ? "published" : intent === "draft" ? "draft" : intent === "archive" ? "archived" : str(fd, "status") || "draft";
-  return offerSchema.safeParse({
-    title: str(fd, "title"),
-    slug: str(fd, "slug"),
-    description: str(fd, "description"),
-    image_photo_id: str(fd, "image_photo_id"),
-    price_minor: str(fd, "price"),
-    currency: str(fd, "currency") || "ILS",
-    show_price: bool(fd, "show_price"),
-    starts_on: str(fd, "starts_on"),
-    ends_on: str(fd, "ends_on"),
-    terms: str(fd, "terms"),
-    whatsapp_message: str(fd, "whatsapp_message"),
-    status,
-    pinned_home: bool(fd, "pinned_home"),
-    target_month: str(fd, "target_month"),
-    target_year: str(fd, "target_year"),
-    package_id: str(fd, "package_id"),
-    items: fd.getAll("items").map(String).map((s) => s.trim()).filter(Boolean),
-  });
-}
-
-export async function saveOffer(_p: ActionResult, fd: FormData): Promise<ActionResult> {
-  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
-  const raw = str(fd, "id");
-  const id = raw ? uuid(fd, "id") : null;
-  if (raw && !id) return fail("سجل غير صالح.");
-  const parsed = readOffer(fd);
-  if (!parsed.success) return fail(firstIssue(parsed.error));
-  const { items, ...row } = parsed.data;
-  const sb = await cms();
-  let oid = id;
-  if (oid) {
-    const { data, error } = await sb.from("offers").update(row).eq("id", oid).select("id");
-    if (error) return fail(dbMessage(error, SLUG_DUP));
-    if (!data?.length) return fail("السجل غير موجود.");
-  } else {
-    const { data: last } = await sb.from("offers").select("sort_order").order("sort_order", { ascending: false }).limit(1);
-    const sort_order = ((last?.[0] as { sort_order?: number } | undefined)?.sort_order ?? 0) + 10;
-    const { data, error } = await sb.from("offers").insert({ ...row, sort_order }).select("id").single();
-    if (error || !data) return fail(dbMessage(error, SLUG_DUP));
-    oid = (data as { id: string }).id;
-  }
-  const d = await sb.from("offer_items").delete().eq("offer_id", oid);
-  const ins = !d.error && items.length ? await sb.from("offer_items").insert(items.map((label, i) => ({ offer_id: oid, label, sort_order: (i + 1) * 10 }))) : null;
-  publish(...T.offers);
-  if (d.error || ins?.error) return fail("حُفظ العرض، لكن تعذّر حفظ البنود. أعد المحاولة.");
-  if (str(fd, "intent") === "preview") redirect(`/admin/content/offers/${oid}/preview`);
-  if (!id) redirect(`/admin/content/offers/${oid}?saved=1`);
-  const msg = { draft: "حُفظ العرض كمسودة (غير ظاهر).", published: "نُشر العرض.", archived: "أُرشف العرض (غير ظاهر)." } as const;
-  return ok(msg[row.status]);
-}
-
-export async function setOfferStatus(_p: ActionResult, fd: FormData): Promise<ActionResult> {
-  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
-  const id = uuid(fd, "id");
-  const status = str(fd, "status");
-  if (!id || !["draft", "published", "archived"].includes(status)) return fail("سجل غير صالح.");
-  const sb = await cms();
-  const { data, error } = await sb.from("offers").update({ status }).eq("id", id).select("id");
-  if (error) return fail(dbMessage(error));
-  if (!data?.length) return fail("السجل غير موجود.");
-  publish(...T.offers);
-  return ok(status === "published" ? "نُشر العرض." : status === "archived" ? "أُرشف العرض." : "أُعيد العرض لمسودة.");
-}
-
-export async function setOfferPinned(_p: ActionResult, fd: FormData): Promise<ActionResult> {
-  if (!(await guard(ADMIN_ROLES))) return FORBIDDEN;
-  const id = uuid(fd, "id");
-  if (!id) return fail("سجل غير صالح.");
-  const on = fd.get("value") === "1";
-  const sb = await cms();
-  const { data, error } = await sb.from("offers").update({ pinned_home: on }).eq("id", id).select("id");
-  if (error) return fail(dbMessage(error));
-  if (!data?.length) return fail("السجل غير موجود.");
-  publish(...T.offers);
-  return ok(on ? "ثُبّت العرض في الرئيسية." : "أُلغي تثبيت العرض.");
 }
 
 // ------------------------------------------------------------------ packages

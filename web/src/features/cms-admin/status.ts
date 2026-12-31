@@ -10,17 +10,6 @@ export function scheduleState(r: Dated, today: string): ScheduleState {
   return "active";
 }
 
-export type OfferStatus = "draft" | "published" | "archived";
-
-export function offerBadge(o: Dated & { status: OfferStatus }, today: string): { label: string; tone: Tone; key: string } {
-  if (o.status === "draft") return { label: "مسودة · لا يراها الزوار", tone: "gold", key: "draft" };
-  if (o.status === "archived") return { label: "مخفي", tone: "neutral", key: "archived" };
-  const s = scheduleState(o, today);
-  if (s === "scheduled") return { label: "مجدول", tone: "gold", key: s };
-  if (s === "expired") return { label: "منتهي", tone: "danger", key: s };
-  return { label: "ساري", tone: "success", key: s };
-}
-
 export function visibleBadge(r: Dated & { is_visible: boolean }, today: string): { label: string; tone: Tone } {
   if (!r.is_visible) return { label: "مخفي", tone: "neutral" };
   const s = scheduleState(r, today);

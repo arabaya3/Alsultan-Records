@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { hebronToday, isOfferActive } from "@/features/public-content/cms-model";
 import { runStorageCleanup } from "@/features/projects/actions";
 import { ActionForm } from "./ActionForm";
 import { Forbidden, guard, ALL_STAFF } from "./guard";
@@ -17,7 +16,6 @@ const DRAFT_LISTS = [
   ["showcase_videos", "/admin/videos", "الفيديوهات"],
   ["photo_albums", "/admin/albums", "الألبومات"],
   ["packages", "/admin/content/packages", "البكجات"],
-  ["offers", "/admin/content/offers", "العروض"],
   ["announcements", "/admin/content/announcements", "الإعلانات"],
 ] as const;
 
@@ -32,7 +30,7 @@ function Section({ title, children, testId }: { title: string; children: React.R
 
 /**
  * «اليوم» (design handoff): a greeting with today's date, quick «+» buttons, «يحتاج انتباهك» (only things that wait for
- * someone: unpublished drafts, failed uploads, alerts, offers ending soon), this week's events and, for admins,
+ * someone: unpublished drafts, failed uploads, alerts), this week's events and, for admins,
  * «ما يراه الزوار الآن». Every number is a real count read under the caller's own permissions.
  */
 export async function Today() {
@@ -61,8 +59,7 @@ export async function Today() {
     const due = await sb.from("deliverables").select("id", head).not("status", "in", "(approved,delivered)").lte("due_at", isoInDays(3));
     if ((due.count ?? 0) > 0) attention.push({ title: `${due.count} تسليم خلال 3 أيام أو متأخر`, sub: "من مناسباتك.", cta: "افتح", href: "/admin/production?due=soon", tone: "draft" });
   } else {
-    const in14 = todayISO(14);
-    const [homeDraft, drafts, failed, bookings, due, reviews, selections, support, cleanup, summary, offers, albums, videos, packages] = await Promise.all([
+    const [homeDraft, drafts, failed, bookings, due, reviews, selections, support, cleanup, summary, albums, videos, packages] = await Promise.all([
       sb.from("home_drafts").select("key", head),
       Promise.all(DRAFT_LISTS.map(([table]) => sb.from(table as "packages").select("id", head).eq("status", "draft"))),
       sb.from("album_photos").select("id", head).eq("upload_status", "failed").is("deleted_at", null),
@@ -73,7 +70,6 @@ export async function Today() {
       sb.from("support_requests").select("id", head).eq("status", "open"),
       sb.rpc("storage_cleanup_pending"),
       sb.rpc("admin_financial_summary", { p_from: "2000-01-01", p_to: today }),
-      sb.from("offers").select("id, title, status, starts_on, ends_on").eq("status", "published"),
       sb.from("photo_albums").select("id", head).eq("is_published", true).is("deleted_at", null),
       sb.from("showcase_videos").select("id", head).eq("is_published", true),
       sb.from("packages").select("id", head).eq("status", "published"),
@@ -96,16 +92,9 @@ export async function Today() {
     for (const [n, label, href] of alerts) if ((n ?? 0) > 0) attention.push({ title: `${n} ${label}`, sub: "بانتظار ردّك.", cta: "افتح", href, tone: "draft" });
     const outstanding = summary.data?.[0]?.outstanding ?? 0;
     if (outstanding > 0) attention.push({ title: `أرصدة غير مدفوعة: ${formatMinor(outstanding)}`, sub: "على العقود المعتمدة.", cta: "افتح المالية", href: "/admin/finance", tone: "danger" });
-    const hToday = hebronToday();
-    for (const o of offers.data ?? []) {
-      if (o.ends_on && o.ends_on >= hToday && o.ends_on <= in14) {
-        attention.push({ title: `عرض «${o.title}» ينتهي في ${fmtDayLong(o.ends_on)}`, sub: "يختفي من الموقع تلقائياً بعد هذا اليوم.", cta: "افتح العرض", href: `/admin/content/offers/${o.id}`, tone: "muted" });
-      }
-    }
     stuckFiles = (cleanup.data?.[0]?.failing ?? 0) + (cleanup.data?.[0]?.dead ?? 0);
     const n = (c: number | null, e: unknown) => (e ? "—" : (c ?? 0));
     siteStats = [
-      { n: offers.error ? "—" : (offers.data ?? []).filter((o) => isOfferActive(o, hToday)).length, label: "عروض جارية", href: "/admin/content/offers" },
       { n: n(albums.count, albums.error), label: "ألبومات منشورة", href: "/admin/albums" },
       { n: n(videos.count, videos.error), label: "فيديو منشور", href: "/admin/videos" },
       { n: n(packages.count, packages.error), label: "بكجات منشورة", href: "/admin/content/packages" },
@@ -117,7 +106,6 @@ export async function Today() {
     : [
         ["فيديو", "/admin/videos"],
         ["ألبوم صور", "/admin/albums/new"],
-        ["عرض", "/admin/content/offers/new"],
         ["مناسبة", "/admin/events/new"],
       ];
 
@@ -203,7 +191,7 @@ export async function Today() {
 
       {siteStats.length ? (
         <Section title="ما يراه الزوار الآن" testId="site-status">
-          <ul className="grid grid-cols-2 gap-3 adm-mid:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 adm-mid:grid-cols-3">
             {siteStats.map((s) => (
               <li key={s.label}>
                 <Link href={s.href} className="flex flex-col gap-1 rounded-adm border border-adm-ink/10 p-4 transition-colors hover:border-adm-gold">

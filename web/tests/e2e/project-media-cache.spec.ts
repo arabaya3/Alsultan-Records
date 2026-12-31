@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
-import { BASE, db, EV, lockTable, newLoggedIn, psql, reveal } from "./qa-helpers";
+import { BASE, db, EV, lockTable, newLoggedIn, psql, refreshAlbumsCache } from "./qa-helpers";
 
 /**
  * Public pages and a project's published photos (day-long public cache, refreshed by cache tags).
@@ -13,9 +13,9 @@ import { BASE, db, EV, lockTable, newLoggedIn, psql, reveal } from "./qa-helpers
  *   PM5  the same for a visitor's project-page render during an admin save.
  *
  * How the race is made deterministic (PM3, PM4): /sitemap.xml is the statically cached page that carries the list of
- * published projects. Its rebuild reads the projects and the active offers. The test expires the offers read, then
- * holds a database lock on `offers`: the rebuild reads the projects and waits; the action under test (which never
- * touches `offers`) runs to completion and expires the cache; the lock is released and the rebuild finishes and is
+ * published projects. Its rebuild reads the projects and the published albums. The test expires the albums read, then
+ * holds a database lock on `photo_albums`: the rebuild reads the projects and waits; the action under test (which never
+ * touches `photo_albums`) runs to completion and expires the cache; the lock is released and the rebuild finishes and is
  * stored with the list it read earlier. Without the second expiry in expirePublicProjects() that stale sitemap stays
  * until the timed refresh (measured while writing this: still stale 27 s later); with it, it is replaced within seconds.
  * PM5 holds the project page's own read between its two queries (lock on `media_assets`) during an event save.
@@ -93,23 +93,21 @@ async function restore(browser: Browser) {
   expect(eventState()).toBe("granted|true");
 }
 
-/** An unchanged admin save of the offers heading: the offers read is expired, so the next sitemap build must query it. */
-async function expireOffersRead(browser: Browser) {
-  const p = await newLoggedIn(browser, "owner", "/admin/content/offers");
-  const form = await reveal(p, "section-intro-offers");
-  await form.getByRole("button", { name: "حفظ" }).click();
-  await expect(form.getByTestId("action-msg")).toHaveAttribute("data-ok", "1");
-  await p.context().close();
+/** An unchanged admin save of a published album: the albums read is expired, so the next sitemap build must query it.
+ *  (Until 2026-12-31 this held the offers read; offers left the site and the admin.) */
+async function expireAlbumsRead(browser: Browser) {
+  const album = (await db.from("photo_albums").select("id").eq("is_published", true).is("deleted_at", null).limit(1).single()).data!;
+  await refreshAlbumsCache(browser, album.id);
 }
 
 /**
  * Stages the race on the statically cached /sitemap.xml: its rebuild reads the published projects (the sample project
- * is among them) and then waits for the locked `offers` read; `change` runs to completion meanwhile; the lock is
+ * is among them) and then waits for the locked `photo_albums` read; `change` runs to completion meanwhile; the lock is
  * released and the rebuild finishes — and stores — the list it read before the change. Returns that in-flight response.
  */
 async function withSitemapRebuildInFlight(browser: Browser, request: APIRequestContext, change: () => Promise<void>): Promise<string> {
-  await expireOffersRead(browser);
-  const lock = await lockTable("offers");
+  await expireAlbumsRead(browser);
+  const lock = await lockTable("photo_albums");
   try {
     const inFlight = body(request, `${BASE}/sitemap.xml`);
     await expect.poll(lock.waiting, { timeout: 20_000, intervals: [200] }).toBeGreaterThan(0);
