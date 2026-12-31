@@ -13,10 +13,11 @@ import { cleanupMessage, processStorageCleanup } from "@/features/publishing/cle
 import { Constants } from "@/types/database";
 import { autoSlug, slugWithSuffix } from "@/lib/slug";
 import { createPriceQuote, readRequiredPrice } from "@/features/quotes/price-quote";
+import { resolveStatus } from "@/features/options/lists";
 
 const eventSchema = z.object({
   title: z.string().min(1, "العنوان مطلوب").max(200),
-  event_type: z.string().max(40).nullable(),
+  event_type: z.string().max(120).nullable(),
   event_date: z.string().nullable(),
   venue: z.string().max(200).nullable(),
   city: z.string().max(120).nullable(),
@@ -32,11 +33,28 @@ function readEvent(fd: FormData) {
     event_date: optDate(fd, "event_date"),
     venue: optStr(fd, "venue"),
     city: optStr(fd, "city"),
-    status: str(fd, "status") || "planned",
+    status: baseOf(str(fd, "status")),
     production_note: optStr(fd, "production_note"),
     equipment_note: optStr(fd, "equipment_note"),
   });
 }
+/**
+ * «الحالة» (migration 0062): the form sends a base stage ("planned"…) or a custom status "opt:<id>". The base stage
+ * goes to events.status as before (all workflow logic reads it); a custom one is kept in events.status_option_id.
+ * readEvent only checks the shape; readStatus resolves "opt:<id>" against the list.
+ */
+function baseOf(v: string): string {
+  return v.startsWith("opt:") ? "planned" : v || "planned";
+}
+async function readStatus(sb: Awaited<ReturnType<typeof createClient>>, fd: FormData) {
+  const v = str(fd, "status") || "planned";
+  if (!v.startsWith("opt:")) return resolveStatus(v, []);
+  const id = v.slice(4);
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await sb.from("option_lists").select("id, list_key, value, label, grp, sort, active, base_status").eq("id", id).maybeSingle();
+  return resolveStatus(v, data ? [data] : []);
+}
+const BAD_STATUS = "اختر حالة من القائمة.";
 // The public page/SEO fields (public_slug, seo_*, highlight, coverage_notes) are no longer in the form (owner, 2026-12-30):
 // readEvent returns only the form's columns, so an update never wipes them. New events get a public_slug from the title.
 const SLUG_TAKEN = { "23505": "تعذّر إنشاء رابط عام فريد للمناسبة. أعد المحاولة." };
@@ -66,12 +84,16 @@ export async function createEvent(_p: ActionResult, fd: FormData): Promise<Actio
     if (!c.success) return fail(c.error.issues[0]?.message ?? "راجع بيانات العميل.");
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
     if ("error" in price) return fail(price.error);
-    const ev = parsed.data;
     const sb = await createClient();
+    const st = await readStatus(sb, fd);
+    if (!st) return fail(BAD_STATUS);
+    const ev = { ...parsed.data, status: st.status };
     const { data, error } = await withEventSlug(ev.title, ev.event_date, async (slug) =>
       sb.rpc("create_event_with_customer", { p_customer: c.data, p_event: { ...ev, public_slug: slug } }),
     );
     if (error || !data) return fail(dbMessage(error, SLUG_TAKEN));
+    // The RPC (0049) does not know status_option_id: set the custom status right after (same base stage, so it is valid).
+    if (st.status_option_id) await sb.from("events").update({ status_option_id: st.status_option_id }).eq("id", data);
     const { data: row } = await sb.from("events").select("customer_id").eq("id", data).maybeSingle();
     const priceErr = row ? await createPriceQuote(sb, row.customer_id, data, price.minor, `سعر المناسبة: ${ev.title}`.slice(0, 500)) : true;
     if (priceErr) return fail(PRICE_SAVE_FAILED);
@@ -81,8 +103,10 @@ export async function createEvent(_p: ActionResult, fd: FormData): Promise<Actio
   if (!customerId) return fail("اختر العميل.");
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
   if ("error" in price) return fail(price.error);
-  const ev = parsed.data;
   const sb = await createClient();
+  const st = await readStatus(sb, fd);
+  if (!st) return fail(BAD_STATUS);
+  const ev = { ...parsed.data, ...st };
   const { data, error } = await withEventSlug(ev.title, ev.event_date, async (slug) =>
     sb.from("events").insert({ ...ev, public_slug: slug, customer_id: customerId }).select("id").single(),
   );
@@ -98,7 +122,9 @@ export async function updateEvent(_p: ActionResult, fd: FormData): Promise<Actio
   const parsed = readEvent(fd);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "راجع الحقول.");
   const sb = await createClient();
-  const { error } = await sb.from("events").update(parsed.data).eq("id", id);
+  const st = await readStatus(sb, fd);
+  if (!st) return fail(BAD_STATUS);
+  const { error } = await sb.from("events").update({ ...parsed.data, ...st }).eq("id", id);
   if (error) return fail(dbMessage(error));
   expirePublicProjects(); // a published event's public page/lists/sitemap must not stay stale
   refresh();

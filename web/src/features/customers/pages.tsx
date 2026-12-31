@@ -14,6 +14,9 @@ import { BOOKING_STATUS, CONTRACT_STATUS, EVENT_STATUS, eventTypeLabel, QUOTE_ST
 import { formatMinor } from "@/features/admin/money";
 import { dateFilterParams, hasDateFilter, nextDay, parseCustomerDateFilter } from "./date-filter";
 import { isUuid } from "@/features/admin/result";
+import { loadLists } from "@/features/options/queries";
+import { selectOptions } from "@/features/options/lists";
+import { OptionSelect } from "@/features/options/OptionSelect";
 import { createCustomer, deleteCustomer, linkCustomerUser, updateCustomer, updateCustomerNotes } from "./actions";
 
 const CUSTOMER_COLS = "id, user_id, full_name, phone, email, city, created_at";
@@ -195,13 +198,15 @@ function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; 
   );
 }
 
-function CustomerFields({ c }: { c?: { full_name: string; phone: string | null; email: string | null; city: string | null } }) {
+/** «المدينة» uses the same editable city list as the events (migration 0062); a city not in the list stays selectable. */
+async function CustomerFields({ c }: { c?: { full_name: string; phone: string | null; email: string | null; city: string | null } }) {
+  const lists = await loadLists();
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label="الاسم الكامل"><input name="full_name" required maxLength={200} defaultValue={c?.full_name} className={inputCls} /></Field>
       <Field label="الهاتف"><input name="phone" dir="ltr" maxLength={32} defaultValue={c?.phone ?? ""} className={inputCls} /></Field>
       <Field label="البريد الإلكتروني"><input name="email" type="email" dir="ltr" defaultValue={c?.email ?? ""} className={inputCls} /></Field>
-      <Field label="المدينة"><input name="city" maxLength={120} defaultValue={c?.city ?? ""} className={inputCls} /></Field>
+      <OptionSelect name="city" label="المدينة" listKey="city" options={selectOptions(lists.city, c?.city)} defaultValue={c?.city ?? ""} allowEmpty canAdd testId="customer-city-select" />
     </div>
   );
 }
