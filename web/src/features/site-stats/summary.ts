@@ -31,6 +31,20 @@ export function topCountries(rows: CountryRow[], n = 15) {
     .slice(0, n);
 }
 
+export type CityRow = { day: string; country: string; city: string; hits: number };
+
+/** Views per city (with its country) over the period, most first (top n). */
+export function topCities(rows: CityRow[], n = 20) {
+  const m = new Map<string, { country: string; city: string; hits: number }>();
+  for (const r of rows) {
+    const k = `${r.country}|${r.city}`;
+    const e = m.get(k) ?? { country: r.country, city: r.city, hits: 0 };
+    e.hits += r.hits;
+    m.set(k, e);
+  }
+  return [...m.values()].sort((a, b) => b.hits - a.hits || a.city.localeCompare(b.city)).slice(0, n);
+}
+
 /** Arabic country name for a two-letter code («PS» gives «فلسطين»); the code itself when unknown. */
 export function countryName(code: string): string {
   try {

@@ -1,6 +1,6 @@
 /**
- * Minimal MaxMind DB (.mmdb) reader: enough to read `country.iso_code` from a country database
- * (DB-IP «IP to Country Lite», CC-BY 4.0, or MaxMind GeoLite2-Country). About 100 lines instead of a dependency.
+ * Minimal MaxMind DB (.mmdb) reader: enough to read `country.iso_code` and `city.names.en` from a country or city
+ * database (DB-IP «IP to Country Lite» / «IP to City Lite», CC-BY 4.0, or MaxMind GeoLite2). About 100 lines instead of a dependency.
  * Format: https://maxmind.github.io/MaxMind-DB/
  */
 const MARKER = Buffer.from("\xab\xcd\xefMaxMind.com", "latin1");
@@ -113,7 +113,24 @@ export function ipBytes(ip: string): number[] | null {
   return out;
 }
 
-export type Reader = { country(ip: string): string | null };
+export type Place = { country: string; city: string | null };
+export type Reader = { country(ip: string): string | null; place(ip: string): Place | null };
+
+/** A city name from the file: control characters removed, single spaces, trimmed, at most 80 characters; else null. */
+export function cleanCity(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.normalize("NFC").replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+  return s && s.length <= 80 ? s : null;
+}
+
+type GeoRecord = { country?: { iso_code?: unknown }; city?: { names?: { en?: unknown } } } | null;
+
+/** Country code and English city name from one record (GeoLite2-City / DB-IP City Lite shape; country files give city null). */
+export function placeOf(rec: GeoRecord): Place | null {
+  const code = rec?.country?.iso_code;
+  if (typeof code !== "string" || !/^[A-Z]{2}$/.test(code)) return null;
+  return { country: code, city: cleanCity(rec?.city?.names?.en) };
+}
 
 /** Opens a .mmdb file already read into memory. Throws on a file that is not an MMDB. */
 export function openMmdb(buf: Buffer): Reader {
@@ -137,15 +154,16 @@ export function openMmdb(buf: Buffer): Reader {
   let v4Start = 0;
   if (ver === 6) for (let i = 0; i < 96 && v4Start < nodes; i++) v4Start = record(v4Start, 0);
   return {
-    country(ip) {
+    place(ip) {
       const b = ipBytes(ip);
       if (!b || (b.length === 16 && ver === 4)) return null;
       let node = b.length === 4 ? v4Start : 0;
       for (let i = 0; i < b.length * 8 && node < nodes; i++) node = record(node, (b[i >> 3] >> (7 - (i & 7))) & 1);
       if (node <= nodes) return null;
-      const rec = decode(dataStart + (node - nodes) - 16)[0] as { country?: { iso_code?: unknown } } | null;
-      const code = rec?.country?.iso_code;
-      return typeof code === "string" && /^[A-Z]{2}$/.test(code) ? code : null;
+      return placeOf(decode(dataStart + (node - nodes) - 16)[0] as GeoRecord);
+    },
+    country(ip) {
+      return this.place(ip)?.country ?? null;
     },
   };
 }
