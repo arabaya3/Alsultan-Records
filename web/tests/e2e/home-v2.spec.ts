@@ -26,13 +26,15 @@ test.afterAll(async ({ browser }) => {
   await refreshPublicCache(browser);
 });
 
-test("H1 hero: the design's title, WhatsApp + «شاهد الأعمال», three frames (saved hero photo in the centre, then newest covers)", async ({ page }) => {
+test("H1 hero: the design's title, «احجز مناسبتك» + «شاهد الأعمال» (no WhatsApp button), three frames (saved hero photo in the centre, then newest covers)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   const hero = page.locator("[data-home-hero]");
   await expect(page.locator("#hero-title")).toContainText("وراء كل مناسبة حكاية تستحق أن تُروى");
   await expect(hero.getByRole("link", { name: "شاهد الأعمال" }).first()).toHaveAttribute("href", "/work");
-  await expect(hero.locator("a[data-whatsapp-cta]:visible")).toHaveCount(1);
+  await expect(hero.locator("a[data-whatsapp-cta]")).toHaveCount(0);
+  await expect(hero.locator("a[data-home-book]:visible")).toHaveCount(1);
+  await expect(hero.locator("a[data-home-book]:visible")).toHaveAttribute("href", "/book");
   const newest = (await db.from("photo_albums").select("slug, published_at").eq("is_published", true).is("deleted_at", null).order("published_at", { ascending: false }).limit(10)).data!.map((a) => a.slug);
   const frames = await hero.locator("[data-hero-frames] a[href^='/work/albums/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")!.split("/").pop()!));
   expect(frames.length).toBeGreaterThanOrEqual(2);

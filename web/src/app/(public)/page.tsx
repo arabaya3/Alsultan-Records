@@ -3,7 +3,6 @@ import { HomeReviews } from "@/components/home/HomeReviews";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { groupPackages } from "@/features/public-content/cms-model";
 import { getPublishedPackages, getSiteSections } from "@/features/public-content/cms-queries";
-import { bookingHref } from "@/features/public-content/contact";
 import { homeAlbumPicks, homeSelection, photoUrl } from "@/features/public-content/gallery-model";
 import { getPublishedAlbums, getSiteHeroPhotoIds, getVideoGallery } from "@/features/public-content/gallery-queries";
 import { HOME_POSTER } from "@/features/public-content/home-content";
@@ -107,8 +106,6 @@ export default async function HomePage() {
         label={s?.hero_subtitle?.trim() || DEFAULT_LABEL}
         title={title}
         frames={frames}
-        whatsappHref={bookingHref(s)}
-        ctaLabel={s?.hero_primary_label?.trim() || HOME_POSTER.cta}
       />
       <HomeAbout stats={stats} />
       <HomeWorks videos={videos} albums={albumList} />

@@ -401,7 +401,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
               <Field label="العنوان الرئيسي" hint="حتى 120 حرفاً. فارغ = «وراء كل مناسبة حكاية تستحق أن تُروى».">
                 <input name="hero_title" maxLength={120} defaultValue={h.hero_title ?? ""} className={inputCls} />
               </Field>
-              <Field label="نص زر واتساب" hint="فارغ = «تواصل عبر واتساب». يظهر في الواجهة وفي شريط التواصل.">
+              <Field label="نص زر واتساب" hint="غير مستخدم حالياً: زر الواجهة صار «احجز مناسبتك» (طلب المالك 2026-12-31)، وواتساب موجود بالقائمة والفوتر.">
                 <input name="hero_primary_label" maxLength={40} defaultValue={h.hero_primary_label ?? ""} className={inputCls} />
               </Field>
               <Field label="النص تحت العنوان" hint={`فارغ = اسم الاستوديو و«ميثلون — جنين». ${LONG_TEXT_HINT}`}>
@@ -489,7 +489,7 @@ export async function HomeContentPage({ searchParams }: { searchParams?: SP } = 
             <div className="relative w-full bg-gradient-to-t from-navy-deep via-navy-deep/70 to-transparent p-4 text-center text-ivory">
               <p className=" text-xl font-semibold">{h.hero_title || "وراء كل مناسبة حكاية تستحق أن تُروى"}</p>
               <p className="mt-1 text-sm text-ivory/80">{h.hero_subtitle || "ستوديو وتسجيلات السلطان · ميثلون — جنين"}</p>
-              <span className="mt-3 inline-flex min-h-10 items-center rounded-full bg-adm-gold px-4 text-sm font-semibold text-ink">{h.hero_primary_label || "تواصل عبر واتساب"}</span>
+              <span className="mt-3 inline-flex min-h-10 items-center rounded-full bg-adm-gold px-4 text-sm font-semibold text-ink">احجز مناسبتك</span>
             </div>
           </div>
           <p className="mt-2 text-[13px] text-adm-muted">المعاينة تعرض المسودة، والزوار يرون المنشور حتى تنشر.</p>

@@ -31,24 +31,16 @@ export function HomeHero({
   label,
   title,
   frames,
-  whatsappHref,
-  ctaLabel,
 }: {
   label: string;
   title: ReactNode;
   frames: HomeFrame[];
-  whatsappHref: string | null;
-  ctaLabel: string;
 }) {
   const [big, left, right] = frames;
-  const cta = whatsappHref ? (
-    <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-whatsapp-cta="" className="v2-btn w-full lg:w-auto">
-      {ctaLabel}
-    </a>
-  ) : null;
-  // «احجز مناسبتك» (owner request 2026-12-30): the booking form on /book (type, date, place, hours, cameras → WhatsApp).
+  // Two actions only (owner request 2026-12-31: three buttons were crowded). «احجز مناسبتك» is the gold button: the
+  // booking form on /book ends in a WhatsApp message, and WhatsApp stays in the header, menu and footer.
   const book = (
-    <Link href="/book" data-home-book className="flex min-h-[52px] items-center justify-center rounded-[2px] border border-gold px-6 font-medium text-gold no-underline hover:bg-gold/10">
+    <Link href="/book" data-home-book className="v2-btn w-full no-underline lg:w-auto">
       احجز مناسبتك
     </Link>
   );
@@ -64,7 +56,7 @@ export function HomeHero({
           <h1 id="hero-title" data-reveal="up" data-delay="120" className="mt-3 mb-0 font-amiri text-[48px] [text-wrap:wrap] leading-[1.25] font-bold lg:mt-6 lg:text-[56px] xl:text-[96px] lg:leading-[1.22]">
             {title}
           </h1>
-          <div data-reveal="up" data-delay="260" className="mt-11 hidden flex-wrap items-center gap-x-8 gap-y-4 whitespace-nowrap lg:flex">
+          <div data-reveal="up" data-delay="260" className="mt-11 hidden flex-nowrap items-center gap-x-8 whitespace-nowrap lg:flex">
             <Link href="/work" className="flex items-center gap-3.5 text-lg font-medium text-ivory no-underline hover:text-gold">
               <span className="flex size-14 items-center justify-center rounded-full border border-[rgb(236_226_208/0.5)]">
                 <span className="ml-[3px] flex">
@@ -73,7 +65,6 @@ export function HomeHero({
               </span>
               شاهد الأعمال
             </Link>
-            {cta}
             {book}
           </div>
         </div>
@@ -136,7 +127,6 @@ export function HomeHero({
           </div>
         ) : null}
         <div className="mt-9 flex flex-col gap-3.5 lg:hidden">
-          {cta}
           {book}
           <Link href="/work" className="flex h-[52px] items-center justify-center gap-2.5 rounded-[2px] border border-[rgb(236_226_208/0.4)] font-medium text-ivory no-underline">
             <span className="flex">
