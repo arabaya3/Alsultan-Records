@@ -1,6 +1,8 @@
 import { secretMatches } from "@/features/photo-processing/core";
 import { runPhotoJobsIfIdle } from "@/features/photo-processing/runner";
 import { runLiveIngest } from "@/features/live-upload/ingest";
+import { revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/cache-tags";
 
 /**
  * POST /api/jobs/live-ingest — reads the live-upload inbox (camera → SFTP → LIVE_INBOX_DIR) and adds new photos to
@@ -21,6 +23,15 @@ export async function POST(req: Request): Promise<Response> {
     // Same worker as admin uploads (variants, checksum, cache expiry). pg_cron picks up anything left.
     const w = await runPhotoJobsIfIdle({ limit: 8, budgetMs: 25_000, totalMs: 25_000 }).catch(() => null);
     ready = w?.ready ?? 0;
+    // Live guests must see the photo on their next refresh, not one refresh later: drop the cached album pages now
+    // instead of serving them stale while they rebuild (the worker's own expiry uses "max").
+    if (ready) {
+      try {
+        revalidateTag(TAGS.albums, { expire: 0 });
+      } catch {
+        /* never fail the ingest over a cache call */
+      }
+    }
   }
   return Response.json({ ok: !r.error, ...r, ready }, { status: r.error && r.error !== "busy" ? 503 : 200, headers: NO_STORE });
 }

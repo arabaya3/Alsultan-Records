@@ -10,7 +10,7 @@ the album page, newest first, and the page refreshes itself. A QR code per album
 
 ```
 camera ──SFTP──▶ sftp container ──(shared volume /srv/live-inbox)──▶ app container
-                 writes only to /inbox/<live_token>/           POST /api/jobs/live-ingest (every 5 s, from live-watch)
+                 writes only to /inbox/<live_token>/           POST /api/jobs/live-ingest (every 2 s, from live-watch)
                                                                → checks → album_photos row → original to S3
                                                                → photo worker (thumb/display) → visible
 ```
@@ -24,7 +24,7 @@ camera ──SFTP──▶ sftp container ──(shared volume /srv/live-inbox)�
   (13% of the shorter side, 1.2% margin, upright after EXIF orientation, JPEG q96 4:4:4, EXIF and colour profile
   kept). If the logo cannot be added, the file stays in the inbox and is retried; it is never published without it.
 - Each file: only `*.jpg|*.jpeg` names of plain characters; no links, no sub-folders; read only after its size and
-  time have not changed for 8 s (and `.part`/`.tmp` names are waited for); JPEG start and end markers checked; size
+  time have not changed for 3 s (and `.part`/`.tmp` names are waited for); JPEG start and end markers checked; size
   ≤ the album image limit; pixels ≤ `ALBUM_MAX_PIXELS` (enforced while making the web copies); sha256 dedupe within
   the album (a resent file is dropped). After the original is stored the local file is deleted.
 - Live on → photo visible (`is_published = true`). Live off → files that still arrive are added **hidden** for the
