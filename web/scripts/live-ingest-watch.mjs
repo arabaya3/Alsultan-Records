@@ -3,12 +3,12 @@
  * Live-upload watcher (docs/ops/live-upload.md). A tiny loop for its own container next to the app: every few seconds
  * it asks the app to read the camera inbox (POST /api/jobs/live-ingest). All file checks, storage and processing
  * happen in the app, with the same code as admin uploads; this script holds no storage or database keys.
- *   env: LIVE_INGEST_URL (e.g. http://app:3000/api/jobs/live-ingest), JOBS_SECRET, LIVE_INGEST_EVERY_MS (default 5000)
+ *   env: LIVE_INGEST_URL (e.g. http://app:3000/api/jobs/live-ingest), JOBS_SECRET, LIVE_INGEST_EVERY_MS (default 2000)
  * Never prints the secret. Exits on SIGTERM.
  */
 const url = process.env.LIVE_INGEST_URL;
 const secret = process.env.JOBS_SECRET;
-const every = Math.max(2000, Number(process.env.LIVE_INGEST_EVERY_MS) || 5000);
+const every = Math.max(2000, Number(process.env.LIVE_INGEST_EVERY_MS) || 2000);
 if (!url || !secret || secret.length < 16) {
   console.error("live-ingest-watch: LIVE_INGEST_URL and JOBS_SECRET (16+ chars) are required");
   process.exit(2);

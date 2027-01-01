@@ -39,8 +39,9 @@ export function watermarkBox(width: number, height: number, logoWidth: number, l
 const FILE_RE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}$/;
 /** Names an upload in progress may use (lftp/WinSCP/FileZilla and some cameras write here and rename at the end). */
 const PARTIAL_RE = /\.(part|filepart|partial|tmp|temp|crdownload)$/i;
-/** A file counts as finished once its size and mtime have not changed for this long. */
-export const STABLE_MS = 8_000;
+/** A file counts as finished once its size and mtime have not changed for this long. A transfer that pauses longer
+ *  is still never read half-written: checkJpeg needs the end-of-image marker, which only the last bytes carry. */
+export const STABLE_MS = 3_000;
 /** Files left in an unknown or closed folder longer than this are removed (the disk must not fill up). */
 export const ORPHAN_MS = 24 * 3600_000;
 
